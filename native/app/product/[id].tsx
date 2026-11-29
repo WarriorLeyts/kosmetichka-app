@@ -12,12 +12,12 @@ import { Image } from "expo-image";
 import { useIsFocused } from "@react-navigation/native";
 import { AssortmentBadge } from "@/components/AssortmentBadge";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ProductLabels } from "@/components/ProductCard";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { api, imageUrl } from "@/api";
+import { api, ApiError, imageUrl } from "@/api";
 import { money, stockLabel } from "@/format";
 import { barcodeList } from "@/barcodes";
 import { useAuth } from "@/store/auth";
@@ -89,6 +89,8 @@ export default function ProductScreen() {
   const addToCart = useAddToCart();
 
   const [product, setProduct] = useState<Product | null>(() => takeSeed(id));
+  const initializedProduct = useRef<number | null>(null);
+  const refreshProduct = useRef<(() => Promise<void>) | null>(null);
   usePageTitle(productTitle(product?.name));
   const [variants, setVariants] = useState<Variant[]>([]);
   const [variantQty, setVariantQty] = useState<Record<number, number>>({});
@@ -139,18 +141,61 @@ export default function ProductScreen() {
         .then((r) => setRelLists((prev) => ({ ...prev, [kind]: r.products.filter((x) => x.id !== Number(id)) })))
         .catch(() => setRelLists((prev) => ({ ...prev, [kind]: [] })));
     api.variants(Number(id)).then((r) => setVariants(r.variants ?? [])).catch(() => {});
-    try {
-      const p = await api.product(id);
-      setProduct(p);
-      setLocalQty(Math.max(1, p.minOrderQty ?? 1));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка");
-    }
   }, [id]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // Refresh only the product, without resetting quantity, variants or the gallery.
+  // One request at a time; blur, a different product or account discards old responses.
+  const viewerKey = `${customer?.id ?? 0}:${customer?.priceType ?? ""}:${!!customer?.hasCard}`;
+  useFocusEffect(useCallback(() => {
+    let alive = true;
+    let pending = false;
+    let lastStarted = -Infinity;
+    const visible = () => !["background", "inactive"].includes(AppState.currentState) &&
+      (typeof document === "undefined" || !document.hidden);
+    const refresh = async () => {
+      if (!alive || !visible() || pending || Date.now() - lastStarted < 1000) return;
+      if (!/^[0-9]+$/.test(id)) { setError("Товар не найден"); return; }
+      pending = true;
+      lastStarted = Date.now();
+      const first = initializedProduct.current !== Number(id);
+      if (first) setError("");
+      try {
+        const fresh = await api.product(id);
+        if (!alive) return;
+        setProduct(fresh);
+        setError("");
+        if (first) {
+          initializedProduct.current = Number(id);
+          setLocalQty(Math.max(1, fresh.minOrderQty ?? 1));
+        }
+      } catch (e) {
+        if (alive && (first || e instanceof ApiError && [403, 404].includes(e.status))) {
+          setError(e instanceof Error ? e.message : "Ошибка");
+        }
+      } finally { pending = false; }
+    };
+    refreshProduct.current = refresh;
+    void refresh();
+    const timer = setInterval(() => { void refresh(); }, 30_000);
+    const sub = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
+    const onVisible = () => { if (visible()) void refresh(); };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
+    if (typeof window !== "undefined") window.addEventListener("online", onVisible);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      sub.remove();
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
+      if (typeof window !== "undefined") window.removeEventListener("online", onVisible);
+      if (refreshProduct.current === refresh) refreshProduct.current = null;
+    };
+    // Changing the account must invalidate an in-flight response with the previous account's prices.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, viewerKey]));
 
   // ---- collapsing header geometry (all driven by scroll position on the native thread) ----
   const T = insets.top + BAR; // top of the compact row
@@ -264,7 +309,7 @@ export default function ProductScreen() {
     return (
       <View style={{ flex: 1, backgroundColor: bg }}>
         {topBar}
-        {error ? <ErrorView message={error} onRetry={load} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
+        {error ? <ErrorView message={error} onRetry={() => { void load(); void refreshProduct.current?.(); }} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
       </View>
     );
   }
