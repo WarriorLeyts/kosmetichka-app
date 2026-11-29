@@ -24,7 +24,7 @@ import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
 import { useWaitlistStore } from "@/store/waitlist";
-import { effectivePriceType, priceFor } from "@/pricing";
+import { effectivePriceType } from "@/pricing";
 import { priceRows } from "@/components/Price";
 import { WholesalePriceComparison } from "@/components/WholesalePriceComparison";
 import { CatalogCard } from "@/components/CatalogCard";
@@ -282,13 +282,8 @@ export default function ProductScreen() {
   const waiting = waitIds.includes(product.id);
   const pickedTotal = Object.values(variantQty).reduce((a, b) => a + b, 0);
   const tierRows = priceRows(product, customer, active);
-  // a wholesale customer the admin allowed it: the retail price first (only here, not in the catalog)
   const retailPromotion = retailPricePromotion(product, customer);
-  const retail = priceFor(product, "retail");
-  const rows =
-    customer?.showRetailPrice && tierRows.every((r) => r.label !== "Розница") && retail > 0
-      ? [{ label: "Розница", value: retail, active: false, color: "#8A7A9B" }, ...tierRows]
-      : tierRows;
+  const rows = tierRows;
   const volume = volumeOf(product.name);
   const shownQty = inCart > 0 ? inCart : qty;
 
@@ -353,12 +348,7 @@ export default function ProductScreen() {
 
           {/* prices — existing pricing rules */}
           {customer?.priceType === "wholesale" || customer?.priceType === "big_wholesale" ? (
-            <>
-              {customer.showRetailPrice && retail > 0 ? (
-                <Text style={{ color: c.secondary, marginTop: 14 }}>Розница: {money(retail)}</Text>
-              ) : null}
-              <WholesalePriceComparison product={product} customer={customer} large dark={dark} />
-            </>
+            <WholesalePriceComparison product={product} customer={customer} large dark={dark} includeRetail />
           ) : retailPromotion ? (
             <RetailPriceComparison promotion={retailPromotion} large dark={dark} />
           ) : (

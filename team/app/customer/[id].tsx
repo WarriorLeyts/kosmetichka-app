@@ -172,7 +172,7 @@ export default function Customer() {
             <KV k="Адрес" v={x.address} />
             <KV k="Тип цен" v={x.priceTypeLabel} />
             <KV k="Доступ к опту" v={x.wholesaleAccess === "big_wholesale" ? "Крупный опт" : x.wholesaleAccess === "wholesale" ? "Опт" : "Нет"} />
-            {x.showRetailPrice ? <KV k="Розничная цена" v="Видит в карточке товара" /> : null}
+            {["wholesale", "big_wholesale"].includes(x.priceType) ? <KV k="Розничная цена" v="Доступна всем оптовым клиентам" /> : null}
             {/* asked once right after signing up in the app */}
             {x.referralSource ? <KV k="Узнал(а) о нас" v={x.referralSource} /> : null}
             {x.orderedBefore != null ? <KV k="Заказывал(а) раньше" v={x.orderedBefore ? "Да" : "Нет, впервые"} /> : null}
@@ -282,7 +282,7 @@ export default function Customer() {
                 setBusy("save");
                 setSaveError("");
                 try {
-                  await put(`/api/admin/customers/${id}`, { ...form, isActive: form.isActive === "active", isApproved: form.isApproved === "yes", showRetailPrice: form.showRetailPrice === "yes" });
+                  await put(`/api/admin/customers/${id}`, { ...form, isActive: form.isActive === "active", isApproved: form.isApproved === "yes" });
                   setForm(null);
                   await reload();
                 } catch (e) {
@@ -303,7 +303,7 @@ export default function Customer() {
                   setForm({
                     name: x.name ?? "", companyName: x.companyName ?? "", phone: x.phone ?? "", email: x.email ?? "", inn: x.inn ?? "",
                     address: x.address ?? "", manager: x.manager ?? "", oneCId: x.oneCId ?? "",
-                    priceType: x.priceType, wholesaleAccess: x.wholesaleAccess ?? "", showRetailPrice: x.showRetailPrice ? "yes" : "no",
+                    priceType: x.priceType, wholesaleAccess: x.wholesaleAccess ?? "",
                     isActive: x.isActive ? "active" : "blocked", isApproved: x.isApproved ? "yes" : "no", password: "",
                   })
                 }
@@ -318,7 +318,7 @@ export default function Customer() {
 
 type Form = {
   name: string; companyName: string; phone: string; email: string; inn: string; address: string;
-  manager: string; oneCId: string; priceType: string; wholesaleAccess: string; showRetailPrice: "yes" | "no"; isActive: "active" | "blocked"; isApproved: "yes" | "no"; password: string;
+  manager: string; oneCId: string; priceType: string; wholesaleAccess: string; isActive: "active" | "blocked"; isApproved: "yes" | "no"; password: string;
 };
 
 /** «Изменить данные» — the same fields as the old admin form */
@@ -374,8 +374,6 @@ function CustomerForm({ form, setForm, busy, error, onCancel, onSave }: { form: 
           value={form.wholesaleAccess}
           onChange={(v) => set({ wholesaleAccess: v })}
         />
-        <Text style={[fs.label, { color: c.secondary }]}>Розничная цена в карточке товара</Text>
-        <Chips items={[{ value: "no", label: "Не показывать" }, { value: "yes", label: "Показывать" }]} value={form.showRetailPrice} onChange={(v) => set({ showRetailPrice: v as "yes" | "no" })} />
         <Text style={[fs.label, { color: c.secondary }]}>Аккаунт</Text>
         <Chips items={[{ value: "active", label: "Активен" }, { value: "blocked", label: "Заблокирован" }]} value={form.isActive} onChange={(v) => set({ isActive: v })} />
         <Text style={[fs.label, { color: c.secondary }]}>Подтверждение</Text>
