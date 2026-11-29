@@ -21,10 +21,11 @@ export function ScrollStrip<T>({ data, keyOf, render, itemWidth, desktop }: { da
       <FlatList
         ref={ref}
         horizontal
+        style={{ flexGrow: 0 }}
         data={data}
         keyExtractor={keyOf}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: desktop ? 0 : 11 }}
+        contentContainerStyle={{ paddingHorizontal: desktop ? 0 : 11, alignItems: "flex-start" }}
         onScroll={(e) => setX(e.nativeEvent.contentOffset.x)}
         scrollEventThrottle={32}
         onContentSizeChange={(cwidth) => setCw(cwidth)}

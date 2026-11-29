@@ -10,7 +10,7 @@ import { api, imageUrl, type SiteBlock } from "@/api";
 import { useLivePromo } from "@/promo";
 import { useIOS } from "@/ios";
 import { tap } from "@/components/ui";
-import { ProductCard } from "@/components/ProductCard";
+import { CatalogCard } from "@/components/CatalogCard";
 import { HomeCategories } from "@/components/home/HomeCategories";
 import { ScrollStrip } from "@/components/home/ScrollStrip";
 import { topCategories, type Quick } from "@/store/catalog";
@@ -209,7 +209,8 @@ function ProductsRow({ b, openCatalog, desktop }: { b: Extract<SiteBlock, { type
         itemWidth={desktop ? 210 : 180}
         keyOf={(p) => String(p.id)}
         render={(item) => (
-          <ProductCard
+          <CatalogCard
+            strip
             product={item}
             customer={customer}
             activePrice={active}
@@ -278,7 +279,8 @@ function ArrivalStrip({ kind, title, desktop, onAll }: { kind: "new" | "back"; t
         itemWidth={desktop ? 210 : 180}
         keyOf={(p) => String(p.id)}
         render={(item) => (
-          <ProductCard
+          <CatalogCard
+            strip
             product={item}
             customer={customer}
             activePrice={active}
