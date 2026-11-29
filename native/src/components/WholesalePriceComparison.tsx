@@ -6,18 +6,19 @@ import { wholesalePriceComparison } from "../wholesalePricePanels";
 import type { Customer, Product } from "../types";
 import { FitText } from "./FitText";
 
-type Props = { product: Product; customer: Customer | null; large?: boolean; dark?: boolean };
+type Props = { product: Product; customer: Customer | null; large?: boolean; dark?: boolean; includeRetail?: boolean };
 
 /** Each tariff's old price, current price and actual saving in one compact panel. */
-export function WholesalePriceComparison({ product, customer, large = false, dark = false }: Props) {
+export function WholesalePriceComparison({ product, customer, large = false, dark = false, includeRetail = false }: Props) {
   useCampaign();
   const cardScale = useCardScale();
-  const comparison = wholesalePriceComparison(product, customer);
+  const comparison = wholesalePriceComparison(product, customer, Date.now(), includeRetail);
   if (!comparison) return null;
   const k = large ? 1 : cardScale;
   const { cells, onSale } = comparison;
+  const fourColumns = cells.length === 4;
   return (
-    <View style={{ marginTop: large ? 14 : 9 * k, borderRadius: 14 * k,
+    <View testID={includeRetail ? "product-wholesale-prices" : undefined} style={{ marginTop: large ? 14 : 9 * k, borderRadius: 14 * k,
       paddingVertical: 7 * k, backgroundColor: dark ? "#FBF3FA" : "#fdf2f8" }}>
       {onSale ? (
         <Text style={{ alignSelf: "center", color: "#b31668", backgroundColor: "#fce0ef",
@@ -33,10 +34,10 @@ export function WholesalePriceComparison({ product, customer, large = false, dar
             accessibilityLabel={row.oldValue !== null
               ? `${row.label}: было ${money(row.oldValue)}, по акции ${money(row.value!)}, выгода ${money(row.saving)}`
               : `${row.label}: ${row.value === null ? "цена не указана" : money(row.value)}`}
-            style={{ flex: 1, minWidth: 0, paddingHorizontal: large ? 8 : 3 * k,
+            style={{ flex: 1, minWidth: 0, paddingHorizontal: large ? (fourColumns ? 4 : 8) : 3 * k,
               justifyContent: "center", alignItems: "center",
               ...(i > 0 ? { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: "rgba(139,61,255,0.18)" } : {}) }}>
-            <Text numberOfLines={1} style={{ fontSize: large ? 13 : 10,
+            <Text numberOfLines={1} style={{ fontSize: large ? (fourColumns ? 12 : 13) : 10,
               lineHeight: large ? 18 : 14, textAlign: "center", color: row.color }}>
               {row.label}
             </Text>
@@ -47,7 +48,7 @@ export function WholesalePriceComparison({ product, customer, large = false, dar
                 {row.oldValue === null ? " " : money(row.oldValue)}
               </FitText>
             ) : null}
-            <FitText minimumFontScale={0.6} style={{ fontSize: large ? 24 : k === 1 ? 16 : 13,
+            <FitText minimumFontScale={0.6} style={{ fontSize: large ? (fourColumns ? 20 : 24) : k === 1 ? 16 : 13,
               fontWeight: "800", color: row.color, textAlign: "center", width: "100%" }}>
               {row.value === null ? "—" : money(row.value)}
             </FitText>
@@ -55,9 +56,12 @@ export function WholesalePriceComparison({ product, customer, large = false, dar
               <View style={{ alignSelf: "stretch", marginTop: 4 * k, borderRadius: 8 * k,
                 paddingVertical: 2 * k, paddingHorizontal: 2 * k,
                 backgroundColor: row.saving > 0 ? "#e4f6e9" : "transparent" }}>
+                {fourColumns && large ? <Text style={{ textAlign: "center", color: "#19793b", fontSize: 10, lineHeight: 13 }}>
+                  {row.saving > 0 ? "Выгода" : " "}
+                </Text> : null}
                 <FitText minimumFontScale={0.6} style={{ textAlign: "center", color: "#19793b",
                   fontSize: large ? 12 : 9, fontWeight: "600" }}>
-                  {row.saving > 0 ? `Выгода ${money(row.saving)}` : " "}
+                  {row.saving > 0 ? (fourColumns && large ? money(row.saving) : `Выгода ${money(row.saving)}`) : " "}
                 </FitText>
               </View>
             ) : null}

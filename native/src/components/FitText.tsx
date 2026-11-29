@@ -28,8 +28,6 @@ function FitTextWeb({ minimumFontScale = 0.5, style, onLayout, children, ...rest
   const [check, setCheck] = useState(0);
   const text = textOf(children);
 
-  // new text / size / width / fonts → start from the full size again
-  useEffect(() => setSize(base), [base, text, tick]);
   useEffect(() => {
     const fonts = (document as Document & { fonts?: { ready: Promise<unknown> } }).fonts;
     fonts?.ready.then(() => setTick((t) => t + 1)).catch(() => {});
@@ -39,26 +37,28 @@ function FitTextWeb({ minimumFontScale = 0.5, style, onLayout, children, ...rest
     const el = ref.current;
     if (!el) return;
     const min = base * minimumFontScale;
-    // the text's natural width, measured off-screen in the same font: scrollWidth is whole pixels and a range
-    // over an «…»-cut text gives the cut width, so a text 0.4 px too wide looked like it fitted
+    // Measure at the requested size each time. A separate passive effect resetting the size
+    // can overwrite the first layout's fitted value, leaving a long price cut off on the web.
     const box = el.getBoundingClientRect().width;
-    let text = el.scrollWidth > el.clientWidth ? el.scrollWidth : 0;
+    let natural = 0;
     try {
       const cs = getComputedStyle(el);
       const probe = document.createElement("span");
       probe.textContent = el.textContent ?? "";
       probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0";
       probe.style.font = cs.font;
+      probe.style.fontSize = `${base}px`;
       probe.style.letterSpacing = cs.letterSpacing;
       probe.style.fontVariantNumeric = cs.fontVariantNumeric;
       document.body.appendChild(probe);
-      text = Math.max(text, probe.getBoundingClientRect().width);
+      natural = probe.getBoundingClientRect().width;
       probe.remove();
     } catch {
-      /* whole pixels then */
+      natural = el.scrollWidth * (base / size);
     }
-    if (box > 0 && text > box + 0.1 && size > min + 0.25) {
-      setSize(Math.max(min, Math.floor(size * (box / text) * 0.98 * 4) / 4));
+    if (box > 0 && natural > 0) {
+      const next = natural > box + 0.1 ? Math.max(min, Math.floor(base * (box / natural) * 0.98 * 4) / 4) : base;
+      if (Math.abs(next - size) > 0.1) setSize(next);
     }
   }, [size, base, minimumFontScale, text, tick, check]);
 

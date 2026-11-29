@@ -88,3 +88,32 @@ describe("retail campaign in the wholesale card-price column", () => {
     expect(p.cells.map(c=>[c.value,c.oldValue,c.saving])).toEqual([[399,440,41],[190,null,0],[180,null,0]]);
   });
 });
+
+describe("retail reference in the wholesale product detail", () => {
+  it("puts the actual retail tariff fourth for both wholesale account types", () => {
+    for (const priceType of ["wholesale", "big_wholesale"]) {
+      const p = wholesalePriceComparison(product, { priceType }, during, true)!;
+      expect(p.cells.map(c => c.key)).toEqual(["discount", "wholesale", "big_wholesale", "retail"]);
+      expect(p.cells[3]).toMatchObject({ label: "Розница", value: 490, oldValue: null, saving: 0 });
+    }
+  });
+  it("compares a retail promotion with retail rather than the card or wholesale tariff", () => {
+    const p = wholesalePriceComparison({ ...product, promoRetailPrice: 399 }, opt, during, true)!;
+    expect(p.cells[0]).toMatchObject({ value: 399, oldValue: 440, saving: 41 });
+    expect(p.cells[3]).toMatchObject({ value: 399, oldValue: 490, saving: 91 });
+    const expired = wholesalePriceComparison({ ...product, promoRetailPrice: 399 }, opt, Date.parse("2026-12-01T12:00:00+03:00"), true)!;
+    expect(expired.cells[3]).toMatchObject({ value: 490, oldValue: null, saving: 0 });
+  });
+  it("never substitutes a wholesale price for a missing or invalid retail price", () => {
+    for (const retailPrice of [undefined, null, 0, -1, NaN, Infinity]) {
+      const p = wholesalePriceComparison({ id: 2, name: "Test", retailPrice, wholesalePrice: 200 }, opt, during, true)!;
+      expect(p.cells[3]).toMatchObject({ value: null, oldValue: null, saving: 0 });
+    }
+  });
+  it("keeps catalogue tiles at three columns and other customer tariffs unchanged", () => {
+    expect(wholesalePriceComparison(product, opt, during)?.cells).toHaveLength(3);
+    for (const customer of [null, { priceType: "retail" }, { priceType: "discount" }, { priceType: "franchise" }]) {
+      expect(wholesalePriceComparison(product, customer, during, true)).toBeNull();
+    }
+  });
+});
