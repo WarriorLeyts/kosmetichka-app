@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
+import { ActivityIndicator, Alert, AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -58,13 +58,13 @@ export default function ProductScreen() {
     const sub = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
     const onVisible = () => { if (visible()) void refresh(); };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
-    if (typeof window !== "undefined") window.addEventListener("online", onVisible);
+    if (Platform.OS === "web" && typeof window !== "undefined") window.addEventListener("online", onVisible);
     return () => {
       alive = false;
       clearInterval(timer);
       sub.remove();
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
-      if (typeof window !== "undefined") window.removeEventListener("online", onVisible);
+      if (Platform.OS === "web" && typeof window !== "undefined") window.removeEventListener("online", onVisible);
     };
   }, [id, setData]));
 

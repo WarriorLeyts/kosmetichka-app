@@ -184,13 +184,13 @@ export default function ProductScreen() {
     const sub = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
     const onVisible = () => { if (visible()) void refresh(); };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
-    if (typeof window !== "undefined") window.addEventListener("online", onVisible);
+    if (Platform.OS === "web" && typeof window !== "undefined") window.addEventListener("online", onVisible);
     return () => {
       alive = false;
       clearInterval(timer);
       sub.remove();
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
-      if (typeof window !== "undefined") window.removeEventListener("online", onVisible);
+      if (Platform.OS === "web" && typeof window !== "undefined") window.removeEventListener("online", onVisible);
       if (refreshProduct.current === refresh) refreshProduct.current = null;
     };
     // Changing the account must invalidate an in-flight response with the previous account's prices.
