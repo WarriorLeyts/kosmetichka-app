@@ -25,7 +25,7 @@ import { FavHeart } from "./FavHeart";
 import { useCartStore } from "../store/cart";
 import { FitText } from "./FitText";
 import { SafeImage } from "./SafeImage";
-import { ProductLabels } from "./ProductCard";
+import { ProductLabels } from "./ProductLabels";
 import { scaleStyles, useCardScale, withFonts, PHONE_CARD_SCALE } from "../cardScale";
 
 type Props = {
@@ -45,6 +45,8 @@ type Props = {
   onPickStep?: (p: Product, dir: 1 | -1) => void;
   /** false («Избранное»): no «− n +» of the cart quantity — the card only adds to the cart / shows «В корзине · N шт.» */
   cartStepper?: boolean;
+  /** Home carousels size each card to its contents rather than stretching the prices apart. */
+  strip?: boolean;
 };
 
 // price columns: 1st pink, 2nd violet, 3rd dark (brand colors from the project)
@@ -58,7 +60,7 @@ const STOCK = {
 };
 
 /** Product card for the iOS-style catalog grid (fixed-height blocks keep rows aligned). */
-function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true }: Props) {
+function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false }: Props) {
   useCampaign();
   const k = useCardScale();
   const styles = k === 1 ? baseStyles : phoneStyles;
@@ -83,13 +85,14 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
 
   return (
     <Pressable
+      testID={`catalog-product-${product.id}`}
       onPress={() => {
         seedProduct(product);
         router.push(`/product/${product.id}`);
       }}
       accessibilityRole="button"
       accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.card, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
+      style={({ pressed }) => [styles.card, { backgroundColor: c.cell }, strip && { flexGrow: 0, flexShrink: 0, flexBasis: "auto" }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
     >
       <View style={styles.photo}>
         {product.assortmentEnabled && product.variants?.length ? <AssortmentPhoto product={product} /> : img ? (
@@ -169,7 +172,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       </View>
       )}
 
-      <View style={{ flex: 1 }} />
+      {!strip ? <View style={{ flex: 1 }} /> : null}
       {out && !pickMode ? (
         <RestockButton productId={product.id} />
       ) : pickMode && picked > 0 ? (

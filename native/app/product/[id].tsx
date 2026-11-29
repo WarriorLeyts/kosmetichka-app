@@ -14,7 +14,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { AssortmentBadge } from "@/components/AssortmentBadge";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ProductLabels } from "@/components/ProductCard";
+import { ProductLabels } from "@/components/ProductLabels";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
