@@ -318,7 +318,7 @@ export const api = {
     return request("/api/mobile/profile/survey", { method: "POST", body: JSON.stringify(body) });
   },
   product(id: number | string): Promise<Product> {
-    return request(`/api/products/${seg(id)}`);
+    return request(`/api/products/${seg(id)}`, { cache: "no-store" });
   },
   variants(id: number): Promise<{ variants: Variant[] }> {
     return request(`/api/products/${seg(id)}/variants`);

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImageManipulator from "expo-image-manipulator";
@@ -31,20 +31,55 @@ export default function ProductScreen() {
   const [selected, setSelected] = useState<number[]>([]);
   const [availability, setAvailability] = useState<Record<number, boolean>>({});
   const [names, setNames] = useState<Record<number, string>>({});
-  const { data, error, loading, reload } = useLoad(async () => {
+  const { data, error, loading, reload, setData } = useLoad(async () => {
     const [p, v] = await Promise.all([get<{ product: Product }>(`/api/admin/products/${id}`), get<Variants>(`/api/admin/products/${id}/variants`)]);
     return { product: p.product, ...v };
-  }, [id]);
+  }, [id], { refocus: false });
+  const dataRef = useRef(data);
+  dataRef.current = data;
 
+  useFocusEffect(useCallback(() => {
+    let alive = true, pending = false;
+    let lastStarted = -Infinity;
+    const visible = () => !["background", "inactive"].includes(AppState.currentState) &&
+      (typeof document === "undefined" || !document.hidden);
+    const refresh = async () => {
+      if (!alive || !visible() || dataRef.current?.product.id !== Number(id) || pending || Date.now() - lastStarted < 1000) return;
+      pending = true;
+      lastStarted = Date.now();
+      try {
+        const fresh = await request<{ product: Product }>(`/api/admin/products/${id}`, { cache: "no-store" });
+        if (alive) setData(current => current?.product.id === fresh.product.id ? { ...current, product: fresh.product } : current);
+      } catch { /* Keep the last successful read; retry on return, reconnect or the next interval. */ }
+      finally { pending = false; }
+    };
+    void refresh();
+    const timer = setInterval(() => { void refresh(); }, 30_000);
+    const sub = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
+    const onVisible = () => { if (visible()) void refresh(); };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
+    if (typeof window !== "undefined") window.addEventListener("online", onVisible);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      sub.remove();
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
+      if (typeof window !== "undefined") window.removeEventListener("online", onVisible);
+    };
+  }, [id, setData]));
+
+  const variantImages = data?.images;
+  const variants = data?.variants;
+  const variantsEnabled = data?.enabled;
   useEffect(() => {
-    if (!data) return;
+    if (!variantImages || !variants) return;
     const n: Record<number, string> = {};
-    for (const img of data.images) n[img.id] = data.variants.find((v) => v.imageId === img.id)?.name ?? "";
+    for (const img of variantImages) n[img.id] = variants.find((v) => v.imageId === img.id)?.name ?? "";
     setNames(n);
-    setEnabled(data.enabled);
-    setSelected(data.variants.map(v => v.imageId));
-    setAvailability(Object.fromEntries(data.variants.map(v => [v.imageId, v.available])));
-  }, [data]);
+    setEnabled(!!variantsEnabled);
+    setSelected(variants.map(v => v.imageId));
+    setAvailability(Object.fromEntries(variants.map(v => [v.imageId, v.available])));
+  }, [variantImages, variants, variantsEnabled]);
 
   const p = data?.product;
 
