@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -178,13 +178,18 @@ export function ChatPanel({
       {quickReplies?.length ? <View style={{ marginTop: 14, marginBottom: 10, gap: 8 }}>
         <Text style={{ color: c.secondary, fontSize: 13, fontWeight: "600" }}>Быстрые ответы</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
-          {quickReplies.map(reply => <Pressable key={reply.label} accessibilityRole="button" accessibilityLabel={reply.label} disabled={sending || !!uploading} onPress={() => setText(reply.text)} style={{ backgroundColor: dark ? "#392049" : "#F3ECFE", padding: 12, borderRadius: 13, minHeight: 44, justifyContent: "center" }}>
+          {quickReplies.map(reply => <Pressable key={reply.label} accessibilityRole="button" accessibilityLabel={reply.label} disabled={sending || !!uploading || voiceOpen} onPress={() => setText(reply.text)} style={{ backgroundColor: dark ? "#392049" : "#F3ECFE", padding: 12, borderRadius: 13, minHeight: 44, justifyContent: "center" }}>
             <Text style={{ color: dark ? "#D7B8FF" : "#6D28D9", fontWeight: "600", fontSize: 13 }}>{reply.label}</Text>
           </Pressable>)}
         </View>
       </View> : null}
       {replyTo ? <View style={{ marginTop: 12, padding: 12, backgroundColor: dark ? "#392049" : "#F3ECFE", borderRadius: 14, flexDirection: "row", gap: 8, alignItems: "center" }}><View style={{ flex: 1, gap: 3 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Ответ на вопрос · {replyTo.name}</Text><Text numberOfLines={2} style={{ color: c.label }}>{replyTo.question}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Отменить ответ на вопрос" onPress={onCancelReply} style={{ padding: 12 }}><Ionicons name="close" color={VIOLET} size={22} /></Pressable></View> : null}
       <View style={styles.composer}>
+        {voiceOpen ? <VoiceComposer dark={dark} onClose={() => setVoiceOpen(false)} onSend={async (file) => {
+          const up = await uploadChat(file);
+          await send(JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration }));
+          await refresh();
+        }} /> : <>
         <Pressable
           onPress={() => {
             tap();
@@ -207,18 +212,13 @@ export function ChatPanel({
           maxLength={4000}
           style={[styles.input, { backgroundColor: dark ? "#2B193D" : "#F2F2F7", color: c.label }]}
         />
-        <Pressable onPress={text.trim() ? sendText : () => setVoiceOpen(true)} disabled={sending || !!uploading} accessibilityRole="button" accessibilityLabel={text.trim() ? "Отправить" : "Записать голосовое сообщение"}>
+        <Pressable onPress={text.trim() ? sendText : () => { Keyboard.dismiss(); setVoiceOpen(true); }} disabled={sending || !!uploading} accessibilityRole="button" accessibilityLabel={text.trim() ? "Отправить" : "Записать голосовое сообщение"}>
           <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.round}>
             {sending ? <ActivityIndicator color="#fff" /> : <Ionicons name={text.trim() ? "paper-plane-outline" : "mic-outline"} size={22} color="#fff" />}
           </LinearGradient>
         </Pressable>
+        </>}
       </View>
-
-      {voiceOpen ? <VoiceComposer dark={dark} onClose={() => setVoiceOpen(false)} onSend={async (file) => {
-        const up = await uploadChat(file);
-        await send(JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration }));
-        await refresh();
-      }} /> : null}
 
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Отправить">
         <SheetOptions

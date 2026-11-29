@@ -6,7 +6,7 @@ import { stopVoicePlayback } from "./VoicePlayer";
 import { MAX_VOICE_SECONDS, type VoiceFile, type VoicePhase } from "./types";
 
 export function useVoiceRecording() {
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const state = useAudioRecorderState(recorder, 200);
   const [phase, setPhase] = useState<VoicePhase>("idle");
   const [file, setFile] = useState<VoiceFile | null>(null);
@@ -68,5 +68,5 @@ export function useVoiceRecording() {
       if (uri.current) void FileSystem.deleteAsync(uri.current, { idempotent: true }).catch(() => {});
     };
   }, [recorder]);
-  return { phase, file, elapsed: state.durationMillis / 1000, error, start, stop };
+  return { phase, file, elapsed: state.durationMillis / 1000, level: typeof state.metering === "number" ? Math.pow(10, Math.min(0, state.metering) / 20) : 0, error, start, stop };
 }

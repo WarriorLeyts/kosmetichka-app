@@ -7,6 +7,9 @@ export function useVoiceRecording() {
   const [file, setFile] = useState<VoiceFile | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState("");
+  const [level, setLevel] = useState(0);
+  const analysis = useRef<{ context: AudioContext; analyser: AnalyserNode; data: Uint8Array<ArrayBuffer> } | null>(null);
+  const closeAnalysis = useCallback(() => { const value = analysis.current; analysis.current = null; if (value) void value.context.close().catch(() => {}); }, []);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const started = useRef(0);
@@ -23,6 +26,7 @@ export function useVoiceRecording() {
     if (busy.current) return;
     busy.current = true;
     setError("");
+    setElapsed(0); setLevel(0);
     setPhase("starting");
     try {
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") throw new Error("Запись недоступна в этом браузере. Откройте сайт в Safari или Chrome и разрешите микрофон.");
@@ -30,6 +34,17 @@ export function useVoiceRecording() {
       const input = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!alive.current) { input.getTracks().forEach((t) => t.stop()); return; }
       stream.current = input;
+      // Meter the microphone without routing it to speakers. Recording still works without Web Audio.
+      try {
+        const Audio = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (Audio) {
+          const context = new Audio(), analyser = context.createAnalyser();
+          analyser.fftSize = 256;
+          analysis.current = { context, analyser, data: new Uint8Array(analyser.fftSize) };
+          context.createMediaStreamSource(input).connect(analyser);
+          void context.resume().catch(() => {});
+        }
+      } catch { closeAnalysis(); }
       const mime = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported(m));
       if (!mime) throw new Error("Браузер не поддерживает запись звука. Попробуйте обновить Safari или Chrome.");
       const rec = new MediaRecorder(input, { mimeType: mime, audioBitsPerSecond: 96000 });
@@ -39,11 +54,13 @@ export function useVoiceRecording() {
       rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       rec.onerror = () => {
         failed = true;
+        closeAnalysis();
         input.getTracks().forEach((t) => t.stop());
         busy.current = false;
         if (alive.current) { setError("Запись прервалась. Попробуйте ещё раз."); setPhase("idle"); }
       };
       rec.onstop = () => {
+        closeAnalysis();
         input.getTracks().forEach((t) => t.stop());
         busy.current = false;
         if (!alive.current || failed) return;
@@ -60,6 +77,7 @@ export function useVoiceRecording() {
       rec.start();
       setPhase("recording");
     } catch (e) {
+      closeAnalysis();
       stream.current?.getTracks().forEach((t) => t.stop());
       busy.current = false;
       if (alive.current) {
@@ -68,10 +86,15 @@ export function useVoiceRecording() {
         setPhase("idle");
       }
     }
-  }, []);
+  }, [closeAnalysis]);
   useEffect(() => {
     if (phase !== "recording") return;
-    const tick = () => { const n = (Date.now() - started.current) / 1000; setElapsed(n); if (n >= MAX_VOICE_SECONDS) stop(); };
+    const tick = () => {
+      const n = (Date.now() - started.current) / 1000; setElapsed(n);
+      const meter = analysis.current;
+      if (meter) { meter.analyser.getByteTimeDomainData(meter.data); setLevel(Math.sqrt(meter.data.reduce((sum, v) => sum + ((v - 128) / 128) ** 2, 0) / meter.data.length)); }
+      if (n >= MAX_VOICE_SECONDS) stop();
+    };
     const timer = setInterval(tick, 200);
     const hidden = () => { if (document.hidden) stop(); };
     document.addEventListener("visibilitychange", hidden);
@@ -81,10 +104,11 @@ export function useVoiceRecording() {
     alive.current = true;
     return () => {
       alive.current = false;
+      closeAnalysis();
       if (recorder.current?.state === "recording") recorder.current.stop();
       stream.current?.getTracks().forEach((t) => t.stop());
       if (url.current) URL.revokeObjectURL(url.current);
     };
-  }, []);
-  return { phase, file, elapsed, error, start, stop };
+  }, [closeAnalysis]);
+  return { phase, file, elapsed, level, error, start, stop };
 }
