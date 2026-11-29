@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
+import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,6 +15,7 @@ import { Sheet, SheetOptions } from "@/components/iosui/Sheet";
 import { useLoad } from "@/useLoad";
 import { del, formFile, get, put, request } from "@/api";
 import { useIOS } from "@/ios";
+import { onBrowserOnline } from "@/browserOnline";
 
 type Product = { id: number; name: string; barcode: string | null; article: string | null; guid: string; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[]; barcodes?: { barcode: string; unitName: string | null }[]; images: { id: number; path: string }[]; prices?: { priceType: string; price: number }[] };
 type Variants = { enabled: boolean; variants: { id: number; imageId: number; imageUrl: string; name: string; sortOrder: number; available: boolean }[]; images: { id: number; path: string; url: string }[] };
@@ -58,13 +59,13 @@ export default function ProductScreen() {
     const sub = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
     const onVisible = () => { if (visible()) void refresh(); };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
-    if (Platform.OS === "web" && typeof window !== "undefined") window.addEventListener("online", onVisible);
+    const offOnline = onBrowserOnline(onVisible);
     return () => {
       alive = false;
       clearInterval(timer);
       sub.remove();
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
-      if (Platform.OS === "web" && typeof window !== "undefined") window.removeEventListener("online", onVisible);
+      offOnline();
     };
   }, [id, setData]));
 

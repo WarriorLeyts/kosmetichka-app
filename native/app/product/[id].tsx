@@ -1,4 +1,5 @@
 import { useCampaign } from "@/useCampaign";
+import { onBrowserOnline } from "@/browserOnline";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
 import { retailPricePromotion } from "@/retailPricePromotion";
 import { RetailPriceComparison } from "@/components/RetailPriceComparison";
@@ -184,13 +185,13 @@ export default function ProductScreen() {
     const sub = AppState.addEventListener("change", state => { if (state === "active") void refresh(); });
     const onVisible = () => { if (visible()) void refresh(); };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
-    if (Platform.OS === "web" && typeof window !== "undefined") window.addEventListener("online", onVisible);
+    const offOnline = onBrowserOnline(onVisible);
     return () => {
       alive = false;
       clearInterval(timer);
       sub.remove();
       if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible);
-      if (Platform.OS === "web" && typeof window !== "undefined") window.removeEventListener("online", onVisible);
+      offOnline();
       if (refreshProduct.current === refresh) refreshProduct.current = null;
     };
     // Changing the account must invalidate an in-flight response with the previous account's prices.
