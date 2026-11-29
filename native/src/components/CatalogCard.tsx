@@ -92,7 +92,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       }}
       accessibilityRole="button"
       accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.card, { backgroundColor: c.cell }, strip && { flexGrow: 0, flexShrink: 0, flexBasis: "auto" }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
+      style={({ pressed }) => [styles.card, !strip && { flex: 1 }, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
     >
       <View style={styles.photo}>
         {product.assortmentEnabled && product.variants?.length ? <AssortmentPhoto product={product} /> : img ? (
@@ -354,7 +354,6 @@ export const CatalogCard = memo(CatalogCardBase);
 
 const baseStyles = StyleSheet.create({
   card: {
-    flex: 1,
     margin: 5,
     padding: 10,
     borderRadius: 22,
