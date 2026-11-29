@@ -7,7 +7,7 @@ import { tap } from "../ui";
 import { colors } from "@/theme";
 
 /** iOS-style bottom sheet with a grabber; on a wide screen (computer) — a window in the middle. */
-export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = false }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; footer?: ReactNode; avoidKeyboard?: boolean }) {
+export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = false, backgroundColor }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; footer?: ReactNode; avoidKeyboard?: boolean; backgroundColor?: string }) {
   const c = useIOS();
   const insets = useSafeAreaInsets();
   const y = useRef(new Animated.Value(400)).current;
@@ -42,7 +42,7 @@ export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = 
           <Animated.View
             style={[
               styles.dialog,
-              { backgroundColor: c.bg, maxHeight: height - 80, opacity: fade, transform: [{ scale: fade.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] },
+              { backgroundColor: backgroundColor ?? c.bg, maxHeight: height - 80, opacity: fade, transform: [{ scale: fade.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] },
             ]}
           >
             <View style={styles.dialogHead}>
@@ -61,7 +61,7 @@ export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = 
         </View>
       ) : (
       <KeyboardAvoidingView enabled={avoidKeyboard} behavior="height" style={{ flex: 1 }} pointerEvents="box-none">
-      <Animated.View style={[styles.sheet, { backgroundColor: c.bg, paddingBottom: insets.bottom + 12, ...(footer ? { maxHeight: height - insets.top - 16 } : {}), transform: [{ translateY: y }] }]}>
+      <Animated.View style={[styles.sheet, { backgroundColor: backgroundColor ?? c.bg, paddingBottom: insets.bottom + 12, ...(footer ? { maxHeight: height - insets.top - 16 } : {}), transform: [{ translateY: y }] }]}>
         <View style={styles.grabber} />
         {title ? <Text style={[iosText.headline, { color: c.label, textAlign: "center", marginBottom: 12 }]}>{title}</Text> : null}
         {footer ? <View style={{ flexShrink: 1, minHeight: 0 }}>{children}</View> : children}

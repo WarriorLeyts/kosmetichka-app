@@ -611,10 +611,16 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
   const composer = (
       <View style={[styles.composer, { paddingBottom: kb ? 8 : Math.max(insets.bottom, 8), backgroundColor: split ? "transparent" : dark ? "#211032" : "#fff" }, !dark && !split && styles.composerShadow]}>
         <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 16, marginBottom: 10, width: "100%", maxWidth: 1100, alignSelf: "center" }}>
-          {canRequest ? <Pressable accessibilityRole="button" accessibilityLabel="Добавить товар в заказ" disabled={!!uploading} onPress={() => { Keyboard.dismiss(); router.push(`/order-add?order=${orderId}&mode=chat`); }} style={{ flex: 1, minHeight: 54, padding: 10, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#e82c87" }}><Ionicons name="bag-add-outline" size={21} color="#fff" /><Text style={{ color: "#fff", fontWeight: "600", fontSize: 14, flexShrink: 1 }}>Добавить товар в заказ</Text></Pressable> : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="Задать вопрос о товаре" disabled={!!uploading} onPress={() => { Keyboard.dismiss(); router.push(`/order-add?order=${orderId}&mode=question`); }} style={{ flex: 1, minHeight: 54, padding: 10, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: dark ? "#39234E" : "#F5EBFA" }}><Ionicons name="chatbubble-ellipses-outline" size={21} color={colors.brand} /><Text style={{ color: colors.brand, fontWeight: "600", fontSize: 14, flexShrink: 1 }}>Задать вопрос о товаре</Text></Pressable>
+          {canRequest ? <Pressable accessibilityRole="button" accessibilityLabel="Добавить товар в заказ" disabled={!!uploading || voiceOpen} onPress={() => { Keyboard.dismiss(); router.push(`/order-add?order=${orderId}&mode=chat`); }} style={{ flex: 1, minHeight: 54, padding: 10, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#e82c87" }}><Ionicons name="bag-add-outline" size={21} color="#fff" /><Text style={{ color: "#fff", fontWeight: "600", fontSize: 14, flexShrink: 1 }}>Добавить товар в заказ</Text></Pressable> : null}
+          <Pressable accessibilityRole="button" accessibilityLabel="Задать вопрос о товаре" disabled={!!uploading || voiceOpen} onPress={() => { Keyboard.dismiss(); router.push(`/order-add?order=${orderId}&mode=question`); }} style={{ flex: 1, minHeight: 54, padding: 10, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: dark ? "#39234E" : "#F5EBFA" }}><Ionicons name="chatbubble-ellipses-outline" size={21} color={colors.brand} /><Text style={{ color: colors.brand, fontWeight: "600", fontSize: 14, flexShrink: 1 }}>Задать вопрос о товаре</Text></Pressable>
         </View>
         <View style={[styles.wrap, { flexDirection: "row", alignItems: "flex-end", gap: 10 }]}>
+          {voiceOpen ? <VoiceComposer dark={dark} onClose={() => setVoiceOpen(false)} onSend={async (file) => {
+            const up = await api.uploadChat(file);
+            await api.sendMessage(orderId, JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration }));
+            await loadMessages();
+            setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
+          }} /> : <>
           <Pressable
             onPress={() => {
               tap();
@@ -637,11 +643,12 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             multiline
             maxLength={2000}
           />
-          <Pressable onPress={text.trim() ? () => send(text) : () => setVoiceOpen(true)} disabled={!!uploading} accessibilityRole="button" accessibilityLabel={text.trim() ? "Отправить" : "Записать голосовое сообщение"}>
+          <Pressable onPress={text.trim() ? () => send(text) : () => { Keyboard.dismiss(); setVoiceOpen(true); }} disabled={!!uploading} accessibilityRole="button" accessibilityLabel={text.trim() ? "Отправить" : "Записать голосовое сообщение"}>
             <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.send}>
               <Ionicons name={text.trim() ? "paper-plane-outline" : "mic-outline"} size={22} color="#fff" />
             </LinearGradient>
           </Pressable>
+          </>}
         </View>
       </View>
   );
@@ -1013,12 +1020,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       ) : null}
       </View>
       {split ? null : composer}
-      {voiceOpen ? <VoiceComposer dark={dark} onClose={() => setVoiceOpen(false)} onSend={async (file) => {
-        const up = await api.uploadChat(file);
-        await api.sendMessage(orderId, JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration }));
-        await loadMessages();
-        setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
-      }} /> : null}
+
       <Sheet open={attachOpen} onClose={() => setAttachOpen(false)} title="Отправить менеджеру">
         <SheetOptions
           options={[

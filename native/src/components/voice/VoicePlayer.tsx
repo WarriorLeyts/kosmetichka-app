@@ -3,10 +3,11 @@ import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { voiceTime } from "./types";
+import { VoicePreview } from "./VoicePreview";
 let active: { id: number; pause: () => void } | null = null;
 export function stopVoicePlayback() { active?.pause(); active = null; }
 
-export function VoicePlayer({ uri, duration = 0, color = "#222" }: { uri: string; duration?: number; color?: string }) {
+export function VoicePlayer({ uri, duration = 0, color = "#222", compact = false }: { uri: string; duration?: number; color?: string; compact?: boolean }) {
   const player = useAudioPlayer(null, { updateInterval: 200 });
   const status = useAudioPlayerStatus(player);
   const loaded = useRef(false);
@@ -27,6 +28,10 @@ export function VoicePlayer({ uri, duration = 0, color = "#222" }: { uri: string
     } catch { loaded.current = false; setError(true); }
   };
   const length = Number.isFinite(status.duration) && status.duration > 0 ? status.duration : duration;
+  if (compact) return <View style={{ minWidth: 0 }}>
+    <VoicePreview playing={status.playing} current={status.currentTime} duration={length} color={color} onToggle={() => void toggle()} />
+    {error ? <Text style={{ color, fontSize: 12 }}>Не удалось воспроизвести. Нажмите ещё раз.</Text> : null}
+  </View>;
   return (
     <View style={{ width: 220, gap: 5 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={status.playing ? "Приостановить голосовое сообщение" : "Воспроизвести голосовое сообщение"} onPress={toggle} style={{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 44 }}>
