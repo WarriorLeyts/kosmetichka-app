@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { useIOS } from "../ios";
 import { setSplashTarget } from "../splashTarget";
+import { WinterWordmarkSnow } from "./WinterDecor";
 
 export const BRAND_VIOLET = "#7925D6";
 export const BRAND_PINK = "#EF419A";
@@ -14,7 +15,7 @@ const LOGO_RED = "#E8202A";
  * The word is ONE text, so every letter has exactly the same size; the logo is placed over «И»
  * by measuring the width of «КОСМЕТ» and «И» with invisible copies of the same text.
  */
-export function Wordmark({ size = 19, light, style, anchor }: { size?: number; light?: boolean; style?: ViewStyle; anchor?: boolean }) {
+export function Wordmark({ size = 19, light, style, anchor, winter = false }: { size?: number; light?: boolean; style?: ViewStyle; anchor?: boolean; winter?: boolean }) {
   const logoRef = useRef<View>(null);
   const c = useIOS();
   const dark = c.blurTint === "dark";
@@ -30,6 +31,7 @@ export function Wordmark({ size = 19, light, style, anchor }: { size?: number; l
       <Text maxFontSizeMultiplier={1} style={[t, { color: main }]} numberOfLines={1}>
         КОСМЕТИЧКА
       </Text>
+      {winter ? <WinterWordmarkSnow size={size} /> : null}
       {/* invisible measuring copies (same style) */}
       <View style={styles.measure} pointerEvents="none">
         <Text maxFontSizeMultiplier={1} style={t} onLayout={(e) => setPre(e.nativeEvent.layout.width)}>
