@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { disabled } from "../debugFlags";
-import { AccessibilityInfo, Animated, Easing, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -13,6 +13,8 @@ import { useIOS } from "../ios";
 import { useDesktop } from "../useDesktop";
 import { tap } from "./ui";
 import { colors, brandGradients } from "@/theme";
+import { useReduceMotion } from "@/useReduceMotion";
+import { WinterIconSnow, WinterNavSnow, useWinterMotion } from "./WinterDecor";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -56,11 +58,14 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   // bar width from the screen size (measuring it with onLayout + state looped the layout on RN 0.88 and froze taps)
   const { width: screenW } = useWindowDimensions();
   const barW = screenW - 20; // wrap: left 10, right 10
-  const [reduce, setReduce] = useState(false);
+  const reduce = useReduceMotion();
+  const moving = useWinterMotion();
+  const glint = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
-  }, []);
+    if (!moving) { glint.stopAnimation(); glint.setValue(0); }
+    return () => glint.stopAnimation();
+  }, [moving, glint]);
 
   useEffect(() => {
     if (reduce) pos.setValue(activeIdx);
@@ -96,6 +101,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             ]}
           >
             <LinearGradient colors={CAPSULE} locations={[0, 0.42, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.capsuleFill} />
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 29, backgroundColor: "#e4d7ff", opacity: glint }]} />
           </Animated.View>
         ) : null}
 
@@ -104,6 +110,14 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const focused = i === activeIdx;
           const onPress = () => {
             tap();
+            if (moving) {
+              glint.stopAnimation();
+              glint.setValue(0);
+              Animated.sequence([
+                Animated.timing(glint, { toValue: 0.22, duration: 130, useNativeDriver: true, isInteraction: false }),
+                Animated.timing(glint, { toValue: 0, duration: 420, useNativeDriver: true, isInteraction: false }),
+              ]).start();
+            }
             const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
           };
@@ -138,6 +152,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               <Animated.View style={[styles.content, { opacity: off }]}>
                 <View>
                   <Ionicons name={t.icon} size={25} color={dark ? "#C3AECF" : INACTIVE} />
+                  {(route.name === "index" || route.name === "cart") ? <WinterIconSnow /> : null}
                   {badge}
                 </View>
                 <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: dark ? "#C3AECF" : INACTIVE }]}>
@@ -147,6 +162,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
                 <View>
                   <Ionicons name={t.active} size={25} color="#fff" />
+                  {(route.name === "index" || route.name === "cart") ? <WinterIconSnow /> : null}
                   {badge}
                 </View>
                 <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: "#fff", fontWeight: "700" }]}>
@@ -158,6 +174,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           );
         })}
       </View>
+      <WinterNavSnow width={barW} />
     </View>
   );
 }
