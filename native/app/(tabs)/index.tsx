@@ -26,7 +26,7 @@ import { PendingOrderNote, useActiveOrders } from "@/components/home/PendingOrde
 import { DesktopHome } from "@/components/home/DesktopHome";
 import { ArrivalsRow, HomeBlocks, PromoHero, useSiteHome } from "@/components/home/HomeBlocks";
 import { saleFirst, useLivePromo } from "@/promo";
-import { WinterHeader } from "@/components/WinterDecor";
+import { WinterHeader, WinterSides } from "@/components/WinterDecor";
 import { useIsFocused } from "@react-navigation/native";
 
 const QUICK_ICONS: Record<Quick, keyof typeof Ionicons.glyphMap> = { promo:"flash-outline", new: "sparkles-outline", back: "refresh-outline", sale: "pricetag-outline", gift: "gift-outline" };
@@ -230,6 +230,7 @@ export default function Home() {
       </Pressable>
       </View>
     </Animated.ScrollView>
+    <WinterSides top={insets.top + 82} bottom={bottomSpace - 12} />
     <Sheet open={sizeOpen} onClose={() => setSizeOpen(false)} title="Размер интерфейса">
       <SheetOptions
         options={[...UI_SIZES]}

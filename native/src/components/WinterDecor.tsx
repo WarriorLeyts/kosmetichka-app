@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, AppState, Easing, StyleSheet, View } from "react-native";
+import { Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useIOS } from "@/ios";
@@ -102,6 +102,23 @@ export function WinterNavSnow({ width }: { width: number }) {
 
 export function WinterIconSnow() {
   return <Image pointerEvents="none" accessible={false} source={require("../../assets/winter/letter-snow.webp")} contentFit="fill" style={styles.iconSnow} />;
+}
+
+/** Fixed narrow frost edges; the page scrolls freely and every control keeps receiving touches. */
+export function WinterSides({ top = 0, bottom = 0 }: { top?: number; bottom?: number }) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const width = Math.min(24, Math.max(18, screenWidth * 0.05));
+  const tileHeight = width * (1672 / 124);
+  const tiles = Math.ceil(Math.max(0, screenHeight - top - bottom) / tileHeight) + 1;
+  return <View testID="winter-side-frost" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    style={{ position: "absolute", top, bottom, left: 0, right: 0, overflow: "hidden" }}>
+    {[false, true].map(right => <View key={String(right)} testID={right ? "winter-frost-right" : "winter-frost-left"}
+      style={{ position: "absolute", top: 0, bottom: 0, width, ...(right ? { right: 0 } : { left: 0 }) }}>
+      {Array.from({ length: tiles }, (_, i) => <Image key={i} source={require("../../assets/winter/side-frost.webp")} contentFit="fill"
+        style={{ position: "absolute", left: 0, top: i * (tileHeight - 1), width, height: tileHeight,
+          transform: [{ scaleX: right ? -1 : 1 }, { scaleY: i % 2 ? -1 : 1 }] }} />)}
+    </View>)}
+  </View>;
 }
 
 const styles = StyleSheet.create({
