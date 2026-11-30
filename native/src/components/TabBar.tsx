@@ -85,7 +85,8 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           experimentalBlurMethod={Platform.OS === "android" ? "dimezisBlurView" : undefined}
           style={StyleSheet.absoluteFill}
         />}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? "rgba(33,16,50,0.65)" : "rgba(250,250,255,0.78)" }]} />
+        <LinearGradient colors={dark ? ["rgba(67,40,88,0.96)", "rgba(34,19,53,0.96)"] : ["rgba(255,255,255,0.96)", "rgba(238,230,251,0.96)"]}
+          start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
 
         {/* sliding capsule */}
         {itemW > 0 && !disabled("capsule") ? (

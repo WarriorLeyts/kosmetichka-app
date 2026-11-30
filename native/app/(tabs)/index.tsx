@@ -63,7 +63,8 @@ export default function Home() {
   const iconColor = dark ? "#E7D9FF" : BRAND_VIOLET;
   const glass = dark ? styles.glassDark : styles.glassLight;
   // wordmark fits between the two left buttons and the right one on any phone width
-  const wordSize = Math.max(14, Math.min(19, (winW - 36 - 2 * 100) / 8.6));
+  const sideSpace = uiScale.available ? 100 : 52;
+  const wordSize = Math.max(14, Math.min(20, (winW - 36 - 2 * sideSpace) / 8.6));
   const tops = topCategories(categories).slice(0, 12);
 
   const openCatalog = (patch: Parameters<typeof setFilters>[0]) => {
