@@ -97,8 +97,13 @@ export function WinterNavSnow({ width }: { width: number }) {
   return <View testID="winter-nav-snow" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[styles.ridge, { width: width - 28 }]}>
     <View style={styles.snowBase} />
-    {Array.from({ length: 14 }, (_, i) => <View key={i} style={{ position: "absolute", left: `${i * 7}%`, top: i % 3,
-      width: `${10 + i % 3}%`, height: 8 + i % 3 * 2, borderRadius: 20, backgroundColor: "#fff" }} />)}
+    {Array.from({ length: 14 }, (_, i) => {
+      const diameter = (width - 28) * (0.1 + i % 3 * 0.01);
+      // Scaled circles make soft ellipses; a short rounded rectangle has a visibly flat top.
+      return <View key={i} style={{ position: "absolute", left: `${i * 7}%`, top: 4 + i % 3 - diameter / 2,
+        width: diameter, height: diameter, borderRadius: diameter / 2, backgroundColor: "#fff",
+        transform: [{ scaleY: (9 + i % 3 * 2) / diameter }] }} />;
+    })}
     {moving ? <Animated.View testID="winter-nav-motion" style={{ position: "absolute", top: -5, left: 0, opacity: progress.interpolate({ inputRange: [0, 0.3, 0.7, 1], outputRange: [0, 0.65, 0.65, 0] }),
       transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [16, Math.max(16, width - 60)] }) }, { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-2, 3] }) }] }}>
       <Ionicons name="snow-outline" size={7} color="#c3a9ed" />
