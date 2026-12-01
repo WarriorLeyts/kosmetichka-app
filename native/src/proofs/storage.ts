@@ -5,7 +5,7 @@ import * as Manipulator from "expo-image-manipulator";
 import type { ImagePickerAsset } from "expo-image-picker";
 
 export type ProofFile = { id: string; uri: string; name: string; mime: string; video: boolean; size: number };
-export type ProofDraft = { customerId: number; token: string | null; registration: boolean; autoLogin: boolean; message: string; files: ProofFile[]; createdAt: number };
+export type ProofDraft = { customerId: number; token: string | null; registration: boolean; autoLogin: boolean; message: string; files: ProofFile[]; createdAt: number; login?: string };
 const KEY = "kosmetichka-proof-upload";
 const directory = () => (FileSystem.documentDirectory ?? "") + "proof-uploads/";
 const webUrls = new Map<string, string>();

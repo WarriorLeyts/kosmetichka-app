@@ -239,7 +239,7 @@ export const useAuth = create<AuthState>((set, get) => ({
  */
 let lastUnauthorized = 0;
 setOnUnauthorized((path) => {
-  if (path.startsWith("/api/auth/")) return; // login / me / logout answer for themselves
+  if (path.startsWith("/api/auth/") || path === "/api/proofs" || path.startsWith("/api/proofs/")) return; // proof passes have their own recovery, independent of login cookies
   const was = useAuth.getState().customer;
   if (!was) return; // a guest: 401 is expected
   const now = Date.now();
