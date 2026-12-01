@@ -29,11 +29,12 @@ const BULK_STATUSES = ["assembly", "consultation", "payment", "cancelled"] as co
 /** Заказы: working day (19:00 → 18:59 like the site) or all dates, status chips, customer search. */
 export default function Orders() {
   const c = useIOS();
-  const params = useLocalSearchParams<{ status?: string; all?: string; customer?: string }>();
+  const params = useLocalSearchParams<{ status?: string; all?: string; customer?: string; summaryPeriod?: string }>();
   const [status, setStatus] = useState(params.status ?? "");
   // "YYYY-MM-DD" — that working day, "" — all dates, null — the current working day
   const [day, setDay] = useState<string | null>(params.all === "1" ? "" : null);
   const [period, setPeriod] = useState<Period | null>(null);
+  const [summaryPeriod, setSummaryPeriod] = useState(params.summaryPeriod ?? "");
   const [q, setQ] = useState("");
   const isAdmin = useAuth((s) => s.user?.role === "admin");
   const [chosenType, setChosenType] = useState<OrderCustomerType>("");
@@ -50,11 +51,12 @@ export default function Orders() {
   useEffect(() => {
     if (params.status !== undefined) setStatus(params.status);
     if (params.all !== undefined) { setDay(params.all === "1" ? "" : null); setPeriod(null); }
+    setSummaryPeriod(params.summaryPeriod ?? "");
     if (params.customer !== undefined) setQ(params.customer);
-  }, [params.status, params.all, params.customer]);
+  }, [params.status, params.all, params.customer, params.summaryPeriod]);
 
   // the counters only from the answer for the current filters (a slower old one must not overwrite them)
-  const filterKey = JSON.stringify([status, day, period?.from, period?.to, q, customerType]);
+  const filterKey = JSON.stringify([status, day, period?.from, period?.to, q, customerType, summaryPeriod]);
   const meta = metaSnapshot?.key === filterKey ? metaSnapshot.data : null;
   const latest = useRef(filterKey);
   latest.current = filterKey;
@@ -63,6 +65,7 @@ export default function Orders() {
     async (offset) => {
       const mine = filterKey;
       const p = new URLSearchParams({ page: String(Math.floor(offset / 50) + 1) });
+      if (summaryPeriod) p.set("summaryPeriod", summaryPeriod);
       if (period) { p.set("dateFrom", period.from); p.set("dateTo", period.to); }
       else if (day !== null) p.set("date", day);
       if (status) p.set("status", status);
@@ -72,7 +75,7 @@ export default function Orders() {
       if (latest.current === mine) setMeta({ key: mine, data: r });
       return { items: r.orders, hasMore: r.page < r.totalPages };
     },
-    [status, day, period?.from, period?.to, q, customerType],
+    [status, day, period?.from, period?.to, q, customerType, summaryPeriod],
     { poll: 30_000, live: true } // new orders and statuses appear by themselves (at once with live hints)
   );
 
@@ -138,7 +141,10 @@ export default function Orders() {
         <>
           <SearchField value={q} onChange={setQ} placeholder="Клиент: имя, компания, телефон, ИНН" />
           {isAdmin ? <OrderTypeFilter value={customerType} onChange={(v) => { setChosenType(v); stopSelecting(); }} /> : null}
-          <OrderDateFilter day={day} period={period} today={metaSnapshot?.data.filters.businessToday} onChange={(nextDay, nextPeriod) => { setDay(nextDay); setPeriod(nextPeriod); stopSelecting(); }} />
+          {summaryPeriod ? <Pressable accessibilityRole="button" accessibilityLabel="Изменить период из сводки" onPress={() => setSummaryPeriod("")} style={{ padding: 14, borderRadius: 16, backgroundColor: c.cell, marginBottom: 10 }}>
+            <Text style={{ color: c.label, fontWeight: "600" }}>Из сводки · {({ today: "Сегодня", "7d": "7 дней", "30d": "30 дней", all: "Всё время" } as Record<string, string>)[summaryPeriod]}</Text>
+            <Text style={{ color: VIOLET, fontSize: 12, marginTop: 4 }}>Изменить период</Text>
+          </Pressable> : <OrderDateFilter day={day} period={period} today={metaSnapshot?.data.filters.businessToday} onChange={(nextDay, nextPeriod) => { setDay(nextDay); setPeriod(nextPeriod); stopSelecting(); }} />}
           <StatusTiles counts={meta?.counts} status={status} onChange={setStatus} desktop={desktop} />
           {meta ? <Text style={[styles.total, { color: c.secondary }]}>Найдено: {meta.totalCount}</Text> : null}
         </>
