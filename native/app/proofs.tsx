@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError } from "@/api";
@@ -152,14 +152,15 @@ export default function Proofs() {
     if (files.length) Alert.alert("Завершить с полученными файлами?", `Менеджер получит ${received} файлов. Неотправленных: ${files.length}.`, [{ text: "Продолжить загрузку", style: "cancel" }, { text: "Завершить", onPress: () => void finishReceived(true) }]);
     else void finishReceived(true);
   };
-  return <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: 18, paddingBottom: insets.bottom + 32, gap: 16 }} keyboardShouldPersistTaps="handled">
+  return <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: 18, paddingBottom: insets.bottom + 32, gap: 16 }} keyboardShouldPersistTaps="handled">
     <TitleBar title={(completed ? sentDraft?.registration : draft?.registration) ? "Отправка заявки" : "Фото и видео магазина"} />
     {completed ? <>
       <Text style={{ color: c.label, fontSize: 22, fontWeight: "700" }}>{sentDraft?.registration ? "Заявка отправлена" : "Файлы получены"}</Text>
       <Text style={{ color: c.secondary }}>{sentDraft?.registration && !sentDraft.autoLogin ? "Заявка передана менеджеру вместе с фото и видео. Он проверит её и свяжется с вами." : "Менеджер сможет посмотреть фото и видео в вашей карточке."}</Text>
       <GradientButton title={sentDraft?.autoLogin ? "Перейти в каталог" : "На главную"} onPress={() => router.replace(sentDraft?.autoLogin ? "/catalog" : "/")} />
     </> : <>
-      <Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>{draft?.registration ? error ? "Нужно повторить отправку" : "Отправляем фото и видео…" : "Добавьте фото или видео"}</Text>
+      <Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>{needsResume ? "Сохранённая заявка" : draft?.registration ? error ? "Нужно повторить отправку" : "Отправляем фото и видео…" : "Добавьте фото или видео"}</Text>
       <Text style={{ color: c.secondary }}>{draft?.registration ? "Фото и видео отправляются автоматически вместе с заявкой. Дождитесь окончания отправки. При сбое выбранные файлы сохранятся для повторной попытки." : "Подойдут фотографии или видео магазина либо онлайн-заказов. Большие фотографии сжимаются перед отправкой."}</Text>
       <Text accessibilityLiveRegion="polite" style={{ color: c.label, fontWeight: "600" }}>{statusKnown ? `Получено сервером: ${received} файлов` : error ? "Получение файлов пока не удалось проверить" : "Проверяем полученные файлы…"}</Text>
       {error ? <Text accessibilityRole="alert" style={{ color: "#E5484D" }}>{error}</Text> : null}
@@ -174,7 +175,7 @@ export default function Proofs() {
           <Text style={{ color: c.label, fontWeight: "700" }}>Удалить сохранённый черновик с устройства?</Text>
           <Text style={{ color: c.secondary }}>Фото и видео из черновика нужно будет выбрать заново. Уже созданный аккаунт и полученные сервером файлы сохранятся.</Text>
           <OutlineButton title="Оставить черновик" onPress={() => setDiscardOpen(false)} disabled={resuming} />
-          <GradientButton title="Удалить черновик и начать заново" onPress={() => void startNewRegistration()} loading={resuming} />
+          <GradientButton title="Удалить черновик" onPress={() => void startNewRegistration()} loading={resuming} />
         </View> : null}
       </View> : !ready ? <OutlineButton title="Проверить загрузку" onPress={() => void load()} /> : null}
       {ready && received < 10 && (!draft?.registration || !!error) ? <WholesaleProofForm shopType={null} setShopType={() => {}} hideShopType maxFiles={Math.max(0, 10 - received)} files={files} setFiles={changeFiles} errors={{}} disabled={busy} onPreparing={setPreparing} /> : null}
@@ -183,5 +184,5 @@ export default function Proofs() {
       {received > 0 && !busy ? <OutlineButton title={files.length ? `Завершить с загруженными файлами · ${received}` : "Завершить отправку"} onPress={completeReceived} /> : null}
       {draft?.registration && !busy && !!error ? <Pressable onPress={() => router.replace("/")} accessibilityRole="button"><Text style={{ color: c.secondary, textAlign: "center", padding: 12 }}>Продолжить загрузку позже</Text></Pressable> : null}
     </>}
-  </ScrollView>;
+  </ScrollView></KeyboardAvoidingView>;
 }
