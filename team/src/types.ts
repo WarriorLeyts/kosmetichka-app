@@ -11,6 +11,12 @@ export type Paging = { page: number; pageSize: number; totalCount: number; total
 export type StatusCount = { status: string; label: string; count: number };
 
 export type Dashboard = {
+  period: "today" | "7d" | "30d" | "all";
+  periodFrom: string | null; periodTo: string;
+  summary: { ordersCount: number; revenue: number; averageOrder: number; customers: number; completed: number };
+  acquisition?: import("./components/CustomerGrowthSummary").CustomerGrowth;
+  statusCounts: StatusCount[];
+  pendingOrdersCount: number;
   today: { ordersCount: number; revenue: number; byStatus: Record<string, number> };
   active: { total: number; byStatus: StatusCount[] };
   weekRevenue: number;
