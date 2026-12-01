@@ -527,7 +527,7 @@ export default function OrderScreen() {
           <KV k="Цены заказа" v={{ discount: "Скидочная (меньше 5 000 ₽)", wholesale: "Опт (от 5 000 ₽)", big_wholesale: "Крупный опт (от 50 000 ₽)" }[cust.priceTier] ?? cust.priceTier} />
         ) : null}
       </Card>
-      {o.status === "assembly" && cust.priceType === "retail" && cust.canPurchaseCard !== false ? <AssemblyCardPurchase key={orderId} orderId={orderId} name={cust.name} phone={cust.phone} hasPurchase={o.items.some(i => i.productName === "Карта Косметичка")} disabled={!!busy || !!edit} onChanged={reload} onBusy={b => { running.current = b; setBusy(b ? "card-purchase" : ""); }} /> : null}
+      {o.status === "assembly" && ["retail", "discount"].includes(cust.priceType ?? "") && cust.canPurchaseCard !== false ? <AssemblyCardPurchase key={orderId} orderId={orderId} name={cust.name} phone={cust.phone} hasPurchase={o.items.some(i => i.productName === "Карта Косметичка")} purchasePrice={o.items.find(i => i.productName === "Карта Косметичка")?.price} quoteKey={o.updatedAt} disabled={!!busy || !!edit} onChanged={reload} onBusy={b => { running.current = b; setBusy(b ? "card-purchase" : ""); }} /> : null}
       <Sheet open={groupSheet} onClose={() => setGroupSheet(false)} title="Менеджер 1С (папка)">
         {groups ? (
           <SheetOptions options={groups.map((g) => ({ value: g, label: g }))} value={cust.manager ?? ""} onSelect={chooseGroup} />

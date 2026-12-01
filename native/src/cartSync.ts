@@ -4,6 +4,7 @@ import { api } from "./api";
 import { useAuth } from "./store/auth";
 import { cartQuiet, useCartStore } from "./store/cart";
 import type { CartItem } from "./types";
+import { cartSyncSignature } from "./cartSyncSignature";
 
 /**
  * One cart for the account on every device (site, phone apps). The cart is saved on the server after
@@ -112,7 +113,7 @@ export function syncCart(): Promise<void> {
 }
 
 /** what the customer can change: lines, quantities, comment (fresh prices / stock / photos don't count) */
-const sig = (items: CartItem[], comment: string) => items.map((i) => `${i.cartKey}:${i.quantity}`).sort().join(",") + "|" + comment;
+const sig = cartSyncSignature;
 
 let started = false;
 /** called once from the root layout */

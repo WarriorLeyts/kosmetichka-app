@@ -359,7 +359,7 @@ export default function Pick() {
         ) : null}
       </Card>
 
-      {o.customer.priceType === "retail" && o.customer.canPurchaseCard !== false ? <AssemblyCardPurchase key={orderId} orderId={orderId} name={o.customer.name} phone={o.customer.phone} hasPurchase={o.items.some(i => i.productName === "Карта Косметичка")} disabled={changing || submitting} onChanged={reload} onBusy={setChanging} /> : null}
+      {["retail", "discount"].includes(o.customer.priceType ?? "") && o.customer.canPurchaseCard !== false ? <AssemblyCardPurchase key={orderId} orderId={orderId} name={o.customer.name} phone={o.customer.phone} hasPurchase={o.items.some(i => i.productName === "Карта Косметичка")} purchasePrice={o.items.find(i => i.productName === "Карта Косметичка")?.price} quoteKey={JSON.stringify(o.items.map(i => [i.id, i.quantity, i.price]))} disabled={changing || submitting} onChanged={reload} onBusy={setChanging} /> : null}
       <View style={styles.findRow}>
         <View style={[styles.find, { backgroundColor: dark ? "rgba(255,255,255,0.08)" : "#fff", borderColor: dark ? "rgba(200,160,255,0.3)" : "#E9E4F5" }]}>
           <Ionicons name="search-outline" size={18} color={VIOLET} />

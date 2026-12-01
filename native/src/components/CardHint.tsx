@@ -9,8 +9,15 @@ import { tap } from "./ui";
 import { SITE_RETAIL_DISCOUNT } from "../siteMode";
 import { money } from "../format";
 import { colors } from "@/theme";
+import { useCartStore } from "@/store/cart";
+import { freeCardOffer } from "@/cardPurchase";
+import { useCampaign } from "@/useCampaign";
 
 const PINK = "#e82c87";
+function useFreeCard() {
+  const customer = useAuth(s => s.customer), items = useCartStore(s => s.items), campaign = useCampaign();
+  return freeCardOffer(items, customer, Date.now(), campaign).eligible;
+}
 
 /**
  * A retail customer («Розница») without a linked loyalty card pays the retail price; with the card —
@@ -32,12 +39,13 @@ const openLink = () => {
 export function CardHintTile() {
   const c = useIOS();
   const dark = c.blurTint === "dark";
+  const free = useFreeCard();
   if (!useCardHint()) return null;
   return (
     <Pressable
-      onPress={openLink}
+      onPress={free ? () => router.push("/cart") : openLink}
       accessibilityRole="button"
-      accessibilityLabel="Карта Косметичка — привязать свою или оформить за 990 рублей"
+      accessibilityLabel={free ? "Карта Косметичка бесплатно по акции" : "Карта Косметичка — привязать свою или оформить за 990 рублей"}
       style={({ pressed }) => [styles.tile, { backgroundColor: c.cell, opacity: pressed ? 0.85 : 1 }, !dark && styles.shadow]}
     >
       <View style={[styles.icon, { backgroundColor: dark ? "rgba(139,61,255,0.22)" : "#F3ECFA" }]}>
@@ -46,7 +54,7 @@ export function CardHintTile() {
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.title, { color: c.label }]}>Карта «Косметичка»</Text>
         <Text style={[styles.sub, { color: c.secondary }]}>
-          Привяжите свою или <Text style={{ color: PINK, fontWeight: "700" }}>оформите за 990 ₽</Text>
+          {free ? <Text style={{ color: PINK, fontWeight: "700" }}>Бесплатно по акции — в вашей корзине</Text> : <>Привяжите свою или <Text style={{ color: PINK, fontWeight: "700" }}>оформите за 990 ₽</Text></>}
         </Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={c.chevron} />
@@ -56,13 +64,14 @@ export function CardHintTile() {
 
 /** Catalog: one gradient line above the goods, explaining the second price */
 export function CardHintStrip() {
+  const free = useFreeCard();
   if (!useCardHint()) return null;
   return (
-    <Pressable onPress={openLink} accessibilityRole="button" accessibilityLabel="Карта Косметичка — привязать или оформить" style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
+    <Pressable onPress={free ? () => router.push("/cart") : openLink} accessibilityRole="button" accessibilityLabel="Карта Косметичка — привязать или оформить" style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
       <LinearGradient colors={[colors.brand, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.strip}>
         <Ionicons name="card-outline" size={19} color="#fff" />
         <Text style={styles.stripText} numberOfLines={2}>
-          <Text style={{ fontWeight: "800" }}>Карта «Косметичка»</Text> — привязать или оформить за 990 ₽
+          <Text style={{ fontWeight: "800" }}>Карта «Косметичка»</Text>{free ? " — бесплатно по акции, перейти в корзину" : " — привязать или оформить за 990 ₽"}
         </Text>
         <Ionicons name="chevron-forward" size={17} color="#fff" />
       </LinearGradient>
@@ -71,7 +80,7 @@ export function CardHintStrip() {
 }
 
 /** Cart: under «Итого» — the same order with the card, and the link to add it */
-export function CardHintTotal({ withCard, now }: { withCard: number; now: number }) {
+export function CardHintTotal({ withCard, now, cardPrice = 990, onFreeCard }: { withCard: number; now: number; cardPrice?: number; onFreeCard?: () => void }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const customer = useAuth((s) => s.customer);
@@ -84,11 +93,11 @@ export function CardHintTotal({ withCard, now }: { withCard: number; now: number
           <Ionicons name="card-outline" size={17} color={tint} />
           <FitText minimumFontScale={0.6} style={[styles.totalText, { color: tint, flex: 1, minWidth: 0 }]}>Оформите карту «Косметичка»</FitText>
         </View>
-        <FitText minimumFontScale={0.75} style={[styles.totalText, { color: tint, fontWeight: "800", flexShrink: 0, maxWidth: "38%", textAlign: "right" }]}>{money(withCard + 990).replace(/ /g, "\u00a0")}</FitText>
+        <FitText minimumFontScale={0.75} style={[styles.totalText, { color: tint, fontWeight: "800", flexShrink: 0, maxWidth: "38%", textAlign: "right" }]}>{money(withCard + cardPrice).replace(/ /g, "\u00a0")}</FitText>
       </View>
-      <Text style={{ color: c.secondary, marginTop: 6 }}>Товары по карте: {money(withCard)}. Карта: 990 ₽.{withCard + 990 < now ? ` Экономия с учётом карты: ${money(now - withCard - 990)}.` : ""}</Text>
-      <Pressable onPress={() => router.push("/loyalty-order")} accessibilityRole="button" hitSlop={6} style={{ alignSelf: "flex-start", marginTop: 4 }}>
-        <Text style={[styles.link, { color: dark ? "#D8B4FE" : colors.brand }]}>Оформить за 990 ₽ ›</Text>
+      <Text style={{ color: c.secondary, marginTop: 6 }}>Товары по карте: {money(withCard)}. Карта: {cardPrice === 0 ? "бесплатно по акции" : money(cardPrice)}.{withCard + cardPrice < now ? ` Экономия с учётом карты: ${money(now - withCard - cardPrice)}.` : ""}</Text>
+      <Pressable onPress={onFreeCard ?? (() => router.push("/loyalty-order"))} accessibilityRole="button" hitSlop={6} style={{ alignSelf: "flex-start", marginTop: 4 }}>
+        <Text style={[styles.link, { color: dark ? "#D8B4FE" : colors.brand }]}>{cardPrice === 0 ? "Получить бесплатно" : "Оформить за 990 ₽"} ›</Text>
       </Pressable>
     </View>
   );

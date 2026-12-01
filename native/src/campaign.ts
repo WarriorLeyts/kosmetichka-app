@@ -8,6 +8,7 @@ export type Campaign = {
   wholesaleMin: number;
   bigWholesaleMin: number;
   discountSteps: { from: number; percent: number }[];
+  freeCardMin?: number | null;
 };
 /** Compatibility only: preserves the already running promotion until the first publication. */
 export const LEGACY_CAMPAIGN: Campaign = {

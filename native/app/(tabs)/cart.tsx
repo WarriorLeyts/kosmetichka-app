@@ -2,7 +2,8 @@ import { loadCartProducts } from "@/cartAssortment";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
-import { cardPricingCustomer } from "@/cardPurchase";
+import { cardPricingCustomer, cardProductPrice, cardRegistrationError, CARD_PRICE } from "@/cardPurchase";
+import { useAutomaticGiftCard } from "@/useAutomaticGiftCard";
 import { scaleStyles, useCardScale, withFonts } from "@/cardScale";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -104,7 +105,9 @@ export default function Cart() {
     // the profile address as the default, until the customer types his own
     if (!addressTouched.current) setAddress(customer?.address ?? "");
   }, [customer?.address]);
-  const items = useCartStore((s) => s.items);
+  const storedItems = useCartStore((s) => s.items);
+  const giftCard = useAutomaticGiftCard();
+  const items = storedItems.map(i => i.cardRegistration ? cardProductPrice(i, i.cardRegistration.free || giftCard.offer.eligible ? 0 : CARD_PRICE) : i);
 
   // prices in the cart are the ones seen when the product was added; refresh them for the signed-in
   // customer (a product added before signing in has only the retail price — the order would then be
@@ -199,6 +202,7 @@ export default function Cart() {
         }
       } catch (e) {
         if (my !== calcSeq.current) return;
+        if (giftCard.reject(e)) { setCalc(null); return; }
         // the site without this feature yet / no network: plain cart total, no promo or bonuses
         setCalc(null);
         if (promoCode) {
@@ -261,6 +265,8 @@ export default function Cart() {
       router.push("/login");
       return;
     }
+    if (giftCard.busy || giftCard.waitingForCard) { setError("Дождитесь добавления бесплатной карты или выберите оформление без неё."); return; }
+    if (cardInCart && cardRegistrationError(cardInCart.cardRegistration)) { router.push("/loyalty-order"); return; }
     if (minimumShortfall > 0) { setError(`Минимальная сумма заказа — ${money(orderMinimum)}. Добавьте товары ещё на ${money(minimumShortfall)}.`); return; }
     submitting.current = true;
     setLoading(true);
@@ -305,6 +311,7 @@ export default function Cart() {
       router.replace({ pathname: "/order-success", params: { id: String(r.orderId) } });
     } catch (e) {
       // MAXMA didn't confirm the bonuses: nothing was ordered — retry, or order without bonuses
+      if (giftCard.reject(e)) return;
       if (e instanceof ApiError && e.code === "bonuses_unavailable") {
         Alert.alert("Не удалось списать бонусы", e.message, [
           { text: "Отмена", style: "cancel" },
@@ -339,10 +346,11 @@ export default function Cart() {
   const renderItem = ({ item }: { item: CartItem }) => {
     if (item.cardRegistration) return (
       <View style={[styles.card, { backgroundColor: c.cell, padding: 18, marginBottom: 12, gap: 8 }]}>
-        <Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>Карта «Косметичка» · 990 ₽</Text>
-        <Text style={{ color: c.secondary }}>{item.cardRegistration.fullName} · {item.cardRegistration.birthDate}</Text>
+        <Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>Карта «Косметичка» · {money(item.retailPrice ?? CARD_PRICE)}</Text>
+        <Text style={{ color: c.secondary }}>{item.cardRegistration.free ? "Бесплатно по акции. " : ""}{item.cardRegistration.fullName || "Укажите ФИО владельца"}{item.cardRegistration.birthDate ? ` · ${item.cardRegistration.birthDate}` : ""}</Text>
         <Text style={{ color: c.secondary }}>Скидочные цены применены к товарам этого заказа.</Text>
-        <Pressable onPress={() => remove(item.cartKey)} accessibilityRole="button" accessibilityLabel="Убрать карту из корзины" style={{ paddingVertical: 10 }}><Text style={{ color: PINK }}>Убрать карту из корзины</Text></Pressable>
+        <Pressable onPress={() => router.push("/loyalty-order")} accessibilityRole="button" accessibilityLabel="Данные владельца карты" style={{ paddingVertical: 8 }}><Text style={{ color: colors.brand, fontWeight: "700" }}>{cardRegistrationError(item.cardRegistration) ? "Заполнить данные владельца карты" : "Изменить данные владельца карты"}</Text></Pressable>
+        <Pressable onPress={() => giftCard.removeCard(item.cartKey)} accessibilityRole="button" accessibilityLabel="Убрать карту из корзины" style={{ paddingVertical: 10 }}><Text style={{ color: PINK }}>Убрать карту из корзины</Text></Pressable>
       </View>
     );
     // the line card: 0.8 on a phone (cardScale.ts)
@@ -621,8 +629,10 @@ export default function Cart() {
                 </FitText>
               </View>
               {/* retail without a loyalty card: the same cart with the card */}
-              {!cardInCart ? <CardHintTotal withCard={rawCartTotal(items, "discount")} now={total} /> : null}
+              {!cardInCart ? <CardHintTotal withCard={rawCartTotal(items, "discount")} now={total} cardPrice={giftCard.offer.cardPrice} onFreeCard={giftCard.offer.eligible ? giftCard.retry : undefined} /> : null}
             </View>
+            {giftCard.notice ? <View accessibilityLiveRegion="polite" style={{ padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: pinkSoft }}><Text style={{ color: c.label }}>{giftCard.notice}</Text></View> : null}
+            {giftCard.waitingForCard && !giftCard.busy ? <View style={{ gap: 10, marginBottom: 14 }}><GradientButton title="Повторить добавление карты" onPress={giftCard.retry} /><Pressable onPress={giftCard.skip} accessibilityRole="button"><Text style={{ color: PINK, textAlign: "center", padding: 10 }}>Оформить без новой карты</Text></Pressable></View> : null}
 
             {pendingFranchisePrices ? <Text style={{ color: c.secondary, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>Сумма предварительная: в заказе есть товары без установленной цены. Менеджер установит цены в 1С; окончательная сумма будет уточнена.</Text> : null}
             {fixProductId ? <Pressable accessibilityRole="button" onPress={() => void editKinds(fixProductId)} disabled={editingProductId !== null} style={{ marginBottom: 12, padding: 14, borderRadius: 14, backgroundColor: pinkSoft }}>
@@ -645,10 +655,10 @@ export default function Cart() {
               </Text>
             ) : null}
             <GradientButton
-              disabled={minimumShortfall > 0 || editingProductId !== null}
-              title={minimumShortfall > 0 ? `Добавьте ещё на ${money(minimumShortfall)}` : customer ? "Оформить заказ" : "Войти и оформить"}
+              disabled={minimumShortfall > 0 || editingProductId !== null || giftCard.waitingForCard}
+              title={minimumShortfall > 0 ? `Добавьте ещё на ${money(minimumShortfall)}` : cardInCart && cardRegistrationError(cardInCart.cardRegistration) ? "Заполнить данные карты" : customer ? "Оформить заказ" : "Войти и оформить"}
               icon={customer ? undefined : "log-in-outline"}
-              loading={loading || (calcBusy && (!!promoCode || spend))}
+              loading={loading || giftCard.busy || (calcBusy && (!!promoCode || spend))}
               onPress={() => {
                 // the promo code / bonuses are still being calculated — the order would go without them
                 if (calcBusy && (promoCode || spend)) return;

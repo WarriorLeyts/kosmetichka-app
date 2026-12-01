@@ -6,7 +6,7 @@ export type Product = {
   orderId?: number;
   assortmentEnabled?: boolean;
   variants?: { id: number; name: string; imageId: number; image: { path: string } }[];
-  cardRegistration?: { fullName: string; birthDate: string };
+  cardRegistration?: { fullName: string; birthDate: string; free?: true };
   /** «Новые поступления»: the product came to the company for the first time («Новинка») */
   arrivalNew?: boolean;
   id: number;

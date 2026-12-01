@@ -191,6 +191,7 @@ export type CatalogQuery = {
 };
 
 export type CheckoutCalc = {
+  cardOffer?: { eligible: boolean; threshold: number | null; qualifyingSubtotal: number; cardPrice: number; endsAt?: string | null };
   priceTier?: import("./pricing").PriceType;
   wholesalePromo?: { name:string; percent:number; eligibleSubtotal:number; discount:number } | null;
   subtotal: number;
@@ -449,7 +450,7 @@ export const api = {
 
   // ── Orders ──
   createOrder(
-    items: { id: number; quantity: number; variantId?: number; variantName?: string | null; variantImageUrl?: string | null; cardRegistration?: { fullName: string; birthDate: string } }[],
+    items: { id: number; quantity: number; variantId?: number; variantName?: string | null; variantImageUrl?: string | null; cardRegistration?: { fullName: string; birthDate: string; free?: true } }[],
     comment: string,
     extra: { promocode?: string; applyBonuses?: number; pickup?: boolean; address?: string; requestId?: string } = {}
   ) {
@@ -467,7 +468,7 @@ export const api = {
     });
   },
   /** Cart total with MAXMA: promo code, bonuses to spend, bonuses to be accrued (nothing is reserved yet). */
-  checkoutCalc(body: { items: { id: number; quantity: number; variantId?: number; variantName?: string | null; cardRegistration?: { fullName: string; birthDate: string } }[]; promocode?: string; applyBonuses?: number }) {
+  checkoutCalc(body: { items: { id: number; quantity: number; variantId?: number; variantName?: string | null; cardRegistration?: { fullName: string; birthDate: string; free?: true } }[]; promocode?: string; applyBonuses?: number }) {
     return request<CheckoutCalc>("/api/checkout/calc", { method: "POST", body: json(body) });
   },
   /** Promo code from MAXMA: the server prices the cart and asks MAXMA for the discount (nothing is reserved yet). */
