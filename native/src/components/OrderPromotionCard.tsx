@@ -10,7 +10,7 @@ export function OrderPromotionCard({ participation, orderId }: { participation?:
   const c = useIOS();
   if (!participation || participation.campaignId !== "mega-december-2026" || participation.qualifyingSubtotal < 3990 || Date.now() >= Date.parse(participation.endsAt)) return null;
   return <View testID="order-december-draw" style={{ padding: 20, borderRadius: 24, backgroundColor: c.cell, gap: 14, marginVertical: 16 }}>
-    <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}><Ionicons name="sparkles-outline" size={27} color={colors.brand} /><Text accessibilityRole="header" style={{ color: c.label, fontSize: 21, fontWeight: "800", flex: 1 }}>Вы участвуете в новогоднем розыгрыше!</Text></View>
+    <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}><Ionicons name="sparkles-outline" size={27} color={colors.brand} /><Text accessibilityRole="header" style={{ color: c.label, fontSize: 21, fontWeight: "800", flex: 1 }}>Снежная акция — ваш заказ участвует в розыгрыше!</Text></View>
     <Text style={{ color: c.secondary, fontSize: 15, lineHeight: 22 }}>Ваш заказ подходит под условия акции от 3 990 ₽. Сумма учитывается до скидки по карте.</Text>
     <Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>Какие призы можно выиграть</Text>
     <Text style={{ color: c.label, fontSize: 16, lineHeight: 25 }}>• iPhone Duo, iPad или Dyson{"\n"}• Призы от партнёров{"\n"}• Промокод на 500 баллов на следующую покупку{"\n"}• Право сыграть в призовой автомат{"\n"}• Право открыть ящик с призами</Text>
