@@ -31,6 +31,7 @@ import { StorageNotice } from "@/components/StorageNotice";
 import { stormWatch } from "@/stormWatch";
 import { useDesktop } from "@/useDesktop";
 import { titleForPath, usePageTitle } from "@/pageTitle";
+import { WinterFrame } from "@/components/WinterDecor";
 
 installCrashReporter();
 
@@ -184,7 +185,7 @@ function AppRoot() {
       {desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
       <Stack
         key={`${mode}-${accentKey}`}
-        screenLayout={disabled("layout") ? undefined : ({ children }) => <PageLayout>{children}</PageLayout>}
+        screenLayout={disabled("layout") ? undefined : ({ children, route }) => <PageLayout winterModal={Platform.OS !== "web" && ["login", "filters", "scanner"].includes(route.name)}>{children}</PageLayout>}
         screenOptions={{
           headerTintColor: colors.text,
           headerTitleStyle: { fontWeight: "800", fontSize: 17 },
@@ -222,6 +223,7 @@ function AppRoot() {
         <Stack.Screen name="notifications" options={{ title: "Уведомления", headerShown: false }} />
         <Stack.Screen name="delete-account" options={{ title: "Удалить аккаунт", headerShown: false }} />
       </Stack>
+      <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(pathname)} />
       <AssortmentPicker />
       <ThemeFade mode={mode} />
       <StorageNotice />

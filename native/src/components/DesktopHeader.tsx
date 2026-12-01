@@ -16,7 +16,6 @@ import { useIOS } from "@/ios";
 import { useTheme, colors, themed } from "@/theme";
 import { DESKTOP_WIDE } from "@/useDesktop";
 import { ClearX } from "@/components/ClearX";
-import { WinterHeader } from "./WinterDecor";
 
 /** violet text on the dark theme's violet backgrounds: #8b3dff gives 2.6–3.4 : 1, this one ≥ 5 : 1 (audit UX-01) */
 
@@ -84,7 +83,6 @@ export function DesktopHeader() {
 
   return (
     <View style={[styles.bar, { backgroundColor: dark ? "rgba(23,13,37,0.92)" : "rgba(255,255,255,0.92)", borderBottomColor: c.separator }]}>
-      <WinterHeader compact />
       <View style={styles.inner}>
         <Pressable onPress={() => router.navigate("/")} accessibilityRole="link" accessibilityLabel="Косметичка — на главную" style={{ marginRight: 28 }}>
           <Wordmark size={19} winter />
