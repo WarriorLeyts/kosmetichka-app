@@ -171,6 +171,10 @@ export default function ProductScreen() {
                   const v = p.prices!.find((x) => (x.priceType === t || t === "franchise" && x.priceType === "франшиза"))?.price;
                   return <KV key={t} k={PRICE_NAMES[t]} v={v && v > 0 ? money(v) : "—"} />;
                 })}
+                {([['promo_retail', 'Акция: розница'], ['promo_discount', 'Акция: по карте'], ['promo_wholesale', 'Акция: опт'], ['promo_big_wholesale', 'Акция: крупный опт']] as const).map(([type, label]) => {
+                  const value = p.prices?.find(row => row.priceType === type)?.price;
+                  return value && value > 0 ? <KV key={type} k={label} v={money(value)} /> : null;
+                })}
                 <Text style={{ color: c.secondary, fontSize: 12.5, marginTop: 6 }}>Цены приходят из 1С</Text>
               </Card>
             </>

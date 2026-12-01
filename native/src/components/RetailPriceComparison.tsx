@@ -10,6 +10,18 @@ export function RetailPriceComparison({ promotion, large=false, dark=false }:{
   const scale=useCardScale();
   const k=large?1:scale;
   const {retail,card,price,retailSaving,cardSaving}=promotion;
+  if(promotion.tariffs){
+    const rows=[{label:"Акция розница",old:retail,value:promotion.tariffs.retail,saving:retailSaving},{label:"Акция по карте",old:card,value:promotion.tariffs.card,saving:cardSaving}];
+    return <View style={{marginTop:large?14:9*k,borderRadius:14*k,paddingVertical:10*k,backgroundColor:dark?"#FBF3FA":"#fdf2f8",flexDirection:"row"}}>
+      {rows.map((row,i)=><View key={row.label} accessible accessibilityLabel={`${row.label}: ${row.value===null?"цена не указана":money(row.value)}`}
+        style={{flex:1,minWidth:0,alignItems:"center",paddingHorizontal:6*k,...(i?{borderLeftWidth:StyleSheet.hairlineWidth,borderLeftColor:"rgba(139,61,255,0.18)"}:{})}}>
+        <Text style={{fontSize:large?12:10,fontWeight:"700",color:"#b31668",textAlign:"center",minHeight:large?34:28}}>{row.label}</Text>
+        {row.saving>0&&row.old!==null?<FitText style={{width:"100%",fontSize:large?18:12,textAlign:"center",color:"#85808a",textDecorationLine:"line-through"}}>{money(row.old)}</FitText>:null}
+        <FitText style={{width:"100%",fontSize:large?30:20,fontWeight:"800",textAlign:"center",color:"#c71f75"}}>{row.value===null?"—":money(row.value)}</FitText>
+        {row.saving>0?<FitText style={{width:"100%",fontSize:large?11:9,textAlign:"center",color:"#19793b",marginTop:4*k}}>Выгода {money(row.saving)}</FitText>:null}
+      </View>)}
+    </View>;
+  }
   const old=[{label:"Розница",value:retail,saving:retailSaving},{label:"Скидка по карте",value:card,saving:cardSaving}];
   return <View style={{marginTop:large?14:9*k,borderRadius:14*k,paddingVertical:8*k,
     backgroundColor:dark?"#FBF3FA":"#fdf2f8"}}>
