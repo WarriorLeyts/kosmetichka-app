@@ -27,7 +27,7 @@ function useFreeCard() {
 export function useCardHint(): boolean {
   const customer = useAuth((s) => s.customer);
   // cardLinked: any card is linked (hasCard — the card gives the discount price: «900…» / «Максма Скидка»)
-  return SITE_RETAIL_DISCOUNT && !!customer && ["retail", "discount"].includes(customer.priceType ?? "") && !(customer.cardLinked ?? customer.hasCard);
+  return SITE_RETAIL_DISCOUNT && !!customer && ["retail", "discount"].includes(customer.priceType ?? "") && customer.canPurchaseCard !== false && !(customer.cardLinked ?? customer.hasCard);
 }
 
 const openLink = () => {
@@ -84,7 +84,7 @@ export function CardHintTotal({ withCard, now, cardPrice = 990, onFreeCard }: { 
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const customer = useAuth((s) => s.customer);
-  if (!["retail", "discount"].includes(customer?.priceType ?? "") || customer?.hasCard) return null;
+  if (!["retail", "discount"].includes(customer?.priceType ?? "") || customer?.hasCard || customer?.canPurchaseCard === false) return null;
   const tint = dark ? "#C9A8FF" : "#6B2BD9";
   return (
     <View style={{ marginTop: 6 }}>

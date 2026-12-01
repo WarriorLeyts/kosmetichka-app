@@ -1,3 +1,4 @@
+import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -8,7 +9,7 @@ import { OrderReviewCard } from "@/components/OrderReviewCard";
 import { useAuth } from "@/store/auth";
 import { useEffect, useState } from "react";
 import { api } from "@/api";
-import type { OrderService } from "@/types";
+import type { OrderService, OrderPromotion } from "@/types";
 
 export default function OrderSuccess() {
   const c = useIOS(); const insets = useSafeAreaInsets();
@@ -16,11 +17,12 @@ export default function OrderSuccess() {
   const customer = useAuth(s => s.customer);
   const customerId = customer?.id;
   const valid = Number.isSafeInteger(orderId) && orderId > 0;
+  const [participation, setParticipation] = useState<OrderPromotion | null>(null);
   const [service, setService] = useState<OrderService | null>(null);
   useEffect(() => {
     let alive = true;
-    setService(null);
-    if (valid && customerId) api.order(orderId).then(order => { if (alive) setService(order.service ?? null); }).catch(() => {});
+    setService(null); setParticipation(null);
+    if (valid && customerId) api.order(orderId).then(order => { if (alive) { setService(order.service ?? null); setParticipation(order.promotionParticipation ?? null); } }).catch(() => {});
     return () => { alive = false; };
   }, [valid, orderId, customerId]);
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "android" ? "padding" : undefined}><ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 30, paddingHorizontal: 16 }}>
@@ -31,6 +33,7 @@ export default function OrderSuccess() {
         <Text accessibilityRole="header" style={{ color: c.label, fontSize: 28, fontWeight: "800", textAlign: "center", marginTop: 12 }}>{valid ? "Спасибо за заказ!" : "Мои заказы"}</Text>
         {valid ? <><Text style={{ color: c.label, fontWeight: "600", marginTop: 8 }}>Заказ №{orderId} получен</Text><Text style={{ color: c.secondary, textAlign: "center", marginTop: 8, lineHeight: 21 }}>{service?.description ?? "Заказ в очереди на проверку. Менеджер проверит наличие и напишет вам в чате заказа."}</Text>{service?.timingText ? <Text style={{ color: colors.brand, fontWeight: "600", textAlign: "center", marginTop: 10 }}>{service.timingText}</Text> : null}</> : null}
       </View>
+      {valid && customer ? <OrderPromotionCard participation={participation} orderId={orderId} /> : null}
       {valid && customer ? <OrderReviewCard key={`${customer.id}:${orderId}`} orderId={orderId} onSkip={() => router.replace("/orders")} /> : null}
       {valid && customer ? <Text style={{ color: c.secondary, fontSize: 12, textAlign: "center", marginBottom: 14 }}>Отзыв необязателен и не влияет на ваш заказ.</Text> : null}
       {valid && customer ? <Pressable accessibilityRole="button" onPress={() => router.replace(`/order/${orderId}`)} style={{ padding: 14, minHeight: 44 }}><Text style={{ color: colors.brand, fontWeight: "700", textAlign: "center" }}>Перейти к заказу</Text></Pressable> : null}

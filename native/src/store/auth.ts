@@ -271,3 +271,11 @@ export function applyCardState(customerId: number, patch: { hasCard: boolean; ca
   epoch++;
   useAuth.getState().setCustomer({ ...customer, ...patch });
 }
+
+/** A pending card blocks duplicates without changing hasCard or the customer's actual tariff. */
+export function applyCardPurchaseState(customerId: number, patch: { canPurchaseCard: boolean; cardPurchaseOrderId?: number | null }) {
+  const customer = useAuth.getState().customer;
+  if (!customer || customer.id !== customerId) return;
+  epoch++;
+  useAuth.getState().setCustomer({ ...customer, ...patch });
+}

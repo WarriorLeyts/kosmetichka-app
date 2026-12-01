@@ -33,6 +33,7 @@ export default function LoyaltyOrder() {
   const add = async () => {
     if (busy.current) return;
     if (!customer) { router.push("/login"); return; }
+    if (customer.canPurchaseCard === false) { setError(customer.cardPurchaseOrderId ? `Карта уже заказана в заказе №${customer.cardPurchaseOrderId}. Повторное оформление не требуется.` : "Карта уже оформлена или заказана."); return; }
     if (customer.hasCard || !["retail", "discount"].includes(customer.priceType ?? "")) { setError("Оформление доступно розничным клиентам без скидочной карты"); return; }
     if (!customer.phone) { setError("Сначала укажите телефон в профиле"); return; }
     const invalid = cardRegistrationError({ fullName, birthDate });
@@ -70,7 +71,8 @@ export default function LoyaltyOrder() {
       <Text style={{ color: c.label, fontSize: 16 }}>Телефон из профиля: {customer?.phone ?? "не указан"}</Text>
       <Text style={{ color: c.secondary }}>Эти данные передадим сотруднику для оформления карты на кассе. После оформления она автоматически появится в вашем профиле.</Text>
       {error ? <Text accessibilityRole="alert" style={{ color: "#d32f2f" }}>{error}</Text> : null}
-      <GradientButton title={existing ? "Сохранить данные карты" : cardPrice === 0 ? "Добавить бесплатную карту" : "Добавить карту · 990 ₽"} loading={loading} onPress={add} disabled={free && !offer.eligible} />
+      <GradientButton title={existing ? "Сохранить данные карты" : cardPrice === 0 ? "Добавить бесплатную карту" : "Добавить карту · 990 ₽"} loading={loading} onPress={add} disabled={customer?.canPurchaseCard === false || free && !offer.eligible} />
+      {customer?.canPurchaseCard === false ? <Text style={{ color: c.secondary }}>Карта уже заказана{customer.cardPurchaseOrderId ? ` в заказе №${customer.cardPurchaseOrderId}` : ""}. Скидочные цены в следующих заказах станут доступны после оформления карты на кассе.</Text> : null}
       {free && !offer.eligible ? <><Text style={{ color: c.secondary }}>Бесплатная карта больше недоступна для этой корзины. Платная карта автоматически не добавляется.</Text><OutlineButton title="Вернуться в корзину" onPress={() => router.replace("/(tabs)/cart")} /></> : null}
     </View>
   </ScrollView>;

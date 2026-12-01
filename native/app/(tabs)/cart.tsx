@@ -19,7 +19,7 @@ import { BonusBox, PromoBox } from "@/components/PromoBox";
 import type { CheckoutCalc } from "@/api";
 import { money, plural } from "@/format";
 import { CardHintTotal } from "@/components/CardHint";
-import { useAuth } from "@/store/auth";
+import { useAuth, applyCardPurchaseState } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import {
   hasPendingFranchisePrices, calculateCart, minOrderFor, priceFor, promotionalPrice, priceTypeLabel, rawCartTotal, resolveCustomerPriceType, type PriceType,
@@ -195,6 +195,9 @@ export default function Cart() {
         const want = spend ? Math.max(1, maxRef.current || calc?.bonuses?.balance || 1) : 0;
         const r = await api.checkoutCalc({ items: lines, promocode: promoCode ?? undefined, applyBonuses: want });
         if (my !== calcSeq.current) return;
+        if (typeof r.cardOffer?.canPurchaseCard === "boolean" && (r.cardOffer.canPurchaseCard !== customer.canPurchaseCard || r.cardOffer.cardPurchaseOrderId !== customer.cardPurchaseOrderId)) {
+          applyCardPurchaseState(customer.id, { canPurchaseCard: r.cardOffer.canPurchaseCard, cardPurchaseOrderId: r.cardOffer.cardPurchaseOrderId });
+        }
         // An older saved cart may cross the gift threshold at today's prices.
         if (r.cardOffer && r.cardOffer.eligible !== giftCard.offer.eligible) {
           const ids = [...new Set(useCartStore.getState().items.map(i => i.id))];
@@ -232,7 +235,7 @@ export default function Cart() {
     return () => clearTimeout(t);
     // hasCard: on the website a linked / unlinked card changes the prices
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customer?.id, priceType, customer?.hasCard, customer?.cardLinked, cartKey, promoCode, spend, pricingPolicyKey]);
+  }, [customer?.id, priceType, customer?.hasCard, customer?.cardLinked, customer?.canPurchaseCard, cartKey, promoCode, spend, pricingPolicyKey]);
 
   // «Опт»: the price by the order sum — less than 5 000 ₽ discount, from 5 000 wholesale, from 50 000 big wholesale
   const pricing = calculateCart(items, cartCustomer);
@@ -327,6 +330,7 @@ export default function Cart() {
         { promocode: promoCode && calc?.promo?.code === promoCode ? promoCode : undefined, applyBonuses: spend && !noBonuses ? calc?.bonuses?.applied ?? 0 : 0, pickup, address: pickup ? undefined : address.trim() || undefined, requestId: requestId.current }
       );
       requestId.current = null;
+      if (lines.some(i => i.cardRegistration)) applyCardPurchaseState(customer.id, { canPurchaseCard: false, cardPurchaseOrderId: r.orderId });
       clear();
       setPromoCode(null);
       setSpend(false);
@@ -658,7 +662,8 @@ export default function Cart() {
               {/* retail without a loyalty card: the same cart with the card */}
               {!cardInCart ? <CardHintTotal withCard={rawCartTotal(items, "discount")} now={total} cardPrice={giftCard.offer.cardPrice} onFreeCard={giftCard.offer.eligible ? giftCard.retry : undefined} /> : null}
             </View>
-            {giftCard.notice ? <View accessibilityLiveRegion="polite" style={{ padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: pinkSoft }}><Text style={{ color: c.label }}>{giftCard.notice}</Text></View> : null}
+            {customer?.cardPurchaseOrderId && !customer.hasCard ? <View style={{ padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: pinkSoft, gap: 7 }}><Text style={{ color: c.label }}>Карта уже заказана в заказе №{customer.cardPurchaseOrderId}. Повторная карта не нужна. Скидочные цены в следующих заказах станут доступны после оформления карты на кассе.</Text><Pressable accessibilityRole="button" onPress={() => router.push(`/order/${customer.cardPurchaseOrderId}`)}><Text style={{ color: colors.brand, fontWeight: "700" }}>Посмотреть заказ с картой →</Text></Pressable></View> : null}
+            {giftCard.notice && !customer?.cardPurchaseOrderId ? <View accessibilityLiveRegion="polite" style={{ padding: 14, marginBottom: 12, borderRadius: 14, backgroundColor: pinkSoft }}><Text style={{ color: c.label }}>{giftCard.notice}</Text></View> : null}
             {giftCard.waitingForCard && !giftCard.busy ? <View style={{ gap: 10, marginBottom: 14 }}><GradientButton title="Повторить добавление карты" onPress={giftCard.retry} /><Pressable onPress={giftCard.skip} accessibilityRole="button"><Text style={{ color: PINK, textAlign: "center", padding: 10 }}>Оформить без новой карты</Text></Pressable></View> : null}
 
             {pendingFranchisePrices ? <Text style={{ color: c.secondary, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>Сумма предварительная: в заказе есть товары без установленной цены. Менеджер установит цены в 1С; окончательная сумма будет уточнена.</Text> : null}

@@ -66,6 +66,7 @@ export class ApiError extends Error {
   /** machine-readable reason from the server, e.g. «bonuses_unavailable» */
   code?: string;
   productId?: number;
+  cardPurchaseOrderId?: number;
   constructor(message: string, status: number, code?: string, productId?: number) {
     super(message);
     this.status = status;
@@ -154,7 +155,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     // only a string can be shown in <Text> — anything else would crash the screen that renders it
     const msg = typeof data?.error === "string" && data.error ? data.error : `Ошибка сервера (${res.status})`;
-    throw new ApiError(msg, res.status, typeof data?.code === "string" ? data.code : undefined, Number.isInteger(data?.productId) ? data.productId : undefined);
+    const error = new ApiError(msg, res.status, typeof data?.code === "string" ? data.code : undefined, Number.isInteger(data?.productId) ? data.productId : undefined);
+    if (Number.isSafeInteger(data?.cardPurchaseOrderId) && data.cardPurchaseOrderId > 0) error.cardPurchaseOrderId = data.cardPurchaseOrderId;
+    throw error;
   }
   return data as T;
 }
@@ -191,7 +194,7 @@ export type CatalogQuery = {
 };
 
 export type CheckoutCalc = {
-  cardOffer?: { eligible: boolean; threshold: number | null; qualifyingSubtotal: number; cardPrice: number; endsAt?: string | null };
+  cardOffer?: { canPurchaseCard?: boolean; cardPurchaseOrderId?: number | null; eligible: boolean; threshold: number | null; qualifyingSubtotal: number; cardPrice: number; endsAt?: string | null };
   priceTier?: import("./pricing").PriceType;
   wholesalePromo?: { name:string; percent:number; eligibleSubtotal:number; discount:number } | null;
   subtotal: number;

@@ -82,6 +82,8 @@ export type Customer = {
   /** a MAXMA loyalty card is linked (website: «Розница» with a card buys at «Скидка по карте») */
   /** the linked card gives the discount price («900…» or its owner in 1С «Максма Скидка») */
   hasCard?: boolean;
+  canPurchaseCard?: boolean;
+  cardPurchaseOrderId?: number | null;
   /** any MAXMA card is linked */
   cardLinked?: boolean;
   cardType?: "discount" | "bonus" | null;
@@ -164,7 +166,9 @@ export type OrderService = {
   overdue: boolean; managerName: string | null; startedAt: string | null; canTake: boolean;
 };
 
+export type OrderPromotion = { campaignId: string; qualifyingSubtotal: number; minPurchase: number; endsAt: string };
 export type Order = {
+  promotionParticipation?: OrderPromotion | null;
   hasPendingPrices?: boolean;
   priceType?: string;
   service?: OrderService;

@@ -1,3 +1,4 @@
+import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator, Alert, AppState, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
@@ -688,6 +689,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             <Text style={[iosText.subhead, { color: c.secondary }]}>от {dateLong(order.createdAt)}</Text>
           </View>
           {order.status === "exported" ? <OrderDone /> : null}
+          {order.status !== "cancelled" ? <OrderPromotionCard participation={order.promotionParticipation} orderId={order.id} /> : null}
           {order.service && !needsConfirm && !["paused", "done", "cancelled"].includes(order.service.phase) ? <OrderServiceCard service={order.service} onChat={() => scrollRef.current?.scrollToEnd({ animated: true })} /> : null}
           {order.status === "no_contact" ? <View style={[panel, { gap: 6 }]}>
             <Text style={[iosText.headline, { color: c.label }]}>Ожидаем связи с вами</Text>

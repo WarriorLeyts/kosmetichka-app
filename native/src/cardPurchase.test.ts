@@ -59,3 +59,11 @@ describe("December free card", () => {
     expect(cardRegistrationError({ fullName: "Анна Иванова", birthDate: "03.02.1990" })).toBeNull();
   });
 });
+
+it("an ordered card blocks another gift without activating discount prices in later orders", () => {
+ const pending = { ...customer, canPurchaseCard: false, cardPurchaseOrderId: 7 };
+ const basket = [{ ...goods, retailPrice: 4200, discountPrice: 3700, quantity: 1 }];
+ expect(freeCardOffer(basket, pending, now, campaign).eligible).toBe(false);
+ expect(calculateCart(basket, cardPricingCustomer(basket, pending), now, campaign).total).toBe(4200);
+ expect(pending.hasCard).toBe(false);
+});
