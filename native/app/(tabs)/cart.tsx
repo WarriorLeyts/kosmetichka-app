@@ -2,7 +2,8 @@ import { loadCartProducts } from "@/cartAssortment";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
-import { cardPricingCustomer, cardProductPrice, cardRegistrationError, CARD_PRICE } from "@/cardPurchase";
+import { cardPricingCustomer, cardProductPrice, cardRegistrationError, cardPromotionKey, freeCardOffer, CARD_PRICE } from "@/cardPurchase";
+import { getPricingCampaign } from "@/campaignRuntime";
 import { useAutomaticGiftCard } from "@/useAutomaticGiftCard";
 import { scaleStyles, useCardScale, withFonts } from "@/cardScale";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -194,6 +195,13 @@ export default function Cart() {
         const want = spend ? Math.max(1, maxRef.current || calc?.bonuses?.balance || 1) : 0;
         const r = await api.checkoutCalc({ items: lines, promocode: promoCode ?? undefined, applyBonuses: want });
         if (my !== calcSeq.current) return;
+        // An older saved cart may cross the gift threshold at today's prices.
+        if (r.cardOffer && r.cardOffer.eligible !== giftCard.offer.eligible) {
+          const ids = [...new Set(useCartStore.getState().items.map(i => i.id))];
+          const fresh = await loadCartProducts(ids, batch => api.productsByIds(batch));
+          if (my !== calcSeq.current || useAuth.getState().customer?.id !== customer.id) return;
+          useCartStore.getState().refreshProducts(fresh, new Set(ids));
+        }
         setCalc(r);
         if (promoCode && !r.promo) {
           // the code doesn't fit (any more): show why and drop it
@@ -202,7 +210,15 @@ export default function Cart() {
         }
       } catch (e) {
         if (my !== calcSeq.current) return;
-        if (giftCard.reject(e)) { setCalc(null); return; }
+        if (giftCard.reject(e)) {
+          setCalc(null);
+          const ids = [...new Set(useCartStore.getState().items.map(i => i.id))];
+          try {
+            const fresh = await loadCartProducts(ids, batch => api.productsByIds(batch));
+            if (useAuth.getState().customer?.id === customer.id) useCartStore.getState().refreshProducts(fresh, new Set(ids));
+          } catch { /* The gift is already removed; retry or skip remains available offline. */ }
+          return;
+        }
         // the site without this feature yet / no network: plain cart total, no promo or bonuses
         setCalc(null);
         if (promoCode) {
@@ -275,8 +291,19 @@ export default function Cart() {
       // the latest cart from the store (not this render's copy), whole positive quantities only
       const currentIds = [...new Set(useCartStore.getState().items.map(i => i.id))];
       const fresh = await loadCartProducts(currentIds, batch => api.productsByIds(batch));
+      if (useAuth.getState().customer?.id !== customer.id) return;
       useCartStore.getState().refreshProducts(fresh, new Set(currentIds));
-      const lines = useCartStore.getState().items.filter((i) => Number.isInteger(i.quantity) && i.quantity > 0);
+      const state = useCartStore.getState();
+      const lines = state.items.filter((i) => Number.isInteger(i.quantity) && i.quantity > 0);
+      const currentPolicy = getPricingCampaign();
+      if (!lines.some(i => i.cardRegistration) && freeCardOffer(lines, customer, Date.now(), currentPolicy).eligible
+        && /^(7|8)\d{10}$/.test(customer.phone?.replace(/\D/g, "") ?? "")
+        && state.freeCardDeclinedFor !== cardPromotionKey(currentPolicy)) {
+        giftCard.retry();
+        setError("По актуальным ценам вам доступна бесплатная карта. Добавляем её перед оформлением.");
+        return;
+      }
+      if (lines.some(i => i.cardRegistration && cardRegistrationError(i.cardRegistration))) { router.push("/loyalty-order"); return; }
       const needsKind = lines.find(i => i.variantIssue || i.assortmentEnabled && i.variantId == null && !i.variantName);
       if (needsKind) {
         setProblemProductId(needsKind.id);
