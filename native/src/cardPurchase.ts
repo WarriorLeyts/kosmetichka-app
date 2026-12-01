@@ -6,12 +6,12 @@ export const CARD_PRICE = 990;
 export const CARD_PRODUCT_NAME = "Карта Косметичка";
 export const cardPromotionKey = (campaign: Campaign) => JSON.stringify([campaign.startsAt, campaign.endsAt, campaign.freeCardMin]);
 
-export function freeCardOffer(items: (Product & { quantity?: number })[], customer: { priceType?: string | null; hasCard?: boolean } | null, now = Date.now(), campaign = getPricingCampaign()) {
+export function freeCardOffer(items: (Product & { quantity?: number })[], customer: { priceType?: string | null; hasCard?: boolean; canPurchaseCard?: boolean } | null, now = Date.now(), campaign = getPricingCampaign()) {
   const threshold = Number(campaign.freeCardMin ?? 0);
   const active = Number.isFinite(threshold) && threshold > 0 && campaignActive(campaign, now);
   const qualifyingSubtotal = items.reduce((sum, item) => item.cardRegistration || typeof item.name === "string" && item.name.trim().toLowerCase() === CARD_PRODUCT_NAME.toLowerCase()
     ? sum : sum + priceFor(item, "retail", now, campaign) * Math.max(0, item.quantity ?? 1), 0);
-  const eligible = active && !!customer && ["retail", "discount"].includes(customer.priceType ?? "") && !customer.hasCard && qualifyingSubtotal > threshold;
+  const eligible = active && !!customer && ["retail", "discount"].includes(customer.priceType ?? "") && customer.canPurchaseCard !== false && !customer.hasCard && qualifyingSubtotal > threshold;
   return { eligible, threshold: active ? threshold : null, qualifyingSubtotal, cardPrice: eligible ? 0 : CARD_PRICE };
 }
 export function cardProductPrice<T extends Product>(product: T, price: number): T {
@@ -28,7 +28,7 @@ export function cardRegistrationError(registration?: Product["cardRegistration"]
   return date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || year < now.getUTCFullYear() - 120 || date > now ? "Проверьте дату рождения" : null;
 }
 /** A cart-only entitlement. Never persist it in the customer's account. */
-export function cardPricingCustomer<T extends { priceType?: string | null; hasCard?: boolean }>(items: Product[], customer: T | null): T | null {
-  return !!customer && ["retail", "discount"].includes(customer.priceType ?? "") && !customer.hasCard && items.some((i) => i.cardRegistration)
+export function cardPricingCustomer<T extends { priceType?: string | null; hasCard?: boolean; canPurchaseCard?: boolean }>(items: Product[], customer: T | null): T | null {
+  return !!customer && ["retail", "discount"].includes(customer.priceType ?? "") && customer.canPurchaseCard !== false && !customer.hasCard && items.some((i) => i.cardRegistration)
     ? { ...customer, hasCard: true } : customer;
 }

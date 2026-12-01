@@ -3,7 +3,7 @@ import { api, ApiError } from "./api";
 import { cardProductPrice, cardPromotionKey, freeCardOffer } from "./cardPurchase";
 import { getPricingCampaign } from "./campaignRuntime";
 import { useCampaign } from "./useCampaign";
-import { useAuth } from "./store/auth";
+import { useAuth, applyCardPurchaseState } from "./store/auth";
 import { useCartStore } from "./store/cart";
 
 /** A cart entitlement only. The cashier still issues the actual card after the order. */
@@ -21,6 +21,11 @@ export function useAutomaticGiftCard() {
   useEffect(() => {
     if (!customer) return;
     const cart = useCartStore.getState();
+    if (card && customer.canPurchaseCard === false) {
+      cart.remove(card.cartKey);
+      setNotice(customer.cardPurchaseOrderId ? `Карта уже заказана в заказе №${customer.cardPurchaseOrderId}. После оформления на кассе скидочные цены будут доступны и для следующих заказов.` : "Повторная карта не нужна — она уже оформлена или заказана.");
+      return;
+    }
     if (card?.cardRegistration?.free && (customer.hasCard || Number(campaign.freeCardMin) > 0 && !offer.eligible)) {
       cart.remove(card.cartKey);
       setNotice(customer.hasCard ? "Скидочная карта уже есть в профиле. Повторную карту убрали из корзины." : "Бесплатная карта убрана: условия акции больше не выполнены. Платная карта не добавлялась.");
@@ -46,6 +51,9 @@ export function useAutomaticGiftCard() {
       state.add(cardProductPrice({ ...product, cardRegistration: { fullName: current.name ?? "", birthDate: "", free: true } }, 0), 1);
       setNotice("Бесплатная карта добавлена. Товары уже пересчитаны по скидочным ценам. Перед оформлением заполните данные владельца.");
     }).catch(e => {
+      if (e instanceof ApiError && e.code === "card_already_ordered" && useAuth.getState().customer?.id === owner) {
+        applyCardPurchaseState(owner, { canPurchaseCard: false, cardPurchaseOrderId: e.cardPurchaseOrderId });
+      }
       if (mounted.current && useAuth.getState().customer?.id === owner) {
         failed.current = signature;
         setNotice(e instanceof Error ? e.message : "Не удалось добавить бесплатную карту. Повторите попытку.");
@@ -56,7 +64,7 @@ export function useAutomaticGiftCard() {
     });
   // The signature covers the merchandise, customer and policy; the tick settles an in-flight lookup.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature, offer.eligible, customer?.hasCard, russianPhone, card?.cartKey, card?.cardRegistration?.free, card?.retailPrice, declined, tick]);
+  }, [signature, offer.eligible, customer?.hasCard, customer?.canPurchaseCard, customer?.cardPurchaseOrderId, russianPhone, card?.cartKey, card?.cardRegistration?.free, card?.retailPrice, declined, tick]);
 
   const removeCard = (cartKey: string) => {
     useCartStore.getState().setFreeCardDeclined(key);
@@ -66,10 +74,11 @@ export function useAutomaticGiftCard() {
   const retry = () => { failed.current = null; useCartStore.getState().setFreeCardDeclined(null); setNotice(""); setTick(n => n + 1); };
   const skip = () => { useCartStore.getState().setFreeCardDeclined(key); setNotice("Заказ будет оформлен без новой карты."); };
   const reject = (error: unknown) => {
-    if (!(error instanceof ApiError) || error.code !== "free_card_unavailable" || useAuth.getState().customer?.id !== customer?.id) return false;
+    if (!(error instanceof ApiError) || !["free_card_unavailable", "card_already_ordered"].includes(error.code ?? "") || useAuth.getState().customer?.id !== customer?.id) return false;
     failed.current = signature;
+    if (error.code === "card_already_ordered" && customer) applyCardPurchaseState(customer.id, { canPurchaseCard: false, cardPurchaseOrderId: error.cardPurchaseOrderId });
     const state = useCartStore.getState();
-    state.items.filter(i => i.cardRegistration?.free).forEach(i => state.remove(i.cartKey));
+    state.items.filter(i => error.code === "card_already_ordered" ? i.cardRegistration : i.cardRegistration?.free).forEach(i => state.remove(i.cartKey));
     setNotice(error.message);
     return true;
   };

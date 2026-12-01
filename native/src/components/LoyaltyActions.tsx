@@ -20,7 +20,7 @@ export function LoyaltyActions({ active, disabled = false }: { active?: "link" |
   const customer = useAuth(s => s.customer), items = useCartStore(s => s.items), campaign = useCampaign();
   const free = freeCardOffer(items, customer, Date.now(), campaign).eligible;
   return <View style={{ gap: 10, marginVertical: 14 }}>
-    {actions.filter((action) => !linked || action.key !== "link").map((action) => {
+    {actions.filter((action) => (!linked || action.key !== "link") && (action.key !== "order" || customer?.canPurchaseCard !== false)).map((action) => {
       const selected = active === action.key;
       const label = action.key === "order" && free ? "Карта бесплатно по акции" : action.label;
       return <Pressable
