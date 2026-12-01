@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, AppState, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Animated, AppState, Easing, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useIOS } from "@/ios";
 import { useReduceMotion } from "@/useReduceMotion";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useDesktop } from "@/useDesktop";
 
 function isForeground() {
   return AppState.currentState !== "background" && AppState.currentState !== "inactive"
@@ -118,6 +120,17 @@ export function WinterSides({ top = 0, bottom = 0 }: { top?: number; bottom?: nu
         style={{ position: "absolute", left: 0, top: i * (tileHeight - 1), width, height: tileHeight,
           transform: [{ scaleX: right ? -1 : 1 }, { scaleY: i % 2 ? -1 : 1 }] }} />)}
     </View>)}
+  </View>;
+}
+
+/** One viewport layer: the corners and the sides share an origin and never scroll with a page. */
+export function WinterFrame({ active = true, safeTop = true }: { active?: boolean; safeTop?: boolean }) {
+  const insets = useSafeAreaInsets();
+  const desktop = useDesktop();
+  return <View testID="winter-frame" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+    style={[StyleSheet.absoluteFill, { top: safeTop ? insets.top : 0, zIndex: 50, overflow: "hidden" }, Platform.OS === "web" && { position: "fixed" as never }]}>
+    <WinterSides />
+    <WinterHeader active={active} compact={desktop} />
   </View>;
 }
 

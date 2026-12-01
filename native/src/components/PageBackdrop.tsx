@@ -1,6 +1,8 @@
 import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../theme";
+import { useIsFocused } from "@react-navigation/native";
+import { WinterFrame } from "./WinterDecor";
 
 /**
  * Page background of every screen — the same as the home header:
@@ -42,11 +44,18 @@ export function PageBackdrop() {
 }
 
 /** Wraps each screen of a navigator so the backdrop sits under the screen's content. */
-export function PageLayout({ children }: { children: React.ReactNode }) {
+export function PageLayout({ children, winterModal = false }: { children: React.ReactNode; winterModal?: boolean }) {
   return (
     <View style={{ flex: 1 }}>
       <PageBackdrop />
       {children}
+      {winterModal ? <ModalWinterFrame /> : null}
     </View>
   );
+}
+
+/** Native presentation controllers cover the root overlay, so modal scenes get their own frame. */
+function ModalWinterFrame() {
+  const focused = useIsFocused();
+  return <WinterFrame active={focused} safeTop={false} />;
 }
