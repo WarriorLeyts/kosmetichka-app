@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { persistStorage } from "./storage";
 import type { CartItem, OrderItem, Product, Variant } from "../types";
+import { cardProductPrice, CARD_PRICE } from "../cardPurchase";
 
 /** > 0 while the app empties the cart for an account change (sign-out, another account): such a change
  * stays on this device and is never sent as the account's saved cart (src/cartSync.ts) */
@@ -13,6 +14,9 @@ type CartState = {
   items: CartItem[];
   /** «Комментарий к заказу» — kept while the cart changes, cleared after checkout */
   comment: string;
+  freeCardDeclinedFor: string | null;
+  setFreeCardDeclined: (campaignKey: string | null) => void;
+  setCardRegistration: (cartKey: string, registration: NonNullable<Product["cardRegistration"]>) => void;
   setComment: (comment: string) => void;
   add: (product: Product, quantity?: number) => void;
   addVariants: (product: Product, entries: { variant: Variant; quantity: number }[]) => void;
@@ -35,6 +39,10 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
       comment: "",
+      freeCardDeclinedFor: null,
+      setFreeCardDeclined: (freeCardDeclinedFor) => set({ freeCardDeclinedFor }),
+      setCardRegistration: (key, registration) => set({ items: get().items.map(i => i.cartKey === key && i.cardRegistration
+        ? cardProductPrice({ ...i, quantity: 1, cardRegistration: registration }, registration.free ? 0 : CARD_PRICE) : i) }),
       setComment: (comment) => set({ comment }),
 
       add: (product, quantity) => {
@@ -109,7 +117,7 @@ export const useCartStore = create<CartState>()(
               ...(variant ? { variantId: variant.id, variantName: variant.name } : {}) };
           }),
         }),
-      clear: () => set({ items: [] }),
+      clear: () => set({ items: [], freeCardDeclinedFor: null }),
 
       repeat: (orderItems, fresh, variantIds) => {
         const items = [...get().items];
@@ -150,14 +158,15 @@ export const useCartStore = create<CartState>()(
     {
       name: "kosmetichka-cart",
       storage: persistStorage,
-      partialize: (s) => ({ items: s.items, comment: s.comment }),
+      partialize: (s) => ({ items: s.items, comment: s.comment, freeCardDeclinedFor: s.freeCardDeclinedFor }),
       // saved data from an older version / a broken write: keep only lines that can be ordered
       merge: (saved, current) => {
         const p = (saved ?? {}) as Partial<CartState>;
         const items = Array.isArray(p.items)
           ? p.items.filter((i) => i && typeof i.id === "number" && typeof i.cartKey === "string" && Number.isInteger(i.quantity) && i.quantity > 0)
           : current.items;
-        return { ...current, items, comment: typeof p.comment === "string" ? p.comment : current.comment };
+        return { ...current, items, comment: typeof p.comment === "string" ? p.comment : current.comment,
+          freeCardDeclinedFor: typeof p.freeCardDeclinedFor === "string" ? p.freeCardDeclinedFor : null };
       },
     }
   )
