@@ -36,18 +36,14 @@ export default function Proofs() {
       const stored = preferred ?? await loadProofDraft();
       if (!mounted.current || mine !== generation.current || useAuth.getState().customer?.id !== customerId) return;
       const active = stored && (customer?.id === stored.customerId || !customer && stored.registration) ? stored : null;
-      let next = active ?? (customer ? { customerId: customer.id, token: null, registration: false, autoLogin: true, message: "", files: [], createdAt: Date.now() } : null);
+      const next = active ?? (customer ? { customerId: customer.id, token: null, registration: false, autoLogin: true, message: "", files: [], createdAt: Date.now() } : null);
       if (!next) throw new Error("Не удалось найти незавершённую загрузку. Войдите в аккаунт или напишите в поддержку.");
       current.current = next; setDraft(next);
       if (next.login) setLogin(next.login);
-      let status;
-      try { status = await api.proofStatus(next.token); }
-      catch (e) {
-        // An expired upload pass must not override a valid login to the same account.
-        if (!(e instanceof ApiError) || e.status !== 401 || !next.token || customer?.id !== next.customerId) throw e;
-        status = await api.proofStatus(null);
-        next = { ...next, token: null };
-      }
+      // Registration files always use a pass for this exact application. A cached
+      // profile can lag behind a changed login cookie; never upload them by cookie.
+      if (next.registration && !next.token) throw new ApiError("Подтвердите доступ к сохранённой заявке", 401);
+      const status = await api.proofStatus(next.token);
       if (!mounted.current || mine !== generation.current || useAuth.getState().customer?.id !== customerId) return;
       const savedIds = new Set(status.files.map(f => f.uploadId));
       const remaining = next.files.filter(f => !savedIds.has(f.id));
