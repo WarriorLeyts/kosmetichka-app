@@ -21,7 +21,7 @@ export function Wordmark({ size = 19, light, style, anchor, winter = false }: { 
   const dark = c.blurTint === "dark";
   const main = light ? "#ffffff" : dark ? "#FAF7FD" : BRAND_VIOLET;
   const spacing = size * 0.17;
-  const t = { fontSize: size, letterSpacing: spacing, fontWeight: "400" as const, lineHeight: size * 1.25 };
+  const t = { fontSize: size, letterSpacing: spacing, fontWeight: winter ? "500" as const : "400" as const, lineHeight: size * 1.25 };
   const logo = size * 0.62;
   const [pre, setPre] = useState(0); // width of «КОСМЕТ»
   const [withI, setWithI] = useState(0); // width of «КОСМЕТИ»

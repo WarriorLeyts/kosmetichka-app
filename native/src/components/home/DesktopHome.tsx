@@ -20,6 +20,7 @@ import { ArrivalsRow, HomeBlocks, PromoHero } from "@/components/home/HomeBlocks
 import { saleFirst, useLivePromo } from "@/promo";
 import { useCatalog } from "@/store/catalog";
 import { colors, themed } from "@/theme";
+import { WinterSides } from "../WinterDecor";
 
 const PINK = "#e82c87";
 const QUICK_ICONS: Record<Quick, keyof typeof Ionicons.glyphMap> = { promo:"flash-outline", new: "sparkles-outline", back: "refresh-outline", sale: "pricetag-outline", gift: "gift-outline" };
@@ -50,6 +51,7 @@ export function DesktopHome({
   // the grid is drawn once the column has its width (prices then fit their columns from the start)
 
   return (
+    <>
     <View style={styles.row}>
       <View style={styles.side}>
         <DesktopCategories categories={categories} selected={null} onSelect={(guid) => openCatalog(guid ? { categoryGuid: guid } : {})} />
@@ -147,6 +149,8 @@ export function DesktopHome({
         </Pressable>
       </ScrollView>
     </View>
+    <WinterSides />
+    </>
   );
 }
 
