@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
+import { FitText } from "@/components/FitText";
 import { Screen } from "@/components/Screen";
 import { Card, ErrorState, Loading, SectionTitle, StatusPill } from "@/components/kit";
 import { useLoad } from "@/useLoad";
@@ -99,9 +100,9 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
   const c = useIOS();
   return (
     <Card style={styles.tile}>
-      <Text style={[styles.tileValue, { color: c.label }]} numberOfLines={1} adjustsFontSizeToFit>
+      <FitText style={[styles.tileValue, { color: c.label }]}>
         {value}
-      </Text>
+      </FitText>
       <Text style={[styles.tileLabel, { color: c.secondary }]}>{label}</Text>
       {sub ? <Text style={styles.tileSub}>{sub}</Text> : null}
     </Card>
