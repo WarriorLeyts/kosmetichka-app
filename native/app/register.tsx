@@ -233,7 +233,7 @@ export default function Register() {
       if (wholesale) {
         if (!r.proofToken || !r.proofCustomerId) throw new Error("Аккаунт создан, но не удалось открыть загрузку фото. Напишите в поддержку.");
         if (r.autoLogin) await clearPendingLogout();
-        const durable = await saveProofDraft({ customerId: r.proofCustomerId, token: r.proofToken, registration: true, autoLogin: r.autoLogin, message: r.message, files: proofs, createdAt: Date.now() });
+        const durable = await saveProofDraft({ customerId: r.proofCustomerId, token: r.proofToken, registration: true, autoLogin: r.autoLogin, message: r.message, files: proofs, createdAt: Date.now(), login: f.email.trim() });
         if (!durable) Alert.alert("Не закрывайте приложение", "Не удалось сохранить незавершённую загрузку на устройстве. Отправьте фото сейчас.");
         router.replace({ pathname: "/proofs", params: { registration: "1" } });
         return;

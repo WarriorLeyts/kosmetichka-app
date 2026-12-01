@@ -534,6 +534,11 @@ export const api = {
   proofStatus(token: string | null) {
     return request<{ files: { id: number; uploadId: string | null; kind: string; size: number }[]; expected: number; completed: boolean }>("/api/proofs", { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   },
+  resumeProofs(customerId: number, login: string, password: string) {
+    return request<{ proofToken: string; proofCustomerId: number }>("/api/proofs/resume", {
+      method: "POST", body: json({ customerId, login, password }),
+    });
+  },
   completeProofs(token: string | null, discardFailed = false) {
     return request<{ ok: boolean; count: number }>("/api/proofs/complete", { method: "POST", body: json({ discardFailed }), headers: token ? { Authorization: `Bearer ${token}` } : {} });
   },

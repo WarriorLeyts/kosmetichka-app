@@ -2,19 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { api } from "@/api";
+import { api, ApiError } from "@/api";
 import { useAuth } from "@/store/auth";
 import { TitleBar } from "@/components/iosui/TitleBar";
 import { GradientButton, OutlineButton } from "@/components/iosui/Buttons";
 import { WholesaleProofForm } from "@/components/WholesaleProof";
 import { clearProofDraft, loadProofDraft, removeProofFile, saveProofDraft, type ProofDraft, type ProofFile } from "@/proofs/storage";
 import { useIOS } from "@/ios";
+import { IOSField } from "@/components/iosui/Field";
 
 export default function Proofs() {
   const c = useIOS(), insets = useSafeAreaInsets();
   const customerId = useAuth(s => s.customer?.id);
   const [draft, setDraft] = useState<ProofDraft | null>(null), [files, setFiles] = useState<ProofFile[]>([]);
   const [received, setReceived] = useState(0), [error, setError] = useState(""), [progress, setProgress] = useState("");
+  const [statusKnown, setStatusKnown] = useState(false), [needsResume, setNeedsResume] = useState(false);
+  const [login, setLogin] = useState(""), [password, setPassword] = useState(""), [resuming, setResuming] = useState(false), [discardOpen, setDiscardOpen] = useState(false);
   const [busy, setBusy] = useState(false), [preparing, setPreparing] = useState(false), [ready, setReady] = useState(false), [completed, setCompleted] = useState(false);
   const [sentDraft, setSentDraft] = useState<Pick<ProofDraft, "registration" | "autoLogin"> | null>(null);
   const sending = useRef(false), controller = useRef<AbortController | null>(null), mounted = useRef(true), current = useRef<ProofDraft | null>(null);
@@ -22,31 +25,75 @@ export default function Proofs() {
   const autoUpload = useRef<() => void>(() => {});
   const generation = useRef(0);
   const persist = async (next: ProofDraft) => { current.current = next; setDraft(next); await saveProofDraft(next); };
-  const load = useCallback(async () => {
+  const load = useCallback(async (preferred?: ProofDraft) => {
     const mine = ++generation.current;
     try {
       const customer = useAuth.getState().customer;
       if (customer?.id !== customerId) return;
       setReady(false);
+      setStatusKnown(false); setNeedsResume(false);
       autoStarted.current = null;
-      const stored = await loadProofDraft();
+      const stored = preferred ?? await loadProofDraft();
       if (!mounted.current || mine !== generation.current || useAuth.getState().customer?.id !== customerId) return;
       const active = stored && (customer?.id === stored.customerId || !customer && stored.registration) ? stored : null;
-      const next = active ?? (customer ? { customerId: customer.id, token: null, registration: false, autoLogin: true, message: "", files: [], createdAt: Date.now() } : null);
+      let next = active ?? (customer ? { customerId: customer.id, token: null, registration: false, autoLogin: true, message: "", files: [], createdAt: Date.now() } : null);
       if (!next) throw new Error("Не удалось найти незавершённую загрузку. Войдите в аккаунт или напишите в поддержку.");
       current.current = next; setDraft(next);
-      const status = await api.proofStatus(next.token);
+      if (next.login) setLogin(next.login);
+      let status;
+      try { status = await api.proofStatus(next.token); }
+      catch (e) {
+        // An expired upload pass must not override a valid login to the same account.
+        if (!(e instanceof ApiError) || e.status !== 401 || !next.token || customer?.id !== next.customerId) throw e;
+        status = await api.proofStatus(null);
+        next = { ...next, token: null };
+      }
       if (!mounted.current || mine !== generation.current || useAuth.getState().customer?.id !== customerId) return;
       const savedIds = new Set(status.files.map(f => f.uploadId));
       const remaining = next.files.filter(f => !savedIds.has(f.id));
-      setReceived(status.files.length); setFiles(remaining);
+      setReceived(status.files.length); setStatusKnown(true); setFiles(remaining);
       for (const sent of next.files.filter(f => savedIds.has(f.id))) await removeProofFile(sent);
       if (active) await saveProofDraft({ ...next, files: remaining });
       current.current = { ...next, files: remaining }; setDraft(current.current);
       setError(next.registration && !remaining.length && !status.files.length ? "Выберите фото или видео, чтобы завершить отправку заявки." : ""); setReady(true);
-    } catch (e) { if (mounted.current && mine === generation.current) setError(e instanceof Error ? e.message : "Не удалось проверить загрузку"); }
+    } catch (e) {
+      if (mounted.current && mine === generation.current) {
+        const expired = e instanceof ApiError && e.status === 401;
+        setNeedsResume(expired);
+        setError(expired ? "Доступ к сохранённой загрузке истёк. Подтвердите, что это ваша заявка, чтобы продолжить отправку." : e instanceof Error ? e.message : "Не удалось проверить загрузку");
+      }
+    }
   }, [customerId]);
   useEffect(() => { mounted.current = true; void load(); return () => { mounted.current = false; controller.current?.abort(); }; }, [load]);
+
+  const resume = async () => {
+    const saved = current.current;
+    if (!saved || resuming || sending.current) return;
+    const mine = generation.current;
+    setResuming(true); setError("");
+    try {
+      const result = await api.resumeProofs(saved.customerId, login.trim(), password);
+      if (!mounted.current || mine !== generation.current) return;
+      if (result.proofCustomerId !== saved.customerId) throw new Error("Не удалось подтвердить владельца заявки");
+      const next = { ...saved, token: result.proofToken, login: login.trim() };
+      await persist(next); setPassword("");
+      await load(next);
+    } catch (e) { if (mounted.current && mine === generation.current) setError(e instanceof Error ? e.message : "Не удалось восстановить отправку"); }
+    finally { if (mounted.current) setResuming(false); }
+  };
+  const startNewRegistration = async () => {
+    if (resuming || sending.current) return;
+    setResuming(true);
+    try {
+      const saved = current.current;
+      await clearProofDraft();
+      ++generation.current; controller.current?.abort();
+      if (saved) for (const file of saved.files) await removeProofFile(file);
+      current.current = null;
+      router.replace("/register");
+    } catch { setError("Не удалось удалить черновик с устройства. Попробуйте ещё раз."); }
+    finally { if (mounted.current) setResuming(false); }
+  };
 
   const changeFiles = (selected: ProofFile[]) => {
     if (sending.current || !current.current) return;
@@ -114,10 +161,22 @@ export default function Proofs() {
     </> : <>
       <Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>{draft?.registration ? error ? "Нужно повторить отправку" : "Отправляем фото и видео…" : "Добавьте фото или видео"}</Text>
       <Text style={{ color: c.secondary }}>{draft?.registration ? "Фото и видео отправляются автоматически вместе с заявкой. Дождитесь окончания отправки. При сбое выбранные файлы сохранятся для повторной попытки." : "Подойдут фотографии или видео магазина либо онлайн-заказов. Большие фотографии сжимаются перед отправкой."}</Text>
-      <Text accessibilityLiveRegion="polite" style={{ color: c.label, fontWeight: "600" }}>Получено сервером: {received} файлов</Text>
+      <Text accessibilityLiveRegion="polite" style={{ color: c.label, fontWeight: "600" }}>{statusKnown ? `Получено сервером: ${received} файлов` : error ? "Получение файлов пока не удалось проверить" : "Проверяем полученные файлы…"}</Text>
       {error ? <Text accessibilityRole="alert" style={{ color: "#E5484D" }}>{error}</Text> : null}
       {error ? <Pressable onPress={() => router.push("/info")} accessibilityRole="button"><Text style={{ color: "#8b3dff", fontWeight: "600" }}>Связаться с поддержкой</Text></Pressable> : null}
-      {!ready ? <OutlineButton title="Проверить загрузку" onPress={() => void load()} /> : null}
+      {needsResume ? <View>
+        <Text style={{ color: c.secondary, marginBottom: 14 }}>Введите телефон или email и пароль, указанные в этой заявке. Сохранённые файлы отправятся автоматически.</Text>
+        <IOSField label="Телефон или email заявки" value={login} onChangeText={setLogin} autoCapitalize="none" autoCorrect={false} editable={!resuming} />
+        <IOSField label="Пароль от заявки" value={password} onChangeText={setPassword} password editable={!resuming} />
+        <GradientButton title="Продолжить отправку" onPress={() => void resume()} loading={resuming} disabled={!login.trim() || !password} />
+        <Pressable onPress={() => setDiscardOpen(true)} disabled={resuming} accessibilityRole="button" style={{ paddingVertical: 18 }}><Text style={{ color: "#8b3dff", textAlign: "center", fontWeight: "600" }}>Это другая заявка — начать регистрацию</Text></Pressable>
+        {discardOpen ? <View style={{ backgroundColor: c.cell, borderRadius: 16, padding: 16, gap: 12 }}>
+          <Text style={{ color: c.label, fontWeight: "700" }}>Удалить сохранённый черновик с устройства?</Text>
+          <Text style={{ color: c.secondary }}>Фото и видео из черновика нужно будет выбрать заново. Уже созданный аккаунт и полученные сервером файлы сохранятся.</Text>
+          <OutlineButton title="Оставить черновик" onPress={() => setDiscardOpen(false)} disabled={resuming} />
+          <GradientButton title="Удалить черновик и начать заново" onPress={() => void startNewRegistration()} loading={resuming} />
+        </View> : null}
+      </View> : !ready ? <OutlineButton title="Проверить загрузку" onPress={() => void load()} /> : null}
       {ready && received < 10 && (!draft?.registration || !!error) ? <WholesaleProofForm shopType={null} setShopType={() => {}} hideShopType maxFiles={Math.max(0, 10 - received)} files={files} setFiles={changeFiles} errors={{}} disabled={busy} onPreparing={setPreparing} /> : null}
       {busy ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}><ActivityIndicator color="#8b3dff" /><Text accessibilityLiveRegion="polite" style={{ color: c.label }}>{progress || "Завершаем отправку…"}</Text></View> : null}
       {files.length && (!draft?.registration || !!error) ? <GradientButton title={busy ? progress || "Отправляем…" : error ? "Повторить отправку" : `Отправить файлы · ${files.length}`} disabled={!ready || preparing} loading={busy} onPress={() => void upload()} /> : null}
