@@ -35,6 +35,7 @@ type Props = {
   inCart: number;
   isFavorite: boolean;
   onAdd: (p: Product) => void;
+  onOpen?: (p: Product) => void;
   onFavorite: (p: Product) => void;
   /** «Добавить товар» to an order: the button picks the product (onAdd) instead of the cart */
   pickMode?: boolean;
@@ -60,7 +61,7 @@ const STOCK = {
 };
 
 /** Product card for the iOS-style catalog grid (fixed-height blocks keep rows aligned). */
-function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false }: Props) {
+function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false }: Props) {
   useCampaign();
   const k = useCardScale();
   const styles = k === 1 ? baseStyles : phoneStyles;
@@ -87,6 +88,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
     <Pressable
       testID={`catalog-product-${product.id}`}
       onPress={() => {
+        if (onOpen) { onOpen(product); return; }
         seedProduct(product);
         router.push(`/product/${product.id}`);
       }}

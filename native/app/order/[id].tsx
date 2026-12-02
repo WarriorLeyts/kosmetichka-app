@@ -1,3 +1,4 @@
+import { PRODUCT_REQUEST_STATUSES } from "@/orderProductSelection";
 import { OrderAngiopharmCard } from "@/components/OrderAngiopharmCard";
 import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -335,7 +336,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
 
   const s = statusLook(order.status, dark);
   // «Добавить товар» in the chat: while the order can still change (not once it is «Заказ оформлен»)
-  const canRequest = ["pending", "approved", "assembly", "consultation"].includes(order.status);
+  const canRequest = PRODUCT_REQUEST_STATUSES.includes(order.status);
   // the order was collected and sent to the customer «На проверку»: «Заказ оформлен» waits for his «Подтвердить заказ»
   const needsConfirm = !!order.needsConfirm && !editing;
 
@@ -692,7 +693,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             )}
             <Text style={[iosText.subhead, { color: c.secondary }]}>от {dateLong(order.createdAt)}</Text>
           </View>
-          {order.angiopharmAccess ? <OrderAngiopharmCard /> : null}
+          {order.angiopharmAccess && canRequest ? <OrderAngiopharmCard orderId={order.id} /> : null}
           {order.status === "exported" ? <OrderDone /> : null}
           {order.status !== "cancelled" ? <OrderPromotionCard participation={order.promotionParticipation} orderId={order.id} /> : null}
           {order.service && !needsConfirm && !["paused", "done", "cancelled"].includes(order.service.phase) ? <OrderServiceCard service={order.service} onChat={() => scrollRef.current?.scrollToEnd({ animated: true })} /> : null}
