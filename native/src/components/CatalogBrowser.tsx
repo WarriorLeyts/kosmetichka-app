@@ -89,6 +89,8 @@ function SearchInput() {
 /** «Добавить товар» to an order: the cards pick products instead of putting them into the cart. */
 export type CatalogPick = {
   questionMode?: boolean;
+  subtitle?: string;
+  onOpen?: (p: Product) => void;
   title: string;
   onBack: () => void;
   /** product id → picked quantity (all its variants together) */
@@ -261,6 +263,7 @@ export function CatalogBrowser({ pick, collection }: { pick?: CatalogPick; colle
           inCart={inCartMap.get(String(item.id)) ?? 0}
           isFavorite={favSet.has(item.id)}
           onAdd={pick ? pick.onAdd : addToCart}
+          onOpen={pick?.onOpen}
           onFavorite={toggleFav}
           pickMode={!!pick}
           questionMode={pick?.questionMode}
@@ -295,6 +298,7 @@ export function CatalogBrowser({ pick, collection }: { pick?: CatalogPick; colle
       {pick ? (
         <View style={{ paddingHorizontal: 5 }}>
           <TitleBar title={pick.title} onBack={pick.onBack} />
+          {pick.subtitle ? <Text style={{ color: c.secondary, fontSize: 14, lineHeight: 21, marginBottom: 12 }}>{pick.subtitle}</Text> : null}
         </View>
       ) : (
         <>
@@ -340,7 +344,7 @@ export function CatalogBrowser({ pick, collection }: { pick?: CatalogPick; colle
         </View>
       ) : null}
 
-      {collection ? <View style={{ paddingVertical: 12, gap: 4 }}><Text accessibilityRole="header" style={{ color: c.label, fontSize: 25, fontWeight: "800" }}>Ангиофарм</Text><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
+      {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text accessibilityRole="header" style={{ color: c.label, fontSize: 25, fontWeight: "800" }}>Ангиофарм</Text><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
         <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>

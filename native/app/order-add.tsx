@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -7,17 +7,20 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, imageUrl } from "@/api";
 import { NO_LINES, useOrderEdit, type AddedLine } from "@/store/orderEdit";
-import { CatalogStoreContext, usePickCatalog } from "@/store/catalog";
+import { CatalogStoreContext, usePickCatalog, useAngiopharmCatalog } from "@/store/catalog";
 import { CatalogBrowser, type CatalogPick } from "@/components/CatalogBrowser";
 import { Sheet } from "@/components/iosui/Sheet";
 import { ProductQuestionSheet } from "@/components/ProductQuestionSheet";
 import { newChatRequestId } from "@/chatRequest";
-import { tap } from "@/components/ui";
+import { Button, tap } from "@/components/ui";
 import { useIOS } from "@/ios";
 import type { Product, Variant } from "@/types";
+import { angiopharmOrderError, selectionOrderId } from "@/orderProductSelection";
+import { TitleBar } from "@/components/iosui/TitleBar";
 import { colors, themed } from "@/theme";
 
 const PICK_STORE = { store: usePickCatalog, name: "pick" as const };
+const ANGIO_STORE = { store: useAngiopharmCatalog, name: "angiopharm" as const };
 
 /**
  * «Добавить товары» to an order the customer is changing: the full catalogue (same screen as the
@@ -27,16 +30,27 @@ const PICK_STORE = { store: usePickCatalog, name: "pick" as const };
  * chat — he adds them to the order with one tap.
  */
 export default function OrderAddScreen() {
-  const { order, mode } = useLocalSearchParams<{ order: string; mode?: string }>();
-  const questionMode = mode === "question";
-  const chat = mode === "chat" || questionMode;
+  const { order, mode, collection: rawCollection } = useLocalSearchParams<{ order: string; mode?: string; collection?: string }>();
+  const collection = rawCollection === "angiopharm" ? "angiopharm" : undefined;
+  const questionMode = !collection && mode === "question";
+  const chat = !!collection || mode === "chat" || questionMode;
   const [questionFor, setQuestionFor] = useState<Product | null>(null);
-  const orderId = /^[0-9]+$/.test(String(order ?? "")) ? Number(order) : NaN;
+  const orderId = selectionOrderId(order) ?? NaN;
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const insets = useSafeAreaInsets();
   // every opening starts with a clean search (the «Каталог» tab keeps its own)
-  useState(() => usePickCatalog.getState().reset());
+  useState(() => (collection ? useAngiopharmCatalog : usePickCatalog).getState().reset());
+  const [context, setContext] = useState<{ loading: boolean; error: string | null }>({ loading: !!collection, error: null });
+  useEffect(() => {
+    if (!collection) return;
+    let alive = true;
+    setContext({ loading: true, error: null });
+    if (!Number.isSafeInteger(orderId) || orderId <= 0) { setContext({ loading: false, error: "Откройте Ангиофарм из нужного заказа." }); return; }
+    api.order(orderId).then(o => { if (alive) setContext({ loading: false, error: angiopharmOrderError(o) }); })
+      .catch(e => { if (alive) setContext({ loading: false, error: e instanceof Error ? e.message : "Не удалось проверить заказ" }); });
+    return () => { alive = false; };
+  }, [collection, orderId]);
   const draft = useOrderEdit((s) => (s.orderId === orderId ? s.added : NO_LINES));
   // chat mode: a separate list, the order's edit draft is not touched
   const [picked, setPicked] = useState<AddedLine[]>([]);
@@ -66,6 +80,11 @@ export default function OrderAddScreen() {
   const [variantFor, setVariantFor] = useState<{ product: Product; variants: Variant[] } | null>(null);
   const [checking, setChecking] = useState<number | null>(null);
   const variantCache = useRef(new Map<number, Variant[]>());
+  useEffect(() => {
+    setPicked([]);
+    requestIds.current.clear();
+    setVariantFor(null);
+  }, [orderId, collection]);
 
   const stepOf = (p: Product) => Math.max(1, p.minOrderQty ?? 1);
 
@@ -105,9 +124,10 @@ export default function OrderAddScreen() {
   }, [added]);
 
   const back = useCallback(() => {
+    if (collection) return router.replace(`/order/${orderId}`);
     if (router.canGoBack()) router.back();
     else router.replace(`/order/${orderId}`);
-  }, [orderId]);
+  }, [orderId, collection]);
   const done = async () => {
     tap();
     if (!chat || picked.length === 0) return back();
@@ -142,7 +162,9 @@ export default function OrderAddScreen() {
   const stableStep = useCallback((p: Product, dir: 1 | -1) => handlers.current.onStep(p, dir), []);
   const pick: CatalogPick = useMemo(
     () => ({
-      title: questionMode ? "Задать вопрос о товаре" : chat ? "Добавить товар" : "Добавить товары",
+      title: collection ? `Ангиофарм · заказ №${orderId}` : questionMode ? "Задать вопрос о товаре" : chat ? "Добавить товар" : "Добавить товары",
+      subtitle: collection ? "Выберите товары и количество. Менеджер добавит их в этот заказ после вашей заявки." : undefined,
+      onOpen: collection ? stableAdd : undefined,
       questionMode,
       onBack: back,
       counts,
@@ -151,23 +173,27 @@ export default function OrderAddScreen() {
       onStep: stableStep,
       bottomSpace: bottomPad + 86,
     }),
-    [chat, questionMode, back, counts, checking, bottomPad, stableAdd, stableStep]
+    [chat, questionMode, collection, orderId, back, counts, checking, bottomPad, stableAdd, stableStep]
   );
 
+  if (collection && (context.loading || context.error)) return <View style={{ flex: 1, padding: 20, gap: 16, backgroundColor: c.bg }}>
+    <TitleBar title="Ангиофарм" onBack={() => router.replace(Number.isSafeInteger(orderId) ? `/order/${orderId}` : "/orders")} />
+    {context.loading ? <ActivityIndicator color={colors.brand} /> : <><Text accessibilityRole="alert" style={{ color: c.label, fontSize: 16, lineHeight: 24 }}>{context.error}</Text><Button title="Мои заказы" onPress={() => router.replace("/orders")} /></>}
+  </View>;
   return (
-    <View style={{ flex: 1 }}>
-      <CatalogStoreContext.Provider value={PICK_STORE}>
-        <CatalogBrowser pick={pick} />
+    <View testID={collection ? "angiopharm-order-picker" : undefined} style={{ flex: 1 }}>
+      <CatalogStoreContext.Provider value={collection ? ANGIO_STORE : PICK_STORE}>
+        <CatalogBrowser pick={pick} collection={collection} />
       </CatalogStoreContext.Provider>
 
       {/* back to the order with what was picked */}
       <View style={[styles.bottom, { paddingBottom: bottomPad, backgroundColor: dark ? "rgba(33,16,50,0.97)" : "rgba(255,255,255,0.97)" }]}>
-        <Pressable onPress={done} accessibilityRole="button" style={[styles.wrap, { paddingHorizontal: 16 }]}>
+        <Pressable testID={collection ? "send-to-existing-order" : undefined} disabled={sending} onPress={done} accessibilityRole="button" style={[styles.wrap, { paddingHorizontal: 16 }]}>
           <LinearGradient colors={[colors.brand, "#e82c87"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
             <Ionicons name="checkmark" size={22} color="#fff" />
             {sending ? <ActivityIndicator color="#fff" /> : null}
             <Text style={styles.ctaText}>
-              {chat ? (total > 0 ? `Отправить менеджеру · ${total} шт.` : "Вернуться в чат") : total > 0 ? `Готово · выбрано ${total} шт.` : "Вернуться к заказу"}
+              {collection ? (total > 0 ? `В заказ №${orderId} · ${total} шт.` : `Вернуться к заказу №${orderId}`) : chat ? (total > 0 ? `Отправить менеджеру · ${total} шт.` : "Вернуться в чат") : total > 0 ? `Готово · выбрано ${total} шт.` : "Вернуться к заказу"}
             </Text>
           </LinearGradient>
         </Pressable>
