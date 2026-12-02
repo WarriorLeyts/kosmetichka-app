@@ -6,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImageManipulator from "expo-image-manipulator";
+import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, ErrorState, Loading, SectionTitle, VIOLET } from "@/components/kit";
 import { ChatPanel, type ChatMsg } from "@/components/chat/ChatPanel";
@@ -390,6 +391,7 @@ export default function Pick() {
                       <Ionicons name="trash-outline" size={18} color="#DC2626" />
                     </Pressable>
                   </View>
+                  <CategoryCMegaBadge value={it.categoryCMega} />
                   {it.variantName ? <Text style={{ color: VIOLET, marginTop: 2 }}>{it.variantName}</Text> : null}
                   {barcodeList(it.barcode, it.barcodes).length ? (
                     <Text selectable style={{ color: c.secondary, fontSize: 12.5, marginTop: 2 }}>{barcodeList(it.barcode, it.barcodes).join(" · ")}</Text>

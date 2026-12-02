@@ -47,6 +47,7 @@ export type ItemCheck = {
   picker: { name: string } | null; updatedAt: string;
 };
 export type OrderItem = {
+  categoryCMega?: string | null;
   id: number; productId: number; productName: string; barcode: string | null; barcodes?: { barcode: string; unitName: string | null }[]; quantity: number; price: number; total: number;
   variantName: string | null; variantImageUrl: string | null; imagePath: string | null; imageUrl: string | null;
   /** current stock in the shop */
@@ -183,6 +184,7 @@ export type PickerOrder = {
       stock?: number | null;
       stockByWarehouse?: { name: string; qty: number }[];
       /** wholesale: pieces from the shop / the warehouse (the picker's choice, or the 12-piece rule's `suggested`) */
+      categoryCMega?: string | null;
       warehouseSplit?: { shop: number; stock: number; suggested: boolean; shopQty: number; stockQty: number; shopKeep?: number } | null;
       check: null | { status: string; statuses: string[]; availableQty: number | null; note: string | null; pickerId: number | null; checkedAt: string };
       photos: { id: number; url: string; createdAt: string }[];

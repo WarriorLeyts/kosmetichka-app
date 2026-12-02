@@ -1,3 +1,4 @@
+import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -17,7 +18,7 @@ import { del, formFile, get, put, request } from "@/api";
 import { useIOS } from "@/ios";
 import { onBrowserOnline } from "@/browserOnline";
 
-type Product = { id: number; name: string; barcode: string | null; article: string | null; guid: string; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[]; barcodes?: { barcode: string; unitName: string | null }[]; images: { id: number; path: string }[]; prices?: { priceType: string; price: number }[] };
+type Product = { categoryCMega?: string | null; id: number; name: string; barcode: string | null; article: string | null; guid: string; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[]; barcodes?: { barcode: string; unitName: string | null }[]; images: { id: number; path: string }[]; prices?: { priceType: string; price: number }[] };
 type Variants = { enabled: boolean; variants: { id: number; imageId: number; imageUrl: string; name: string; sortOrder: number; available: boolean }[]; images: { id: number; path: string; url: string }[] };
 
 const PRICE_NAMES: Record<string, string> = { franchise: "Франшиза", retail: "Розница", discount: "Скидка по карте", wholesale: "Опт", big_wholesale: "Крупный опт" };
@@ -146,6 +147,7 @@ export default function ProductScreen() {
           <Card>
             <Text style={{ color: c.label, fontSize: 18, fontWeight: "700", lineHeight: 24 }}>{p.name}</Text>
             <View style={{ height: 6 }} />
+            <CategoryCMegaBadge value={p.categoryCMega} />
             <StockLine stock={p.stock ?? null} big byWarehouse={p.stockByWarehouse} />
             <KV k="Артикул" v={p.article} />
             <KV k="Штрихкод" v={p.barcode} />
