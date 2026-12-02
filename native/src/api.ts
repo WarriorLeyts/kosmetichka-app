@@ -179,6 +179,7 @@ export function imageUrl(path?: string | null, w?: ThumbWidth): string | null {
 }
 
 export type CatalogQuery = {
+  collection?: "angiopharm";
   page?: number;
   search?: string;
   categoryGuids?: string[];
@@ -252,6 +253,7 @@ export const api = {
     q.brandGuids?.forEach((g) => p.append("brandGuid", g));
     if (q.sort) p.set("sort", q.sort);
     if (q.onlyStock) p.set("onlyStock", "true");
+    if (q.collection) p.set("collection", q.collection);
     if (q.priceMin != null) p.set("priceMin", String(q.priceMin));
     if (q.priceMax != null) p.set("priceMax", String(q.priceMax));
     q.quick?.forEach((x) => p.append("quick", x));
@@ -267,6 +269,7 @@ export const api = {
     if (q.search) p.set("search", q.search);
     q.categoryGuids?.forEach((g) => p.append("categoryGuid", g));
     if (q.onlyStock) p.set("onlyStock", "true");
+    if (q.collection) p.set("collection", q.collection);
     if (q.priceMin != null) p.set("priceMin", String(q.priceMin));
     if (q.priceMax != null) p.set("priceMax", String(q.priceMax));
     q.quick?.forEach((x) => p.append("quick", x));
@@ -287,7 +290,7 @@ export const api = {
     return request("/api/mobile/favorites", { method: "PUT", body: JSON.stringify({ items }) });
   },
   /** + the quick filters as set in the admin panel (names, order, which are shown) */
-  catalogMeta(): Promise<{ categories: Category[]; brands: Brand[]; quick?: { key: "new" | "back" | "sale" | "gift"; label: string; visible: boolean }[]; quickChips?: boolean }> {
+  catalogMeta(): Promise<{ viewerScope?: string; categories: Category[]; brands: Brand[]; quick?: { key: "new" | "back" | "sale" | "gift"; label: string; visible: boolean }[]; quickChips?: boolean }> {
     return request("/api/mobile/catalog-meta");
   },
   /** the home page published in the admin panel (admin.kosmetichka-opt.ru); blocks: null — never published */

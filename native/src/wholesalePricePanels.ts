@@ -30,9 +30,10 @@ export function wholesalePricePanels(
   const ordinary = product.regularPrices ?? product;
   const regular = COLUMNS.map((c) => ({ ...c, value: positive(priceFor(ordinary, c.key as PriceType, now, {...getPricingCampaign(),usePromoPrices:false})) }));
   if (!pricingCampaignActive(now) || !getPricingCampaign().usePromoPrices) return { regular, promotion: null };
-  const retail = positive(product.promoDiscountPrice) ?? positive(product.promoRetailPrice);
-  const opt = positive(product.promoWholesalePrice);
-  const big = positive(product.promoBigWholesalePrice);
+  const shared = product.universalPromoRetail === true ? positive(product.promoRetailPrice) : null;
+  const retail = shared ?? positive(product.promoDiscountPrice) ?? positive(product.promoRetailPrice);
+  const opt = shared ?? positive(product.promoWholesalePrice);
+  const big = shared ?? positive(product.promoBigWholesalePrice);
   if (retail === null && opt === null && big === null) return { regular, promotion: null };
   return { regular, promotion: [
     { ...COLUMNS[0], value: retail ?? regular[0].value },

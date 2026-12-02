@@ -7,7 +7,7 @@ import { ActivityIndicator, AppState, FlatList, Platform, Pressable, RefreshCont
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { api, imageUrl } from "@/api";
+import { ApiError, api, imageUrl } from "@/api";
 import { Image } from "expo-image";
 import { SORT_LABELS, useCatalogStore, type Sort } from "@/store/catalog";
 import { useAuth } from "@/store/auth";
@@ -106,7 +106,7 @@ export type CatalogPick = {
  * The «Каталог» tab renders it as is; «Добавить товар» renders it with `pick` (and its own store
  * through CatalogStoreContext).
  */
-export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
+export function CatalogBrowser({ pick, collection }: { pick?: CatalogPick; collection?: "angiopharm" }) {
   const pricingCampaign = useCampaign();
   const pricingPolicyKey = JSON.stringify([pricingCampaign, campaignActive(pricingCampaign)]);
   const insets = useSafeAreaInsets();
@@ -123,7 +123,7 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
   // blocks above the goods (banners, product strips…) — admin panel → Каталог; only the main catalog
   const catalogBlocks = useSiteHome("catalog");
   const clean = !f.search && !f.categoryGuid && !f.quick.length && !f.brandGuids.length && !f.typing;
-  const showBlocks = !pick && clean && !!catalogBlocks?.length;
+  const showBlocks = !collection && !pick && clean && !!catalogBlocks?.length;
   const promo = useLivePromo();
   const quickChips = !pick ? [{key:"promo" as const,label:"Акции",visible:true}, ...saleFirst(f.quickFilters.filter((q) => q.key!=="promo" && (q.visible || f.quick.includes(q.key))), promo).filter(()=>f.quickChips)] : [];
   const customer = useAuth((s) => s.customer);
@@ -176,7 +176,8 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
           categoryGuids: s.categoryGuidsFor(s.categoryGuid),
           brandGuids: s.brandGuids,
           sort: s.sort,
-          onlyStock: s.onlyStock,
+          onlyStock: collection ? true : s.onlyStock,
+          collection,
           quick: s.quick,
           priceMin: s.priceMin,
           priceMax: s.priceMax,
@@ -193,7 +194,10 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
         setPage(nextPage);
         setHasMore(r.hasMore);
       } catch (e) {
-        if (id === reqId.current) setError(e instanceof Error ? e.message : "Ошибка");
+        if (id === reqId.current) {
+          setError(e instanceof Error ? e.message : "Ошибка");
+          if (collection && e instanceof ApiError && [401, 403].includes(e.status)) { setProducts([]); setTotal(0); setHasMore(false); }
+        }
       } finally {
         if (id === reqId.current) {
           setLoading(false);
@@ -202,7 +206,7 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
         }
       }
     },
-    [store]
+    [store, collection]
   );
 
   // reload whenever filters change (and on first open)
@@ -230,7 +234,7 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
   // signed in / out / another price type: the list again (a guest's list has no wholesale prices)
   // (only once the account is known: the start of the app sets the saved account — not a change)
   const authLoading = useAuth((s) => s.loading);
-  const accountKey = `${customer?.id ?? 0}:${customer?.priceType ?? ""}`;
+  const accountKey = `${customer?.id ?? 0}:${customer?.priceType ?? ""}:${!!customer?.angiopharmAccess}`;
   const seenAccount = useRef<string | null>(authLoading ? null : accountKey);
   useEffect(() => {
     if (authLoading) return;
@@ -336,6 +340,7 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
         </View>
       ) : null}
 
+      {collection ? <View style={{ paddingVertical: 12, gap: 4 }}><Text accessibilityRole="header" style={{ color: c.label, fontSize: 25, fontWeight: "800" }}>Ангиофарм</Text><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
         <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
@@ -542,7 +547,7 @@ export function CatalogBrowser({ pick }: { pick?: CatalogPick }) {
           }}
         />
       </Sheet>
-      <BrandSheet open={brandOpen} onClose={() => setBrandOpen(false)} store={store} />
+      <BrandSheet collection={collection} open={brandOpen} onClose={() => setBrandOpen(false)} store={store} />
       <CategoryDrawer
         open={catOpen}
         onClose={closeCats}

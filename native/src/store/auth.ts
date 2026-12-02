@@ -1,3 +1,4 @@
+import { setCatalogViewerScope } from "./catalog";
 import { discardAccountProofDraft } from "../proofs/storage";
 import { create } from "zustand";
 import { AppState } from "react-native";
@@ -279,3 +280,8 @@ export function applyCardPurchaseState(customerId: number, patch: { canPurchaseC
   epoch++;
   useAuth.getState().setCustomer({ ...customer, ...patch });
 }
+
+useAuth.subscribe((state, previous) => {
+  const scope = (c: Customer | null) => c ? `${c.id}:${c.angiopharmAccess === true ? "angiopharm" : "standard"}` : "guest";
+  if (scope(state.customer) !== scope(previous.customer)) setCatalogViewerScope(scope(state.customer));
+});

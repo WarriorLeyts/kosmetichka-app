@@ -1,3 +1,4 @@
+import { OrderAngiopharmCard } from "@/components/OrderAngiopharmCard";
 import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -231,7 +232,10 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       return;
     }
     try {
+      const scopeOwner = useAuth.getState().customer?.id;
       const fresh = await api.order(orderId);
+      const current = useAuth.getState().customer;
+      if (current && current.id === scopeOwner && typeof fresh.angiopharmAccess === "boolean" && current.angiopharmAccess !== fresh.angiopharmAccess) useAuth.setState({ customer: { ...current, angiopharmAccess: fresh.angiopharmAccess } });
       setOrder((prev) => ({ ...(prev ?? {}), ...fresh, items: (fresh.items ?? []).map((it) => {
         const old = prev?.items?.find((x) => x.id === it.id);
         return { ...old, ...it };
@@ -688,6 +692,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             )}
             <Text style={[iosText.subhead, { color: c.secondary }]}>от {dateLong(order.createdAt)}</Text>
           </View>
+          {order.angiopharmAccess ? <OrderAngiopharmCard /> : null}
           {order.status === "exported" ? <OrderDone /> : null}
           {order.status !== "cancelled" ? <OrderPromotionCard participation={order.promotionParticipation} orderId={order.id} /> : null}
           {order.service && !needsConfirm && !["paused", "done", "cancelled"].includes(order.service.phase) ? <OrderServiceCard service={order.service} onChat={() => scrollRef.current?.scrollToEnd({ animated: true })} /> : null}

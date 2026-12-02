@@ -1,6 +1,7 @@
 export type ProductImage = { path: string; alt?: string | null };
 
 export type Product = {
+  universalPromoRetail?: boolean;
   /** A photo-less product is visible only through the customer’s own order. */
   orderOnly?: boolean;
   orderId?: number;
@@ -70,6 +71,7 @@ export type CartItem = Product & {
 };
 
 export type Customer = {
+  angiopharmAccess?: boolean;
   id: number;
   name?: string | null;
   companyName?: string | null;
@@ -168,6 +170,7 @@ export type OrderService = {
 
 export type OrderPromotion = { campaignId: string; qualifyingSubtotal: number; minPurchase: number; endsAt: string };
 export type Order = {
+  angiopharmAccess?: boolean;
   promotionParticipation?: OrderPromotion | null;
   hasPendingPrices?: boolean;
   priceType?: string;

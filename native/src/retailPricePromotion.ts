@@ -15,7 +15,7 @@ export function retailPricePromotion(
   const role=resolveCustomerPriceType(customer);
   if(role==="franchise"||role==="wholesale"||role==="big_wholesale"||!pricingCampaignActive(now)||!getPricingCampaign().usePromoPrices)return null;
   const price=positive(product.promoRetailPrice);
-  const cardPromotion=positive(product.promoDiscountPrice);
+  const cardPromotion=product.universalPromoRetail===true && price!==null ? null : positive(product.promoDiscountPrice);
   if(price===null&&cardPromotion===null)return null;
   const ordinary=product.regularPrices??product;
   const retail=positive(priceFor(ordinary,"retail",now,{...getPricingCampaign(),usePromoPrices:false}));
