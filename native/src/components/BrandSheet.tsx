@@ -48,7 +48,7 @@ const latin = (s: string) => [...s].map((ch) => TR[ch] ?? ch).join("");
  * them, «Сбросить» and «Показать N товаров». A computer: a window with 3 columns; a phone: a sheet
  * from the bottom with 2 columns, the buttons pinned above the safe area and the keyboard.
  */
-export function BrandSheet({ open, onClose, store }: { open: boolean; onClose: () => void; store: Store }) {
+export function BrandSheet({ open, onClose, store, collection }: { open: boolean; onClose: () => void; store: Store; collection?: "angiopharm" }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const insets = useSafeAreaInsets();
@@ -86,13 +86,13 @@ export function BrandSheet({ open, onClose, store }: { open: boolean; onClose: (
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const type = s.categoryGuid && s.typeLabel ? SUB_FILTERS[s.categoryGuid]?.find((x) => x.label === s.typeLabel) : undefined;
     api
-      .brandFacets({ search: s.search || undefined, categoryGuids: s.categoryGuidsFor(s.categoryGuid), onlyStock: s.onlyStock, quick: s.quick, priceMin: s.priceMin, priceMax: s.priceMax, nameAny: type?.q }, ctl?.signal)
+      .brandFacets({ collection, search: s.search || undefined, categoryGuids: s.categoryGuidsFor(s.categoryGuid), onlyStock: collection ? true : s.onlyStock, quick: s.quick, priceMin: s.priceMin, priceMax: s.priceMax, nameAny: type?.q }, ctl?.signal)
       .then((r) => setBrands(r.brands))
       .catch((e) => {
         if (!ctl?.signal.aborted) setError(e instanceof Error ? e.message : "Не удалось загрузить бренды");
       });
     return () => ctl?.abort();
-  }, [open, store]);
+  }, [open, store, collection]);
 
   const shown = useMemo(() => {
     const list = brands ?? [];

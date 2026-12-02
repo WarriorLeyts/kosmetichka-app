@@ -69,7 +69,10 @@ export function childCategories(all: Category[], parentGuid: string): Category[]
   return all.filter((c) => c.parentGuid === parentGuid);
 }
 
-const META_KEY = "kosmetichka-catalog-meta-v2";
+const META_KEY = "kosmetichka-catalog-meta-v3";
+let viewerScope = "guest";
+let metaEpoch = 0;
+const catalogStores = new Set<CatalogStore>();
 type Meta = { categories: Category[]; brands: Brand[]; quick?: QuickFilter[]; quickChips?: boolean };
 // categories + brands are the same for every catalogue instance: one shared copy and one request
 let sharedMeta: Meta | null = null;
@@ -83,10 +86,13 @@ const publishMeta = (m: Meta) => {
 // shown at once from the phone's copy, refreshed from the server in the background
 function loadSharedMeta(): Promise<void> {
   if (metaLoading) return metaLoading;
-  metaLoading = (async () => {
+  const epoch = metaEpoch;
+  const key = `${META_KEY}:${viewerScope}`;
+  const task = (async () => {
     let fresh = false;
     try {
-      const raw = await AsyncStorage.getItem(META_KEY);
+      const raw = await AsyncStorage.getItem(key);
+      if (epoch !== metaEpoch) return;
       if (raw && !sharedMeta) {
         const cached = JSON.parse(raw) as { at: number } & Meta;
         if (Array.isArray(cached.categories) && Array.isArray(cached.brands)) {
@@ -99,16 +105,19 @@ function loadSharedMeta(): Promise<void> {
     }
     if (fresh) return;
     try {
-      const { categories, brands, quick, quickChips } = await api.catalogMeta();
+      const { categories, brands, quick, quickChips, viewerScope: responseScope } = await api.catalogMeta();
+      if (responseScope && responseScope !== viewerScope) return;
+      if (epoch !== metaEpoch) return;
       publishMeta({ categories, brands, quick, quickChips });
-      AsyncStorage.setItem(META_KEY, JSON.stringify({ at: Date.now(), categories, brands, quick, quickChips })).catch(() => {});
+      AsyncStorage.setItem(key, JSON.stringify({ at: Date.now(), categories, brands, quick, quickChips })).catch(() => {});
     } catch {
       /* filters just stay empty (or on the cached copy) */
     }
   })().finally(() => {
-    metaLoading = null;
+    if (metaLoading === task) metaLoading = null;
   });
-  return metaLoading;
+  metaLoading = task;
+  return task;
 }
 
 /** the admin panel's quick filters (only known keys, each once), the defaults until they come */
@@ -166,6 +175,7 @@ export function createCatalogStore(): CatalogStore {
     },
   }));
   metaListeners.add((m) => store.setState({ categories: m.categories, brands: m.brands, quickFilters: quickOf(m), quickChips: m.quickChips ?? true, metaLoaded: true }));
+  catalogStores.add(store);
   return store;
 }
 
@@ -173,16 +183,25 @@ export function createCatalogStore(): CatalogStore {
 export const useCatalog = createCatalogStore();
 /** «Добавить товар» to an order: its own search and filters, the tab is not touched. */
 export const usePickCatalog = createCatalogStore();
+export const useAngiopharmCatalog = createCatalogStore();
 
 /** Named instances, for routes that edit one of them (/filters?store=pick, /scanner?store=pick). */
-export const CATALOG_STORES = { main: useCatalog, pick: usePickCatalog } as const;
+export const CATALOG_STORES = { main: useCatalog, pick: usePickCatalog, angiopharm: useAngiopharmCatalog } as const;
 export type CatalogStoreName = keyof typeof CATALOG_STORES;
 export function catalogStoreByName(name: unknown): CatalogStore {
-  return name === "pick" ? usePickCatalog : useCatalog;
+  return name === "pick" ? usePickCatalog : name === "angiopharm" ? useAngiopharmCatalog : useCatalog;
 }
 
 /** The catalogue components read the store of the nearest provider (the tab's by default). */
 export const CatalogStoreContext = createContext<{ store: CatalogStore; name: CatalogStoreName }>({ store: useCatalog, name: "main" });
 export function useCatalogStore() {
   return useContext(CatalogStoreContext);
+}
+
+/** Metadata is account/permission scoped; late replies from another account are ignored. */
+export function setCatalogViewerScope(scope: string) {
+  if (scope === viewerScope) return;
+  viewerScope = scope; metaEpoch++; sharedMeta = null; metaLoading = null;
+  for (const store of catalogStores) store.setState(s => ({ categories: [], brands: [], metaLoaded: false, brandGuids: [], version: s.version + 1 }));
+  void loadSharedMeta();
 }
