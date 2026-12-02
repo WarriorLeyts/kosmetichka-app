@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { FitText } from "@/components/FitText";
+import { CategoryCMegaHomeLink } from "@/components/CategoryCMega";
 import { Screen } from "@/components/Screen";
 import { Card, ErrorState, Loading, SectionTitle, StatusPill } from "@/components/kit";
 import { useLoad } from "@/useLoad";
@@ -26,6 +27,7 @@ export default function Home() {
 
 function DashboardScreen() {
   const admin = useAuth((s) => s.user?.role === "admin");
+  const canBrowseCategoryC = useAuth((s) => s.user?.role === "admin" || s.user?.role === "manager");
   const [period, setPeriod] = useState<DashboardPeriod>("today");
   const c = useIOS();
   const dark = c.blurTint === "dark";
@@ -48,6 +50,8 @@ function DashboardScreen() {
             <Tile label="Средний чек" value={money(data.summary.averageOrder)} />
             <Tile label="Клиентов с заказами" value={String(data.summary.customers)} />
           </View>
+
+          {canBrowseCategoryC ? <CategoryCMegaHomeLink /> : null}
 
           {admin && data.acquisition ? <CustomerGrowthSummary data={data.acquisition} /> : null}
 
