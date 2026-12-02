@@ -9,6 +9,7 @@ import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useIOS } from "@/ios";
 import { useLoad } from "@/useLoad";
 import { get, imageUrl } from "@/api";
+import type { CategoryCConfig } from "@/types";
 import { money } from "@/format";
 
 type Item = { id: number; name: string; imageUrl: string | null; categoryCMega: string; stock: number; retailPrice: number | null; brand?: string | null; article?: string | null; barcodes?: string[] };
@@ -17,20 +18,23 @@ export default function CategoryC() {
   const c = useIOS();
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(40);
-  const { data, error, loading, reload } = useLoad(() => get<{ items: Item[]; total: number }>("/api/team/category-c"), []);
+  const { data, error, loading, reload } = useLoad(() => get<{ items: Item[]; total: number; config?: CategoryCConfig }>("/api/team/category-c"), []);
+  const labels = data?.config?.selectedLabels ?? ["Декабрь"];
+  const whole = data?.config?.sellEntireStock ?? true;
   const items = data?.items.filter(p => [p.name, p.brand, p.article, ...(p.barcodes ?? [])].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query.trim().toLocaleLowerCase("ru"))) ?? [];
   return <Screen title="Категория С" onRefresh={reload}>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 14 }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7, marginBottom: 14 }}>
       <Text style={{ fontSize: 12, fontWeight: "600", color: c.secondary }}>Магазин</Text>
       <Text style={{ fontSize: 12, fontWeight: "700", color: c.blurTint === "dark" ? "#B584FF" : "#7839B5", backgroundColor: "rgba(139,61,255,0.15)", borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5 }}>МЕГА</Text>
-      <Text style={{ fontSize: 12, fontWeight: "700", color: c.blurTint === "dark" ? "#B584FF" : "#7839B5", backgroundColor: "rgba(139,61,255,0.15)", borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5 }}>Декабрь</Text>
+      {labels.map(label => <Text key={label} style={{ fontSize: 12, fontWeight: "700", color: c.blurTint === "dark" ? "#B584FF" : "#7839B5", backgroundColor: "rgba(139,61,255,0.15)", borderRadius: 9, paddingHorizontal: 9, paddingVertical: 5 }}>{label}</Text>)}
     </View>
     <View style={{ flexDirection: "row", gap: 10, padding: 14, marginBottom: 16, borderRadius: 18,
       backgroundColor: c.blurTint === "dark" ? "#203C36" : "#E6F7EE" }}>
       <Ionicons name="checkmark-circle-outline" size={22} color={c.blurTint === "dark" ? "#83E5B0" : "#25844E"} />
-      <View style={{ flex: 1 }}><Text style={{ color: c.blurTint === "dark" ? "#83E5B0" : "#25844E", fontWeight: "700", fontSize: 14 }}>Можно продавать весь остаток</Text>
-        <Text style={{ fontSize: 12, lineHeight: 18, color: c.secondary, marginTop: 4 }}>Товары с отметкой «Декабрь» в поле «Категория С МЕГА» в 1С.</Text></View>
+      <View style={{ flex: 1 }}><Text style={{ color: c.blurTint === "dark" ? "#83E5B0" : "#25844E", fontWeight: "700", fontSize: 14 }}>{whole ? "Можно продавать весь остаток" : "Обычные правила остатка"}</Text>
+        <Text style={{ fontSize: 12, lineHeight: 18, color: c.secondary, marginTop: 4 }}>Товары с отметками {labels.map(label => `«${label}»`).join(", ")} в поле «Категория С МЕГА» в 1С.</Text></View>
     </View>
+    {data?.config?.visible === false ? <Text style={{ color: c.secondary, marginBottom: 12 }}>Раздел скрыт администратором.</Text> : null}
     <SearchField value={query} onChange={value => { setQuery(value); setVisibleCount(40); }} placeholder="Название, бренд или штрихкод" />
     {loading && !data ? <Loading /> : error ? <ErrorState text={error} onRetry={reload} /> : <>
       <Text style={{ color: c.secondary, fontSize: 12, marginBottom: 12 }}>Найдено: {items.length}</Text>

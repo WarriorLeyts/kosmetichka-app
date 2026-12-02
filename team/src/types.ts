@@ -10,7 +10,10 @@ export function managerLine(c: CustomerShort): { text: string; warn: boolean } |
 export type Paging = { page: number; pageSize: number; totalCount: number; totalPages: number };
 export type StatusCount = { status: string; label: string; count: number };
 
+export type CategoryCConfig = { visible: boolean; valueRefs: string[]; selectedLabels: string[]; sellEntireStock: boolean };
+
 export type Dashboard = {
+  categoryC?: CategoryCConfig;
   period: "today" | "7d" | "30d" | "all";
   periodFrom: string | null; periodTo: string;
   summary: { ordersCount: number; revenue: number; averageOrder: number; customers: number; completed: number };

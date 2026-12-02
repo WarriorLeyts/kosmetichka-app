@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
+import type { CategoryCConfig } from "@/types";
 import { useIOS } from "@/ios";
 
 /** Internal 1C classification; independent of the normal product category. */
@@ -15,8 +16,9 @@ export function CategoryCMegaBadge({ value }: { value?: string | null }) {
   </View>;
 }
 
-export function CategoryCMegaHomeLink() {
+export function CategoryCMegaHomeLink({ config }: { config?: CategoryCConfig }) {
   const c = useIOS();
+  if (config?.visible === false) return null;
   return <Pressable accessibilityRole="button" accessibilityLabel="Категория С" onPress={() => router.push("/category-c")}
     style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginTop: 6, marginBottom: 8,
       borderRadius: 20, backgroundColor: c.blurTint === "dark" ? "#38204E" : "#F1E7FF", opacity: pressed ? 0.8 : 1 })}>
@@ -24,7 +26,7 @@ export function CategoryCMegaHomeLink() {
       <Ionicons name="pricetags-outline" size={22} color={c.blurTint === "dark" ? "#C49BFF" : "#853DD9"} />
     </View>
     <View style={{ flex: 1 }}><Text style={{ fontSize: 16, fontWeight: "700", color: c.label }}>Категория С</Text>
-      <Text style={{ fontSize: 12, marginTop: 3, color: c.secondary }}>МЕГА · Декабрь</Text></View>
+      <Text style={{ fontSize: 12, marginTop: 3, color: c.secondary }}>МЕГА · {config?.selectedLabels.join(", ") || "Декабрь"}</Text></View>
     <Ionicons name="chevron-forward" size={19} color={c.blurTint === "dark" ? "#C49BFF" : "#853DD9"} />
   </Pressable>;
 }

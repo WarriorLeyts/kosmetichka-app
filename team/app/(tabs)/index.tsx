@@ -51,7 +51,7 @@ function DashboardScreen() {
             <Tile label="Клиентов с заказами" value={String(data.summary.customers)} />
           </View>
 
-          {canBrowseCategoryC ? <CategoryCMegaHomeLink /> : null}
+          {canBrowseCategoryC ? <CategoryCMegaHomeLink config={data.categoryC} /> : null}
 
           {admin && data.acquisition ? <CustomerGrowthSummary data={data.acquisition} /> : null}
 
