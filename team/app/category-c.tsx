@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Screen } from "@/components/Screen";
-import { Card, ErrorState, Loading, SearchField } from "@/components/kit";
+import { ActionButton, Card, ErrorState, Loading, SearchField } from "@/components/kit";
 import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useIOS } from "@/ios";
 import { useLoad } from "@/useLoad";
@@ -16,6 +16,7 @@ type Item = { id: number; name: string; imageUrl: string | null; categoryCMega: 
 export default function CategoryC() {
   const c = useIOS();
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(40);
   const { data, error, loading, reload } = useLoad(() => get<{ items: Item[]; total: number }>("/api/team/category-c"), []);
   const items = data?.items.filter(p => [p.name, p.brand, p.article, ...(p.barcodes ?? [])].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query.trim().toLocaleLowerCase("ru"))) ?? [];
   return <Screen title="Категория С" onRefresh={reload}>
@@ -30,10 +31,10 @@ export default function CategoryC() {
       <View style={{ flex: 1 }}><Text style={{ color: c.blurTint === "dark" ? "#83E5B0" : "#25844E", fontWeight: "700", fontSize: 14 }}>Можно продавать весь остаток</Text>
         <Text style={{ fontSize: 12, lineHeight: 18, color: c.secondary, marginTop: 4 }}>Товары с отметкой «Декабрь» в поле «Категория С МЕГА» в 1С.</Text></View>
     </View>
-    <SearchField value={query} onChange={setQuery} placeholder="Название, бренд или штрихкод" />
+    <SearchField value={query} onChange={value => { setQuery(value); setVisibleCount(40); }} placeholder="Название, бренд или штрихкод" />
     {loading && !data ? <Loading /> : error ? <ErrorState text={error} onRetry={reload} /> : <>
       <Text style={{ color: c.secondary, fontSize: 12, marginBottom: 12 }}>Найдено: {items.length}</Text>
-      {items.map(p => <Card key={p.id} onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(p.id) } })}>
+      {items.slice(0, visibleCount).map(p => <Card key={p.id} onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(p.id) } })}>
         <View style={{ flexDirection: "row", gap: 12 }}>
           <View style={{ width: 78, height: 92, borderRadius: 13, backgroundColor: "#fff", overflow: "hidden" }}>
             <Image source={{ uri: imageUrl(p.imageUrl, 320) ?? undefined }} contentFit="contain" style={{ width: "100%", height: "100%" }} />
@@ -48,6 +49,7 @@ export default function CategoryC() {
           </View>
         </View>
       </Card>)}
+      {items.length > visibleCount ? <ActionButton label={`Показать ещё · ${items.length - visibleCount}`} onPress={() => setVisibleCount(n => n + 40)} /> : null}
     </>}
   </Screen>;
 }
