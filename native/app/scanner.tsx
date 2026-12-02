@@ -9,6 +9,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { api } from "@/api";
+import { isOrderSelectionStore } from "@/orderProductSelection";
 import { catalogStoreByName } from "@/store/catalog";
 import { Button } from "@/components/ui";
 
@@ -23,14 +24,14 @@ export default function Scanner() {
   const handled = useRef(false);
   // ?store=pick: scanning on «Добавить товар» searches there, the product is added from its card
   const { store } = useLocalSearchParams<{ store?: string }>();
-  const pick = store === "pick";
+  const pick = isOrderSelectionStore(store);
 
   const onCode = async (code: string) => {
     if (handled.current) return;
     handled.current = true;
     setBusy(true);
     try {
-      const r = await api.catalog({ page: 1, search: code });
+      const r = await api.catalog({ page: 1, search: code, ...(store === "angiopharm" ? { collection: "angiopharm", onlyStock: true } : {}) });
       if (r.products.length > 0) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       if (r.products.length === 1 && !pick) {
         router.replace(`/product/${r.products[0].id}`);

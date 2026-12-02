@@ -14,3 +14,8 @@ export function angiopharmOrderError(order: { angiopharmAccess?: boolean; status
   if (!PRODUCT_REQUEST_STATUSES.includes(order.status)) return "Этот заказ уже закрыт для добавления товаров. Напишите менеджеру в чате заказа.";
   return null;
 }
+
+/** Scanner returns to the picker for either order-selection store. */
+export function isOrderSelectionStore(store: unknown): boolean {
+  return store === "pick" || store === "angiopharm";
+}
