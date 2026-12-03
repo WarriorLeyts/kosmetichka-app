@@ -1,3 +1,4 @@
+import { PerfumeBundleEditor } from "@/components/PerfumeBundleEditor";
 import { OrderAngiopharmAccess } from "@/components/OrderAngiopharmAccess";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -44,6 +45,7 @@ type Draft = { giftBundleId?: string | null; giftRole?: "paid" | "gift" | null; 
 export default function OrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const orderId = Number(id);
+  const [bundleGroup, setBundleGroup] = useState<string | null>(null);
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const me = useAuth((s) => s.user);
@@ -752,6 +754,7 @@ export default function OrderScreen() {
           {main}
         </>
       )}
+      <PerfumeBundleEditor orderId={orderId} groupId={bundleGroup} onClose={() => setBundleGroup(null)} onChanged={reload} onBusy={b => { running.current = b; setBusy(b ? "bundle" : ""); }} />
       <ProductPicker chooseQuantity={catalog === "order"} open={catalog !== null} title={catalog === "order" ? "Добавить в заказ" : "Отправить товар"} actionLabel={catalog === "order" ? "Добавить" : "Отправить"} priceType={o.customer.priceTier ?? o.customer.priceType} onClose={() => setCatalog(null)} onPick={onPicked} />
     </Screen>
   );
@@ -768,6 +771,7 @@ export default function OrderScreen() {
               {it.productName}
             </Text>
             {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
+            {it.giftRole === "paid" && it.giftBundleId && o?.status === "assembly" && !o?.oneCExportedAt ? <Pressable accessibilityRole="button" disabled={!!busy} onPress={e => { e.stopPropagation(); setBundleGroup(it.giftBundleId!); }} style={{ paddingVertical: 10 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Изменить ароматы</Text></Pressable> : null}
             <CategoryCMegaBadge value={it.categoryCMega} />
             {it.variantName ? <Text style={{ color: VIOLET, fontSize: 13.5, marginTop: 2 }}>{it.variantName}</Text> : null}
             {barcodeList(it.barcode, it.barcodes).length ? (
