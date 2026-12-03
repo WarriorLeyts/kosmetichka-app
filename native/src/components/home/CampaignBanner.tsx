@@ -76,7 +76,7 @@ export function CampaignBanner({ desktop = false }: { desktop?: boolean }) {
               <FitText style={{ color: "white", fontSize: wide ? 22 : 20, fontWeight: "800" }}>Смотреть товары →</FitText>
             </LinearGradient>
           </Pressable>
-          <Text style={{ color: "#754885", fontSize: wide ? 12 : 10, lineHeight: 15, textAlign: "center", marginTop: 3 }}>На шок-цены дополнительная скидка не действует.</Text>
+          <Text style={{ color: "#754885", fontSize: wide ? 12 : 10, lineHeight: 15, textAlign: "center", marginTop: 3 }}>На акционные товары дополнительная скидка не действует.</Text>
         </View>
       </View>
     </LinearGradient>
