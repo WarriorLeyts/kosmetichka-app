@@ -32,9 +32,9 @@ export function CampaignBanner({ desktop = false }: { desktop?: boolean }) {
       locations={[0, 0.53, 1]} start={{ x: 0.2, y: 0 }} end={{ x: 1, y: 1 }}
       style={{ borderRadius: 24, overflow: "hidden" }}>
       <View pointerEvents="none" accessible={false} style={{ position: "absolute", inset: 0 }}>
-        <View style={{ position: "absolute", left: 0, top: 0, width: "27.25%" }}><ApprovedArt crop={{ x: 28, y: 57, width: 130, height: 128 }} /></View>
-        <View style={{ position: "absolute", right: 0, top: 0, width: "22%" }}><ApprovedArt crop={{ x: 400, y: 57, width: 105, height: 70 }} /></View>
-        <View style={{ position: "absolute", right: 0, bottom: 0, width: "17%" }}><ApprovedArt crop={{ x: 425, y: 990, width: 80, height: 20 }} /></View>
+        <Image source={require("../../../assets/winter/frost-corner.webp")} contentFit="contain" style={{ position: "absolute", left: -5, top: -5, width: wide ? 210 : 145, height: wide ? 140 : 98, opacity: .85 }} />
+        <Image source={require("../../../assets/winter/frost-corner.webp")} contentFit="contain" style={{ position: "absolute", right: -5, top: -5, width: wide ? 180 : 110, height: wide ? 120 : 74, opacity: .85, transform: [{ scaleX: -1 }] }} />
+        <Image source={require("../../../assets/winter/frost-corner.webp")} contentFit="contain" style={{ position: "absolute", right: -5, bottom: -5, width: wide ? 190 : 125, height: wide ? 126 : 84, opacity: .7, transform: [{ rotate: "180deg" }] }} />
       </View>
       <View style={{ alignItems: "center", paddingHorizontal: 16, paddingTop: 30, gap: 10 }}>
         <Text style={{ color: "#c40970", fontSize: wide ? 25 : 21, fontWeight: "800", letterSpacing: .5 }}>КОСМЕТИЧКА</Text>
