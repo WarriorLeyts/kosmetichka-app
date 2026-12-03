@@ -1,3 +1,5 @@
+import { addPerfumeBundle, removeBundleLine } from "../perfumeBundleCart";
+import { getPricingCampaign } from "../campaignRuntime";
 import { cartVariantIssue, replaceCartVariants } from "../cartAssortment";
 import { cartProductSnapshot as slim, mergeCartProductPrices as withPrices } from "../cartProductSnapshot";
 import { create } from "zustand";
@@ -18,6 +20,7 @@ type CartState = {
   setFreeCardDeclined: (campaignKey: string | null) => void;
   setCardRegistration: (cartKey: string, registration: NonNullable<Product["cardRegistration"]>) => void;
   setComment: (comment: string) => void;
+  addPerfumeBundle: (selected: Product[], replaceGroup?: string) => void;
   add: (product: Product, quantity?: number) => void;
   addVariants: (product: Product, entries: { variant: Variant; quantity: number }[]) => void;
   replaceVariants: (product: Product, entries: { variant: Variant; quantity: number }[], expected: string) => void;
@@ -45,6 +48,10 @@ export const useCartStore = create<CartState>()(
         ? cardProductPrice({ ...i, quantity: 1, cardRegistration: registration }, registration.free ? 0 : CARD_PRICE) : i) }),
       setComment: (comment) => set({ comment }),
 
+      addPerfumeBundle: (selected, replaceGroup) => {
+        const key = `z26-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+        set({ items: addPerfumeBundle(get().items.filter(i => !replaceGroup || i.giftBundleId !== replaceGroup), selected, getPricingCampaign(), key) });
+      },
       add: (product, quantity) => {
         const key = String(product.id);
         const min = Math.max(1, product.minOrderQty ?? 1);
@@ -86,6 +93,7 @@ export const useCartStore = create<CartState>()(
       replaceVariants: (product, entries, expected) => set({ items: replaceCartVariants(get().items, slim(product), entries, expected) }),
 
       setQuantity: (cartKey, quantity) => {
+        if (get().items.find(i => i.cartKey === cartKey)?.giftBundleId) return;
         if (!Number.isFinite(quantity)) return;
         quantity = Math.floor(quantity);
         if (quantity <= 0) {
@@ -100,7 +108,7 @@ export const useCartStore = create<CartState>()(
         set({ items: get().items.map((i) => (i.cartKey === cartKey ? { ...i, quantity } : i)).filter(i => i.quantity > 0) });
       },
 
-      remove: (cartKey) => set({ items: get().items.filter((i) => i.cartKey !== cartKey) }),
+      remove: (cartKey) => set({ items: removeBundleLine(get().items, cartKey) }),
       refreshProducts: (fresh, checked) =>
         set({
           items: get().items.map((i) => {
@@ -123,6 +131,7 @@ export const useCartStore = create<CartState>()(
         const items = [...get().items];
         const skipped: string[] = [];
         for (const it of orderItems) {
+          if (it.giftBundleId) { if (it.giftRole === "paid") skipped.push("Набор «1+2»: выберите три аромата заново по текущим условиям"); continue; }
           const p = fresh.get(it.productId);
           // product removed or out of stock — can't be ordered again
           if (!p || (typeof p.stock === "number" && p.stock <= 0)) {

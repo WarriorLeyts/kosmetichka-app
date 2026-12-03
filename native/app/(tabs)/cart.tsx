@@ -1,3 +1,4 @@
+import { perfumeBundleActive } from "@/perfumeBundle";
 import { loadCartProducts } from "@/cartAssortment";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
 import { campaignActive } from "@/campaign";
@@ -165,7 +166,7 @@ export default function Cart() {
   const [calc, setCalc] = useState<CheckoutCalc | null>(null);
   const [calcBusy, setCalcBusy] = useState(false);
   const calcSeq = useRef(0);
-  const cartKey = JSON.stringify(items.map((i) => [i.id, i.quantity, i.variantId ?? null, i.variantName ?? null, i.variantIssue ?? null, i.cardRegistration ?? null]));
+  const cartKey = JSON.stringify(items.map((i) => [i.id, i.quantity, i.variantId ?? null, i.variantName ?? null, i.variantIssue ?? null, i.cardRegistration ?? null, i.giftBundleId ?? null, i.giftRole ?? null]));
   useEffect(() => { setError(""); setProblemProductId(null); }, [cartKey]);
   const firstVariantProblem = items.find(i => i.variantIssue || i.assortmentEnabled && i.variantId == null && !i.variantName);
   const fixProductId = problemProductId ?? firstVariantProblem?.id;
@@ -190,7 +191,7 @@ export default function Cart() {
         const lines = useCartStore
           .getState()
           .items.filter((i) => Number.isInteger(i.quantity) && i.quantity > 0)
-          .map((i) => ({ id: i.id, quantity: i.quantity, variantId: i.variantId, variantName: i.variantName ?? null, cardRegistration: i.cardRegistration }));
+          .map((i) => ({ id: i.id, quantity: i.quantity, giftBundleId: i.giftBundleId, giftRole: i.giftRole, variantId: i.variantId, variantName: i.variantName ?? null, cardRegistration: i.cardRegistration }));
         // «Списать бонусы» on: ask for the last known maximum — the site re-asks MAXMA if it changed
         const want = spend ? Math.max(1, maxRef.current || calc?.bonuses?.balance || 1) : 0;
         const r = await api.checkoutCalc({ items: lines, promocode: promoCode ?? undefined, applyBonuses: want });
@@ -284,6 +285,7 @@ export default function Cart() {
       router.push("/login");
       return;
     }
+    if (items.some(i => i.giftBundleId) && !perfumeBundleActive(getPricingCampaign())) { setError("Акция «1+2 в подарок» завершена. Удалите набор из корзины."); return; }
     if (giftCard.busy || giftCard.waitingForCard) { setError("Дождитесь добавления бесплатной карты или выберите оформление без неё."); return; }
     if (cardInCart && cardRegistrationError(cardInCart.cardRegistration)) { router.push("/loyalty-order"); return; }
     if (minimumShortfall > 0) { setError(`Минимальная сумма заказа — ${money(orderMinimum)}. Добавьте товары ещё на ${money(minimumShortfall)}.`); return; }
@@ -325,7 +327,7 @@ export default function Cart() {
       }
       requestId.current ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
       const r = await api.createOrder(
-        lines.map((i) => ({ id: i.id, quantity: i.quantity, variantId: i.variantId, variantName: i.variantName ?? null, variantImageUrl: i.variantImageUrl ?? null, cardRegistration: i.cardRegistration })),
+        lines.map((i) => ({ id: i.id, quantity: i.quantity, giftBundleId: i.giftBundleId, giftRole: i.giftRole, variantId: i.variantId, variantName: i.variantName ?? null, variantImageUrl: i.variantImageUrl ?? null, cardRegistration: i.cardRegistration })),
         currentComment().trim(),
         { promocode: promoCode && calc?.promo?.code === promoCode ? promoCode : undefined, applyBonuses: spend && !noBonuses ? calc?.bonuses?.applied ?? 0 : 0, pickup, address: pickup ? undefined : address.trim() || undefined, requestId: requestId.current }
       );
@@ -375,6 +377,27 @@ export default function Cart() {
     </Pressable>
   ) : null;
   const renderItem = ({ item }: { item: CartItem }) => {
+    if (item.giftBundleId) {
+      const img = imageUrl(item.images?.[0]?.path, 160);
+      const gift = item.giftRole === "gift";
+      return <View style={[styles.card, { backgroundColor: c.cell, padding: 16, marginBottom: 10, flexDirection: "row", alignItems: "center", gap: 12 }]}>
+        <Pressable onPress={() => router.push(`/product/${item.id}`)} accessibilityLabel={item.name} style={{ width: 62, height: 80, backgroundColor: "white", borderRadius: 12 }}>
+          {img ? <Image source={{ uri: img }} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : null}
+        </Pressable>
+        <View style={{ flex: 1, gap: 5 }}>
+          <Text style={{ color: gift ? "#15965b" : PINK, fontWeight: "800", fontSize: 13 }}>{gift ? "ПОДАРОК · 1+2" : "ПОКУПКА · 1+2"}</Text>
+          <Text style={{ color: c.label, fontWeight: "600", fontSize: 15 }} numberOfLines={2}>{item.name}</Text>
+          <Text style={{ color: c.secondary, fontSize: 12 }}>1 шт. · Набор из 3 флаконов за 999 ₽</Text>
+          <Text style={{ color: gift ? "#15965b" : PINK, fontWeight: "800", fontSize: 21 }}>{gift ? "0 ₽ · В подарок" : "999 ₽"}</Text>
+          {item.gone || item.stock === 0 ? <Text style={{ color: "#E5484D", fontSize: 12 }}>Аромат недоступен — выберите набор заново.</Text> : null}
+          {!gift || !items.some(i => i.giftBundleId === item.giftBundleId && i.giftRole === "paid") ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 4 }}>
+            <Pressable onPress={() => router.push({ pathname: "/perfume-offer", params: { replaceBundle: item.giftBundleId } })} accessibilityRole="button"><Text style={{ color: colors.brand, fontWeight: "600", paddingVertical: 8 }}>Изменить ароматы</Text></Pressable>
+            <Pressable onPress={() => remove(item.cartKey)} accessibilityRole="button"><Text style={{ color: PINK, paddingVertical: 8 }}>Убрать набор</Text></Pressable>
+          </View> : null}
+        </View>
+      </View>;
+    }
+
     if (item.cardRegistration) return (
       <View style={[styles.card, { backgroundColor: c.cell, padding: 18, marginBottom: 12, gap: 8 }]}>
         <Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>Карта «Косметичка» · {money(item.retailPrice ?? CARD_PRICE)}</Text>

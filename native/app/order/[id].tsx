@@ -1,3 +1,4 @@
+import { expandBundleRemovals } from "@/perfumeBundle";
 import { PRODUCT_REQUEST_STATUSES } from "@/orderProductSelection";
 import { OrderAngiopharmCard } from "@/components/OrderAngiopharmCard";
 import { OrderPromotionCard } from "@/components/OrderPromotionCard";
@@ -780,6 +781,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
                   </View>
                   <View style={{ flex: 1, gap: 6 }}>
                     <Text style={{ fontSize: 16, lineHeight: 21, color: c.label, textDecorationLine: gone ? "line-through" : "none" }}>{it.productName}</Text>
+                    {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#15965b" : colors.brand, fontSize: 13, fontWeight: "700" }}>{it.giftRole === "gift" ? "Подарок · 0 ₽" : "Набор 1+2 · 999 ₽ за три"}</Text> : null}
                     {it.variantName ? <Text style={{ color: colors.brand, fontSize: 13, fontWeight: "600" }}>{it.variantName}</Text> : null}
                     {editing ? (
                       gone ? (
@@ -788,7 +790,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
                             tap();
                             setRemoved((r) => {
                               const n = new Set(r);
-                              n.delete(it.id);
+                              for (const id of expandBundleRemovals(order.items, [it.id])) n.delete(id);
                               return n;
                             });
                           }}
@@ -800,15 +802,15 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
                         </Pressable>
                       ) : (
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                          <Stepper value={q} onChange={(n) => setQty((m) => ({ ...m, [it.id]: n }))} />
-                          <Text style={{ color: c.secondary, fontSize: 14 }}>× {order.hasPendingPrices && it.price <= 0 ? "Цена не установлена" : money(it.price)}</Text>
+                          {it.giftBundleId ? <Text style={{ color: c.label }}>1 шт.</Text> : <Stepper value={q} onChange={(n) => setQty((m) => ({ ...m, [it.id]: n }))} />}
+                          <Text style={{ color: c.secondary, fontSize: 14 }}>× {order.hasPendingPrices && it.price <= 0 && !it.giftBundleId ? "Цена не установлена" : money(it.price)}</Text>
                         </View>
                       )
                     ) : (
                       <>
                         <View style={[styles.pricePill, { backgroundColor: dark ? "rgba(139,61,255,0.22)" : "rgba(139,61,255,0.09)" }]}>
-                          <Text style={[styles.priceText, order.hasPendingPrices && it.price <= 0 && { fontSize: 13 }]}>
-                            {order.hasPendingPrices && it.price <= 0 ? "Цена не установлена" : money(it.price)}
+                          <Text style={[styles.priceText, order.hasPendingPrices && it.price <= 0 && !it.giftBundleId && { fontSize: 13 }]}>
+                            {order.hasPendingPrices && it.price <= 0 && !it.giftBundleId ? "Цена не установлена" : money(it.price)}
                             {it.quantity > 1 ? ` × ${it.quantity}` : ""}
                           </Text>
                         </View>
@@ -821,7 +823,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
                       <Pressable
                         onPress={() => {
                           tap();
-                          setRemoved((r) => new Set(r).add(it.id));
+                          setRemoved((r) => new Set(expandBundleRemovals(order.items, [...r, it.id])));
                         }}
                         hitSlop={8}
                         accessibilityRole="button"

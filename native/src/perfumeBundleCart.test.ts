@@ -1,0 +1,11 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { addPerfumeBundle, removeBundleLine } from "./perfumeBundleCart";
+import { PERFUME_BUNDLE_PRODUCTS } from "./perfumeBundle";
+import { calculateCart } from "./pricing";
+import type { Campaign } from "./campaign";
+const campaign: Campaign = { enabled:true, usePromoPrices:true, name:"Снежная акция",startsAt:"2026-12-01T00:00:00+03:00",endsAt:"2027-01-01T00:00:00+03:00",wholesaleMin:5000,bigWholesaleMin:25000,discountSteps:[{from:300000,percent:3}] };
+const products=PERFUME_BUNDLE_PRODUCTS.map(p=>({...p,stock:10,retailPrice:333}));
+beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(new Date("2026-12-03T12:00:00Z"));});afterEach(()=>vi.useRealTimers());
+it("keeps mixed scents separate from the same ordinary SKU, with one purchase and2gifts",()=>{const lines=addPerfumeBundle([{...products[0],quantity:1,cartKey:String(products[0].id)}],products.slice(0,3),campaign,"z26-test-1234");expect(lines).toHaveLength(4);expect(lines.slice(1).map(i=>i.giftRole)).toEqual(["paid","gift","gift"]);expect(calculateCart(lines,{priceType:"retail"},Date.now(),campaign).total).toBe(1332);expect(removeBundleLine(lines,lines[2].cartKey)).toHaveLength(1);});
+it("allows3identical fragrances and2separate packs",()=>{const first=addPerfumeBundle([],Array(3).fill(products[0]),campaign,"z26-test-1234");const all=addPerfumeBundle(first,products.slice(0,3),campaign,"z26-test-5678");expect(calculateCart(all,{priceType:"retail"},Date.now(),campaign).total).toBe(1998);expect(new Set(all.map(i=>i.cartKey)).size).toBe(6);});
+it("never silently reduces a gift quantity when stock is insufficient",()=>{expect(()=>addPerfumeBundle([],Array(3).fill({...products[0],stock:2}),campaign,"z26-test-1234")).toThrow("недостаточно");expect(()=>addPerfumeBundle([],products.slice(0,2),campaign,"z26-test-1234")).toThrow("ровно три");});

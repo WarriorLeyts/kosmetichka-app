@@ -38,7 +38,7 @@ const PROBLEM_LABELS: Record<string, string> = {
   insufficient_qty: "Не хватает",
 };
 
-type Draft = { id?: number; productId: number; productName: string; barcode?: string | null; quantity: number; price: number; variantName: string | null; variantImageUrl: string | null; imageUrl?: string | null; removed?: boolean; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[] };
+type Draft = { giftBundleId?: string | null; giftRole?: "paid" | "gift" | null; id?: number; productId: number; productName: string; barcode?: string | null; quantity: number; price: number; variantName: string | null; variantImageUrl: string | null; imageUrl?: string | null; removed?: boolean; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[] };
 
 /** Order card for managers (the manager collects the order himself): client, status buttons, items (with checks and photos), editing during «Сборка», chat with the customer, history. */
 export default function OrderScreen() {
@@ -265,7 +265,7 @@ export default function OrderScreen() {
 
   const startEdit = () => {
     if (!o) return;
-    setEdit(o.items.map((i) => ({ id: i.id, productId: i.productId, productName: i.productName, barcode: i.barcode, quantity: i.quantity, price: i.price, variantName: i.variantName, variantImageUrl: i.variantImageUrl, imageUrl: i.imageUrl, stock: i.stock, stockByWarehouse: i.stockByWarehouse })));
+    setEdit(o.items.map((i) => ({ id: i.id, giftBundleId: i.giftBundleId, giftRole: i.giftRole, productId: i.productId, productName: i.productName, barcode: i.barcode, quantity: i.quantity, price: i.price, variantName: i.variantName, variantImageUrl: i.variantImageUrl, imageUrl: i.imageUrl, stock: i.stock, stockByWarehouse: i.stockByWarehouse })));
   };
 
   const saveEdit = async () => {
@@ -305,7 +305,7 @@ export default function OrderScreen() {
     setCatalog(null);
     if (mode === "order") {
       // the same product (and variant) already in the list → add the selected quantity to that line, not a second line
-      const same = (x: Draft) => !x.removed && x.productId === product.id && (x.variantName ?? null) === (variant?.name ?? null);
+      const same = (x: Draft) => !x.giftBundleId && !x.removed && x.productId === product.id && (x.variantName ?? null) === (variant?.name ?? null);
       if (edit?.some(same)) {
         setEdit((d) => d!.map((x) => (same(x) ? { ...x, quantity: x.quantity + quantity } : x)));
         return;
@@ -365,7 +365,10 @@ export default function OrderScreen() {
   );
   const editTotal = edit?.filter((d) => !d.removed).reduce((s, d) => s + d.quantity * d.price, 0) ?? 0;
   const editBefore = o ? o.items.reduce((s, i) => s + i.total, 0) : 0;
-  const patch = (idx: number, p: Partial<Draft>) => setEdit((e) => e!.map((x, i) => (i === idx ? { ...x, ...p } : x)));
+  const patch = (idx: number, p: Partial<Draft>) => setEdit(e => {
+    const group = e![idx].giftBundleId;
+    return e!.map((x, i) => (group && p.removed !== undefined ? x.giftBundleId === group : i === idx) ? { ...x, ...p } : x);
+  });
 
   if (loading && !data) return <Screen title={`Заказ № ${orderId}`}><Loading /></Screen>;
   if (!o) return <Screen title={`Заказ № ${orderId}`}><ErrorState text={error || "Заказ не найден"} onRetry={reload} /></Screen>;
@@ -627,7 +630,7 @@ export default function OrderScreen() {
                       </Pressable>
                     </View>
                     <View style={[styles.row, { marginTop: 10 }]}>
-                      <View style={styles.stepper}>
+                      {d.giftBundleId ? <Text style={{ color: c.label }}>1 шт.</Text> : <View style={styles.stepper}>
                         <Pressable onPress={() => patch(idx, { quantity: Math.max(1, d.quantity - 1) })} style={styles.stepBtn} accessibilityLabel="Меньше">
                           <Ionicons name="remove" size={20} color={VIOLET} />
                         </Pressable>
@@ -642,9 +645,9 @@ export default function OrderScreen() {
                           <Ionicons name="add" size={20} color={VIOLET} />
                         </Pressable>
                       </View>
-                      <Text style={{ color: c.secondary }}>×</Text>
+                      }<Text style={{ color: c.secondary }}>×</Text>
                       {/* the price is the catalogue's, by the customer's price type — nobody changes it in an order */}
-                      <Text style={{ color: c.label, fontSize: 15.5, fontWeight: "600" }}>{cust.priceType === "franchise" && d.price <= 0 ? "Цена не установлена" : money(d.price)}</Text>
+                      <Text style={{ color: c.label, fontSize: 15.5, fontWeight: "600" }}>{cust.priceType === "franchise" && d.price <= 0 && !d.giftBundleId ? "Цена не установлена" : money(d.price)}</Text>
                       <Text style={{ color: c.label, fontWeight: "800", fontSize: 15.5, marginLeft: "auto" }}>{money(d.quantity * d.price)}</Text>
                     </View>
                   </Card>
@@ -764,6 +767,7 @@ export default function OrderScreen() {
             <Text style={{ color: c.label, fontWeight: "600", fontSize: 15.5 }} numberOfLines={3}>
               {it.productName}
             </Text>
+            {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
             <CategoryCMegaBadge value={it.categoryCMega} />
             {it.variantName ? <Text style={{ color: VIOLET, fontSize: 13.5, marginTop: 2 }}>{it.variantName}</Text> : null}
             {barcodeList(it.barcode, it.barcodes).length ? (

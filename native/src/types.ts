@@ -59,6 +59,8 @@ export type Category = { id?: number; guid: string; name: string; parentGuid?: s
 export type Brand = { id?: number; guid: string; name: string };
 
 export type CartItem = Product & {
+  giftBundleId?: string;
+  giftRole?: "paid" | "gift";
   /** Recomputed from current assortment metadata. */
   variantIssue?: "required" | "unavailable";
   cartKey: string;
@@ -127,6 +129,8 @@ export type RoleInfo = {
 };
 
 export type OrderItem = {
+  giftBundleId?: string | null;
+  giftRole?: "paid" | "gift" | null;
   id: number;
   productId: number;
   productName: string;
