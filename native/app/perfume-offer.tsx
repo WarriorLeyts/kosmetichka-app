@@ -22,6 +22,7 @@ export default function PerfumeOffer() {
   const [retry, setRetry] = useState(0);
   const busy = useRef(false);
   const cart = useCartStore(s => s.items);
+  const packs = cart.find(i => replaceBundle && i.giftBundleId === replaceBundle)?.quantity ?? 1;
   const current = cart.filter(i => !replaceBundle || i.giftBundleId !== replaceBundle);
   const active = perfumeBundleActive(campaign);
   useEffect(() => {
@@ -36,12 +37,12 @@ export default function PerfumeOffer() {
     return () => { live = false; };
   }, [replaceBundle, retry]);
   const remaining = (p: Product) => p.stock == null ? 9999 : Math.max(0, p.stock - current.filter(i => i.id === p.id).reduce((s, i) => s + i.quantity, 0));
-  const valid = selected.length === 3 && selected.every(id => { const p = products.find(x => x.id === id); return p && selected.filter(x => x === id).length <= remaining(p); });
+  const valid = selected.length === 3 && selected.every(id => { const p = products.find(x => x.id === id); return p && selected.filter(x => x === id).length * packs <= remaining(p); });
   const add = () => {
     if (busy.current || !valid || !active) return;
     busy.current = true;
     try {
-      useCartStore.getState().addPerfumeBundle(selected.map(id => products.find(p => p.id === id)!), replaceBundle);
+      useCartStore.getState().addPerfumeBundle(selected.map(id => products.find(p => p.id === id)!), replaceBundle, packs);
       router.replace("/(tabs)/cart");
     } catch (e) { busy.current = false; setError(e instanceof Error ? e.message : "Не удалось добавить набор"); }
   };
@@ -50,11 +51,12 @@ export default function PerfumeOffer() {
       <TitleBar title="1+2 в подарок" />
       <Text style={{ color: c.label, fontWeight: "800", fontSize: 25 }}>Любые 3 аромата за 999 ₽</Text>
       <Text style={{ color: c.secondary, fontSize: 16, lineHeight: 23 }}>Zielinski & Rozen · 30 мл. Один флакон за 999 ₽, ещё два — в подарок. Можно выбрать разные ароматы или повторить любимый.</Text>
+      {packs > 1 ? <Text style={{ color: c.secondary }}>Наборов: {packs}. Выбранные ароматы сохранятся в каждом наборе.</Text> : null}
       {!active ? <Text style={{ color: "#DC2626" }}>Акция завершена.</Text> : null}
       {loading ? <ActivityIndicator color="#9035ef" size="large" style={{ padding: 30 }} /> : PERFUME_BUNDLE_PRODUCTS.map(offer => {
         const p = products.find(x => x.id === offer.id);
         const quantity = selected.filter(id => id === offer.id).length;
-        const unavailable = !p || remaining(p) <= quantity;
+        const unavailable = !p || remaining(p) < (quantity + 1) * packs;
         return <View key={offer.id} style={{ flexDirection: "row", gap: 12, padding: 14, borderRadius: 20, backgroundColor: c.cell, alignItems: "center" }}>
           <View style={{ width: 68, height: 94, backgroundColor: "#fff", borderRadius: 12, overflow: "hidden" }}>
             {p?.images?.[0]?.path ? <Image source={{ uri: imageUrl(p.images[0].path, 320)! }} style={{ width: "100%", height: "100%" }} contentFit="contain" /> : <Ionicons name="image-outline" size={30} color="#aaa" style={{ margin: 18 }} />}
@@ -73,8 +75,8 @@ export default function PerfumeOffer() {
       {error ? <View style={{ gap: 12 }}><Text style={{ color: "#DC2626" }}>{error}</Text><Pressable onPress={() => setRetry(n => n + 1)}><Text style={{ color: "#9035ef", paddingVertical: 10 }}>Обновить ароматы</Text></Pressable></View> : null}
     </ScrollView>
     <View style={{ width: "100%", maxWidth: 650, alignSelf: "center", padding: 18, paddingBottom: Math.max(insets.bottom, 18), backgroundColor: c.cell, gap: 10 }}>
-      <Text accessibilityLiveRegion="polite" style={{ color: c.label, fontSize: 17, fontWeight: "700", textAlign: "center" }}>Выбрано {selected.length} из 3 · Итого 999 ₽</Text>
-      <GradientButton title={replaceBundle ? "Сохранить набор · 999 ₽" : "Добавить набор в корзину · 999 ₽"} onPress={add} disabled={!valid || !active || loading} />
+      <Text accessibilityLiveRegion="polite" style={{ color: c.label, fontSize: 17, fontWeight: "700", textAlign: "center" }}>Выбрано {selected.length} из 3 · Итого {packs * 999} ₽</Text>
+      <GradientButton title={replaceBundle ? `Сохранить ${packs > 1 ? "наборы" : "набор"} · ${packs * 999} ₽` : "Добавить набор в корзину · 999 ₽"} onPress={add} disabled={!valid || !active || loading} />
       <Text style={{ color: c.secondary, textAlign: "center", fontSize: 12 }}>В корзине два флакона будут отмечены как подарки за 0 ₽.</Text>
     </View>
   </View>;
