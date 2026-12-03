@@ -1,3 +1,4 @@
+import { PerfumeBundleEditor } from "@/components/PerfumeBundleEditor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -59,6 +60,7 @@ function sameBarcode(a: string | null | undefined, b: string): boolean {
 export default function Pick() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const orderId = Number(id);
+  const [bundleGroup, setBundleGroup] = useState<string | null>(null);
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const scrollRef = useRef<ScrollView>(null);
@@ -392,6 +394,7 @@ export default function Pick() {
                     </Pressable>
                   </View>
                   {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
+                  {it.giftRole === "paid" && it.giftBundleId ? <Pressable accessibilityRole="button" disabled={changing || submitting} onPress={() => setBundleGroup(it.giftBundleId!)} style={{ paddingVertical: 10 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Изменить ароматы</Text></Pressable> : null}
             <CategoryCMegaBadge value={it.categoryCMega} />
                   {it.variantName ? <Text style={{ color: VIOLET, marginTop: 2 }}>{it.variantName}</Text> : null}
                   {barcodeList(it.barcode, it.barcodes).length ? (
@@ -493,6 +496,7 @@ export default function Pick() {
         </ProductRequestContext.Provider>
       </Card>
 
+      <PerfumeBundleEditor orderId={orderId} groupId={bundleGroup} onClose={() => setBundleGroup(null)} onChanged={reload} onBusy={setChanging} />
       <ProductPicker open={adding} title="Добавить в заказ" actionLabel="Добавить" priceType={o.priceType ?? null} onClose={() => setAdding(false)} onPick={onAdd} />
       <Scanner
         open={scan}
