@@ -387,12 +387,18 @@ export default function Cart() {
         <View style={{ flex: 1, gap: 5 }}>
           <Text style={{ color: gift ? "#15965b" : PINK, fontWeight: "800", fontSize: 13 }}>{gift ? "ПОДАРОК · 1+2" : "ПОКУПКА · 1+2"}</Text>
           <Text style={{ color: c.label, fontWeight: "600", fontSize: 15 }} numberOfLines={2}>{item.name}</Text>
-          <Text style={{ color: c.secondary, fontSize: 12 }}>1 шт. · Набор из 3 флаконов за 999 ₽</Text>
-          <Text style={{ color: gift ? "#15965b" : PINK, fontWeight: "800", fontSize: 21 }}>{gift ? "0 ₽ · В подарок" : "999 ₽"}</Text>
+          <Text style={{ color: c.secondary, fontSize: 12 }}>{item.quantity} шт. · {item.quantity > 1 ? `Наборов: ${item.quantity} · ` : ""}3 флакона за 999 ₽</Text>
+          <Text style={{ color: gift ? "#15965b" : PINK, fontWeight: "800", fontSize: 21 }}>{gift ? "0 ₽ · В подарок" : money(999 * item.quantity)}</Text>
           {item.gone || item.stock === 0 ? <Text style={{ color: "#E5484D", fontSize: 12 }}>Аромат недоступен — выберите набор заново.</Text> : null}
           {!gift || !items.some(i => i.giftBundleId === item.giftBundleId && i.giftRole === "paid") ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 4 }}>
             <Pressable onPress={() => router.push({ pathname: "/perfume-offer", params: { replaceBundle: item.giftBundleId } })} accessibilityRole="button"><Text style={{ color: colors.brand, fontWeight: "600", paddingVertical: 8 }}>Изменить ароматы</Text></Pressable>
             <Pressable onPress={() => remove(item.cartKey)} accessibilityRole="button"><Text style={{ color: PINK, paddingVertical: 8 }}>Убрать набор</Text></Pressable>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <Text style={{ color: c.secondary }}>Наборов:</Text>
+              <Pressable onPress={() => useCartStore.getState().setBundleQuantity(item.giftBundleId!, item.quantity - 1)} accessibilityRole="button" accessibilityLabel="Уменьшить количество наборов" style={{ padding: 8 }}><Ionicons name="remove-circle-outline" size={25} color={colors.brand} /></Pressable>
+              <Text style={{ color: c.label, fontWeight: "700" }}>{item.quantity}</Text>
+              <Pressable onPress={() => useCartStore.getState().setBundleQuantity(item.giftBundleId!, item.quantity + 1)} accessibilityRole="button" accessibilityLabel="Увеличить количество наборов" style={{ padding: 8 }}><Ionicons name="add-circle" size={25} color={colors.brand} /></Pressable>
+            </View>
           </View> : null}
         </View>
       </View>;

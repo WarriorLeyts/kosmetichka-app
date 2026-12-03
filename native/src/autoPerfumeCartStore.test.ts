@@ -1,0 +1,13 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+vi.mock("./store/storage",()=>({persistStorage:{getItem:()=>null,setItem:()=>{},removeItem:()=>{}}}));
+import { useCartStore } from "./store/cart";
+import { getPricingCampaign, setPricingCampaign } from "./campaignRuntime";
+import { calculateCart } from "./pricing";
+const previous=getPricingCampaign();
+const campaign={enabled:true,usePromoPrices:true,name:"Снежная акция",startsAt:"2026-12-01T00:00:00+03:00",endsAt:"2027-01-01T00:00:00+03:00",wholesaleMin:5000,bigWholesaleMin:25000,discountSteps:[{from:300000,percent:3}]};
+const p={id:115633,name:"Парфюм",stock:100,retailPrice:499};
+beforeEach(()=>{vi.useFakeTimers();vi.setSystemTime(new Date("2026-12-03T12:00:00Z"));useCartStore.getState().clear();setPricingCampaign(campaign);});afterEach(()=>{useCartStore.getState().clear();setPricingCampaign(previous);vi.useRealTimers();});
+it("adding3fromcatalogue prices999and preserves3physical bottles",()=>{useCartStore.getState().add(p,3);const s=useCartStore.getState();expect(s.items).toHaveLength(3);expect(s.count()).toBe(3);expect(calculateCart(s.items,{priceType:"retail"}).total).toBe(999);});
+it("fixes a saved chosen pack plus3ordinary bottles without removing any choice",()=>{useCartStore.getState().addPerfumeBundle([p,{...p,id:115634},{...p,id:115635}]);useCartStore.getState().add(p,3);expect(useCartStore.getState().count()).toBe(6);expect(calculateCart(useCartStore.getState().items,{priceType:"retail"}).total).toBe(1998);});
+it("normalizes cross-device cart writes and supports quantity changes of complete sets",()=>{useCartStore.setState({items:[{...p,cartKey:String(p.id),quantity:6}]});const s=useCartStore.getState(),group=s.items[0].giftBundleId!;expect(s.items.map(i=>i.quantity)).toEqual([2,2,2]);s.setBundleQuantity(group,3);expect(calculateCart(useCartStore.getState().items,{priceType:"retail"}).total).toBe(2997);s.setBundleQuantity(group,0);expect(useCartStore.getState().items).toEqual([]);});
+it("caps ordinary additions against existing bundle stock",()=>{useCartStore.getState().add({...p,stock:5},3);useCartStore.getState().add({...p,stock:5},3);expect(useCartStore.getState().count()).toBe(5);});

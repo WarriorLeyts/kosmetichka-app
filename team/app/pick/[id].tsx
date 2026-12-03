@@ -134,7 +134,7 @@ export default function Pick() {
   );
 
   const onRemove = (it: { id: number; productName: string; quantity: number; giftBundleId?: string | null }) =>
-    Alert.alert("Убрать из заказа?", `«${it.productName}» × ${it.quantity}. ${it.giftBundleId ? "Удалятся все три флакона набора 1+2. " : ""} Клиенту нужно будет подтвердить изменения.`, [
+    Alert.alert("Убрать из заказа?", `«${it.productName}» × ${it.quantity}. ${it.giftBundleId ? "Набор 1+2 удалится целиком, вместе с подарками. " : ""} Клиенту нужно будет подтвердить изменения.`, [
       { text: "Отмена", style: "cancel" },
       { text: "Убрать", style: "destructive", onPress: () => void changeItems({ removeIds: [it.id] }) },
     ]);

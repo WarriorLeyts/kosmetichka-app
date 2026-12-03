@@ -1,5 +1,7 @@
+import { autoPerfumeBundles } from "../autoPerfumeBundles";
+import { PERFUME_BUNDLE_PRODUCTS } from "../perfumeBundle";
 import { addPerfumeBundle, removeBundleLine } from "../perfumeBundleCart";
-import { getPricingCampaign } from "../campaignRuntime";
+import { getPricingCampaign, subscribeCampaign } from "../campaignRuntime";
 import { cartVariantIssue, replaceCartVariants } from "../cartAssortment";
 import { cartProductSnapshot as slim, mergeCartProductPrices as withPrices } from "../cartProductSnapshot";
 import { create } from "zustand";
@@ -20,7 +22,8 @@ type CartState = {
   setFreeCardDeclined: (campaignKey: string | null) => void;
   setCardRegistration: (cartKey: string, registration: NonNullable<Product["cardRegistration"]>) => void;
   setComment: (comment: string) => void;
-  addPerfumeBundle: (selected: Product[], replaceGroup?: string) => void;
+  addPerfumeBundle: (selected: Product[], replaceGroup?: string, packs?: number) => void;
+  setBundleQuantity: (group: string, packs: number) => void;
   add: (product: Product, quantity?: number) => void;
   addVariants: (product: Product, entries: { variant: Variant; quantity: number }[]) => void;
   replaceVariants: (product: Product, entries: { variant: Variant; quantity: number }[], expected: string) => void;
@@ -39,7 +42,12 @@ type CartState = {
 
 export const useCartStore = create<CartState>()(
   persist(
-    (set, get) => ({
+    (rawSet, get) => {
+      const set = (partial: Partial<CartState> | ((state: CartState) => Partial<CartState>)) => rawSet(state => {
+        const next = typeof partial === "function" ? partial(state) : partial;
+        return next.items ? { ...next, items: normalizeBundles(next.items) } : next;
+      });
+      return ({
       items: [],
       comment: "",
       freeCardDeclinedFor: null,
@@ -48,16 +56,32 @@ export const useCartStore = create<CartState>()(
         ? cardProductPrice({ ...i, quantity: 1, cardRegistration: registration }, registration.free ? 0 : CARD_PRICE) : i) }),
       setComment: (comment) => set({ comment }),
 
-      addPerfumeBundle: (selected, replaceGroup) => {
+      setBundleQuantity: (group, packs) => {
+        const current = get().items;
+        const rows = current.filter(i => i.giftBundleId === group);
+        if (!rows.length || !Number.isInteger(packs)) return;
+        if (packs <= 0) { set({ items: current.filter(i => i.giftBundleId !== group) }); return; }
+        const required = new Map<number, number>();
+        for (const row of rows) required.set(row.id, (required.get(row.id) ?? 0) + 1);
+        for (const row of rows) if (row.stock != null) {
+          const other = current.filter(i => i.id === row.id && i.giftBundleId !== group).reduce((s, i) => s + i.quantity, 0);
+          if (packs * required.get(row.id)! + other > row.stock) return;
+        }
+        if (packs > 9999) return;
+        set({ items: current.map(i => i.giftBundleId === group ? { ...i, quantity: packs } : i) });
+      },
+      addPerfumeBundle: (selected, replaceGroup, packs = 1) => {
         const key = `z26-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-        set({ items: addPerfumeBundle(get().items.filter(i => !replaceGroup || i.giftBundleId !== replaceGroup), selected, getPricingCampaign(), key) });
+        set({ items: addPerfumeBundle(get().items.filter(i => !replaceGroup || i.giftBundleId !== replaceGroup), selected, getPricingCampaign(), key, packs) });
       },
       add: (product, quantity) => {
         const key = String(product.id);
         const min = Math.max(1, product.minOrderQty ?? 1);
         const step = quantity ?? min;
-        const cap = typeof product.stock === "number" && product.stock > 0 ? product.stock : Infinity;
         const items = get().items;
+        const others = items.filter(i => i.id === product.id && i.cartKey !== key).reduce((s, i) => s + i.quantity, 0);
+        const cap = typeof product.stock === "number" ? Math.max(0, product.stock - others) : Infinity;
+        if (cap <= 0) return;
         const existing = items.find((i) => i.cartKey === key);
         if (existing) {
           // refresh prices/stock from the latest product data, never above the stock
@@ -118,7 +142,7 @@ export const useCartStore = create<CartState>()(
             if (!p) return checked?.has(i.id) ? { ...i, gone: true } : i;
             // today's stock: never more in the cart than the shop has (0 = out of stock, shown on the line)
             const stock = typeof p.stock === "number" ? p.stock : null;
-            const quantity = stock !== null && stock > 0 ? Math.min(i.quantity, stock) : i.quantity;
+            const quantity = !i.giftBundleId && stock !== null && stock > 0 ? Math.min(i.quantity, stock) : i.quantity;
             const issue = cartVariantIssue(i, p);
             const variant = !issue && p.assortmentEnabled ? p.variants?.find(v => i.variantId != null ? v.id === i.variantId : v.name === i.variantName) : undefined;
             return { ...i, ...withPrices(slim(p), i), cartKey: i.cartKey, quantity, gone: false, variantIssue: issue,
@@ -163,7 +187,8 @@ export const useCartStore = create<CartState>()(
 
       count: () => get().items.reduce((s, i) => s + i.quantity, 0),
       quantityOf: (cartKey) => get().items.find((i) => i.cartKey === cartKey)?.quantity ?? 0,
-    }),
+    });
+    },
     {
       name: "kosmetichka-cart",
       storage: persistStorage,
@@ -188,3 +213,15 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
     if (e.key === "kosmetichka-cart") void useCartStore.persist.rehydrate();
   });
 }
+
+function normalizeBundles(items: CartItem[]) {
+  return autoPerfumeBundles(items, getPricingCampaign(), item => !item.assortmentEnabled && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === item.id));
+}
+function normalizeSavedBundles() {
+  const current = useCartStore.getState().items;
+  const items = normalizeBundles(current);
+  if (items !== current) useCartStore.setState({ items });
+}
+useCartStore.subscribe(normalizeSavedBundles);
+useCartStore.persist.onFinishHydration(normalizeSavedBundles);
+subscribeCampaign(normalizeSavedBundles);

@@ -1,3 +1,4 @@
+import { PERFUME_BUNDLE_PRODUCTS, perfumeBundleActive } from "@/perfumeBundle";
 import { RestockButton } from "./RestockButton";
 import { useCampaign } from "@/useCampaign";
 import { AssortmentPhoto } from "./AssortmentPhoto";
@@ -62,7 +63,9 @@ const STOCK = {
 
 /** Product card for the iOS-style catalog grid (fixed-height blocks keep rows aligned). */
 function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false }: Props) {
-  useCampaign();
+  const campaign = useCampaign();
+  const bundleOffer = perfumeBundleActive(campaign) && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === product.id);
+  const inBundles = useCartStore(s => s.items.filter(i => i.id === product.id && i.giftBundleId).reduce((sum, i) => sum + i.quantity, 0));
   const k = useCardScale();
   const styles = k === 1 ? baseStyles : phoneStyles;
   const c = useIOS();
@@ -174,6 +177,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       </View>
       )}
 
+      {!pickMode && !questionMode && bundleOffer ? <View style={{ gap: 2, marginTop: 4, marginBottom: 6 }}><Text style={{ color: "#c71f75", fontSize: 11, fontWeight: "700" }}>1+2 · любые 3 за 999 ₽</Text>{inBundles > 0 ? <Text style={{ color: "#15965b", fontSize: 11 }}>В наборах: {inBundles} шт.</Text> : null}</View> : null}
       {!strip ? <View style={{ flex: 1 }} /> : null}
       {out && !pickMode ? (
         <RestockButton productId={product.id} />
