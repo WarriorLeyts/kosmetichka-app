@@ -50,6 +50,8 @@ export type ItemCheck = {
   picker: { name: string } | null; updatedAt: string;
 };
 export type OrderItem = {
+  giftBundleId?: string | null;
+  giftRole?: "paid" | "gift" | null;
   categoryCMega?: string | null;
   id: number; productId: number; productName: string; barcode: string | null; barcodes?: { barcode: string; unitName: string | null }[]; quantity: number; price: number; total: number;
   variantName: string | null; variantImageUrl: string | null; imagePath: string | null; imageUrl: string | null;
@@ -180,6 +182,7 @@ export type PickerOrder = {
     /** wholesale: 1С gets two documents — names of the shop and the warehouse; null for retail */
     warehouses?: { shop: string; stock: string } | null;
     items: {
+      giftBundleId?: string | null; giftRole?: "paid" | "gift" | null;
       id: number; productId: number; productName: string; barcode: string | null; quantity: number; price: number; total: number;
       /** all barcodes of the product in 1С — the scanner matches any */
       barcodes?: string[];

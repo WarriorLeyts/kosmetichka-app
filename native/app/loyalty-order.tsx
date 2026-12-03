@@ -44,7 +44,7 @@ export default function LoyaltyOrder() {
       const { product } = await api.loyaltyProduct();
       const registration = { fullName: fullName.trim(), birthDate, ...(free ? { free: true as const } : {}) };
       // The server validates both the form and the actual catalogue item before adding it.
-      const quote = await api.checkoutCalc({ items: [...useCartStore.getState().items.filter(i => !i.cardRegistration).map(i => ({ id: i.id, quantity: i.quantity, variantId: i.variantId, variantName: i.variantName })), { id: product.id, quantity: 1, cardRegistration: registration }] });
+      const quote = await api.checkoutCalc({ items: [...useCartStore.getState().items.filter(i => !i.cardRegistration).map(i => ({ id: i.id, quantity: i.quantity, giftBundleId: i.giftBundleId, giftRole: i.giftRole, variantId: i.variantId, variantName: i.variantName })), { id: product.id, quantity: 1, cardRegistration: registration }] });
       if (useAuth.getState().customer?.id !== customer.id) return;
       const cart = useCartStore.getState();
       const price = quote.cardOffer?.cardPrice ?? cardPrice;

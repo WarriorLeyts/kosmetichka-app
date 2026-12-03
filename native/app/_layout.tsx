@@ -210,6 +210,7 @@ function AppRoot() {
         <Stack.Screen name="proofs" options={{ title: "Отправка заявки", headerShown: false }} />
         <Stack.Screen name="signup-survey" options={{ title: "Ещё 2 вопроса", headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="forgot" options={{ title: "Восстановление пароля", headerShown: false }} />
+        <Stack.Screen name="perfume-offer" options={{ title: "1+2 в подарок", headerShown: false }} />
         <Stack.Screen name="loyalty-order" options={{ title: "Оформить карту", headerShown: false }} />
         <Stack.Screen name="loyalty-add" options={{ title: "Добавить карту", headerShown: false }} />
         <Stack.Screen name="wholesale-request" options={{ title: "Заявка на опт", headerShown: false }} />

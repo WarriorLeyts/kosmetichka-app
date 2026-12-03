@@ -133,8 +133,8 @@ export default function Pick() {
     [o, orderId]
   );
 
-  const onRemove = (it: { id: number; productName: string; quantity: number }) =>
-    Alert.alert("Убрать из заказа?", `«${it.productName}» × ${it.quantity}. Клиенту нужно будет подтвердить изменения.`, [
+  const onRemove = (it: { id: number; productName: string; quantity: number; giftBundleId?: string | null }) =>
+    Alert.alert("Убрать из заказа?", `«${it.productName}» × ${it.quantity}. ${it.giftBundleId ? "Удалятся все три флакона набора 1+2. " : ""} Клиенту нужно будет подтвердить изменения.`, [
       { text: "Отмена", style: "cancel" },
       { text: "Убрать", style: "destructive", onPress: () => void changeItems({ removeIds: [it.id] }) },
     ]);
@@ -391,7 +391,8 @@ export default function Pick() {
                       <Ionicons name="trash-outline" size={18} color="#DC2626" />
                     </Pressable>
                   </View>
-                  <CategoryCMegaBadge value={it.categoryCMega} />
+                  {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
+            <CategoryCMegaBadge value={it.categoryCMega} />
                   {it.variantName ? <Text style={{ color: VIOLET, marginTop: 2 }}>{it.variantName}</Text> : null}
                   {barcodeList(it.barcode, it.barcodes).length ? (
                     <Text selectable style={{ color: c.secondary, fontSize: 12.5, marginTop: 2 }}>{barcodeList(it.barcode, it.barcodes).join(" · ")}</Text>
