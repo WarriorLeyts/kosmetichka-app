@@ -1,21 +1,30 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { put } from "@/api";
 import { useIOS } from "@/ios";
 import { ActionButton, Card } from "./kit";
-export function OrderAngiopharmAccess({ orderId, enabled, onChanged }: { orderId: number; enabled: boolean; onChanged: () => Promise<unknown> }) {
+type AccessProps = { enabled: boolean; onChanged: () => Promise<unknown>; disabled?: boolean; onBusy?: (busy: boolean) => void };
+export function OrderAngiopharmAccess({ orderId, ...props }: AccessProps & { orderId: number }) {
+  return <AngiopharmAccess {...props} endpoint={`/api/team/orders/${orderId}/angiopharm-access`} />;
+}
+export function CustomerAngiopharmAccess({ customerId, ...props }: AccessProps & { customerId: number }) {
+  return <AngiopharmAccess {...props} endpoint={`/api/team/customers/${customerId}/angiopharm-access`} />;
+}
+function AngiopharmAccess({ endpoint, enabled, onChanged, disabled, onBusy }: AccessProps & { endpoint: string }) {
   const c = useIOS(); const running = useRef(false); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const [access, setAccess] = useState(enabled);
+  useEffect(() => setAccess(enabled), [enabled]);
   async function toggle() {
-    if (running.current) return; running.current = true; setBusy(true); setError("");
-    try { await put(`/api/team/orders/${orderId}/angiopharm-access`, { enabled: !enabled }); await onChanged(); }
-    catch (e) { setError(e instanceof Error ? e.message : "Не удалось изменить доступ"); }
-    finally { running.current = false; setBusy(false); }
+    if (running.current || disabled) return; running.current = true; setBusy(true); onBusy?.(true); setError("");
+    try { const result = await put<{ enabled: boolean }>(endpoint, { enabled: !access }); setAccess(result.enabled); await onChanged(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Не удалось изменить доступ"); await onChanged(); }
+    finally { running.current = false; setBusy(false); onBusy?.(false); }
   }
   return <Card><View style={{ gap: 10 }}>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}><Ionicons name={enabled ? "lock-open-outline" : "lock-closed-outline"} size={22} color="#8b3dff" /><Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>Ангиофарм</Text></View>
-    <Text style={{ color: c.secondary, fontSize: 13, lineHeight: 19 }}>{enabled ? "Доступ открыт этому клиенту. В его заказах есть переход к товарам бренда в наличии." : "Откройте доступ по запросу клиента — он увидит товары бренда и сможет их заказать."}</Text>
-    <ActionButton label={busy ? "Сохраняем…" : enabled ? "Закрыть доступ к Ангиофарм" : "Открыть Ангиофарм"} onPress={toggle} disabled={busy} />
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}><Ionicons name={access ? "lock-open-outline" : "lock-closed-outline"} size={22} color="#8b3dff" /><Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>Ангиофарм</Text></View>
+    <Text style={{ color: c.secondary, fontSize: 13, lineHeight: 19 }}>{access ? "Доступ открыт этому клиенту. В его заказах есть переход к товарам бренда в наличии." : "Откройте доступ по запросу клиента — он увидит товары бренда в наличии и сможет добавлять их в уже созданный заказ."}</Text>
+    <ActionButton label={busy ? "Сохраняем…" : access ? "Закрыть доступ к Ангиофарм" : "Открыть Ангиофарм"} onPress={toggle} disabled={busy || disabled} />
     {error ? <Text style={{ color: "#e5484d", fontSize: 13 }}>{error}</Text> : null}
   </View></Card>;
 }
