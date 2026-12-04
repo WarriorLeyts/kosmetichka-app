@@ -1,17 +1,12 @@
-import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
-import { TitleBar } from "@/components/iosui/TitleBar";
-import { Button } from "@/components/ui";
-import { useIOS } from "@/ios";
+import { Redirect, useLocalSearchParams } from "expo-router";
+import { CatalogBrowser } from "@/components/CatalogBrowser";
+import { CatalogStoreContext, useAngiopharmCatalog } from "@/store/catalog";
 import { angiopharmOrderRoute, selectionOrderId } from "@/orderProductSelection";
-/** Old bookmarks must not lead to a general cart without an existing order. */
+const ANGIO_STORE = { store: useAngiopharmCatalog, name: "angiopharm" as const };
+/** Personal brand catalogue; old links with an order retain that order's picker. */
 export default function Angiopharm() {
   const { order } = useLocalSearchParams<{ order?: string }>();
-  const orderId = selectionOrderId(order), c = useIOS();
+  const orderId = selectionOrderId(order);
   if (orderId) return <Redirect href={angiopharmOrderRoute(orderId)} />;
-  return <View style={{ flex: 1, padding: 20, backgroundColor: c.bg, gap: 16 }}>
-    <TitleBar title="Ангиофарм" />
-    <Text style={{ color: c.label, fontSize: 17, lineHeight: 25 }}>Откройте Ангиофарм в нужном заказе — выбранные товары придут менеджеру в его чат.</Text>
-    <Button title="Мои заказы" onPress={() => router.replace("/orders")} />
-  </View>;
+  return <CatalogStoreContext.Provider value={ANGIO_STORE}><CatalogBrowser collection="angiopharm" /></CatalogStoreContext.Provider>;
 }

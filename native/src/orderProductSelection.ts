@@ -10,7 +10,7 @@ export function angiopharmOrderRoute(orderId: number): string {
   return `/order-add?order=${orderId}&mode=chat&collection=angiopharm`;
 }
 export function angiopharmOrderError(order: { angiopharmAccess?: boolean; status: string }): string | null {
-  if (!order.angiopharmAccess) return "Доступ к Ангиофарму открывает менеджер в вашем заказе.";
+  if (!order.angiopharmAccess) return "Доступ к Ангиофарму открывает менеджер.";
   if (!PRODUCT_REQUEST_STATUSES.includes(order.status)) return "Этот заказ уже закрыт для добавления товаров. Напишите менеджеру в чате заказа.";
   return null;
 }
