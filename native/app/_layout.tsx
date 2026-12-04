@@ -217,6 +217,7 @@ function AppRoot() {
         <Stack.Screen name="wait-request" options={{ title: "Сообщить о поступлении", headerShown: false }} />
         <Stack.Screen name="request-product" options={{ title: "Пожелание о товаре", headerShown: false }} />
         <Stack.Screen name="waitlist" options={{ title: "Лист ожидания", headerShown: false }} />
+        <Stack.Screen name="angiopharm" options={{ title: "Ангиофарм", headerShown: false }} />
         <Stack.Screen name="order-add" options={{ title: "Добавить в заказ", headerShown: false }} />
         <Stack.Screen name="favorites" options={{ title: "Избранное", headerShown: false }} />
         <Stack.Screen name="edit-profile" options={{ title: "Мои данные", headerShown: false }} />

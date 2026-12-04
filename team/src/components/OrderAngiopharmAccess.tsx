@@ -23,7 +23,7 @@ function AngiopharmAccess({ endpoint, enabled, onChanged, disabled, onBusy }: Ac
   }
   return <Card><View style={{ gap: 10 }}>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}><Ionicons name={access ? "lock-open-outline" : "lock-closed-outline"} size={22} color="#8b3dff" /><Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>Ангиофарм</Text></View>
-    <Text style={{ color: c.secondary, fontSize: 13, lineHeight: 19 }}>{access ? "Доступ открыт этому клиенту. В его заказах есть переход к товарам бренда в наличии." : "Откройте доступ по запросу клиента — он увидит товары бренда в наличии и сможет добавлять их в уже созданный заказ."}</Text>
+    <Text style={{ color: c.secondary, fontSize: 13, lineHeight: 19 }}>{access ? "Клиенту открыт полный доступ к Ангиофарму: каталог, поиск, карточки товаров и обычная корзина." : "Откройте доступ по запросу клиента — товары бренда станут доступны в каталоге и поиске, их можно будет добавлять в корзину."}</Text>
     <ActionButton label={busy ? "Сохраняем…" : access ? "Закрыть доступ к Ангиофарм" : "Открыть Ангиофарм"} onPress={toggle} disabled={busy || disabled} />
     {error ? <Text style={{ color: "#e5484d", fontSize: 13 }}>{error}</Text> : null}
   </View></Card>;
