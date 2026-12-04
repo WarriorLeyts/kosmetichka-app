@@ -1,3 +1,4 @@
+import { CustomerAngiopharmAccess } from "@/components/OrderAngiopharmAccess";
 import { ProofPhoto } from "@/components/ProofPhoto";
 import { useRef, useState } from "react";
 import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -20,7 +21,7 @@ import { CustomerLoyalty } from "@/components/CustomerLoyalty";
 export default function Customer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useIOS();
-  // managers only view customers: approving, price-type requests and editing are for the admin
+  // Approval and profile editing are admin-only; managers can grant brand access to their own customers.
   const canEdit = useAuth((s) => s.user?.role === "admin");
   const [busy, setBusy] = useState("");
   const [form, setForm] = useState<Form | null>(null); // «Изменить данные»
@@ -184,6 +185,7 @@ export default function Customer() {
             </View> : null}
             <KV k="Заказов" v={x.ordersCount} onPress={() => router.navigate({ pathname: "/orders", params: { all: "1", status: "", customer: x.phone || x.companyName || x.name || "" } })} />
           </Card>
+          <CustomerAngiopharmAccess key={x.id} customerId={x.id} enabled={x.angiopharmAccess === true} disabled={!!busy || !!form} onChanged={reload} onBusy={b => { running.current = b; setBusy(b ? "angiopharm" : ""); }} />
           {x.id === Number(id) && ["retail", "discount"].includes(x.priceType) ? <CustomerLoyalty customerId={x.id} /> : null}
           {/* wholesale proof the customer sent: where he resells + photos / videos */}
           {x.shopType || x.proofs?.length ? (
