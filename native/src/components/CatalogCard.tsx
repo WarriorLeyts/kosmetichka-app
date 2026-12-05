@@ -365,7 +365,7 @@ const baseStyles = StyleSheet.create({
     borderRadius: 22,
     boxShadow: "0 4px 16px rgba(31,41,55,0.07)",
   },
-  photo: { height: 168, borderRadius: 16, backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  photo: { height: 168, borderRadius: 16, overflow: "hidden", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", marginBottom: 8 },
   image: { width: "92%", height: "92%" },
   fav: { position: "absolute", top: 2, right: 2, width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   brand: { fontSize: 13, letterSpacing: 0.2, marginBottom: 2 },
