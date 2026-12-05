@@ -15,7 +15,8 @@ const LOGO = require("../../assets/card-logo.png");
 
 // geometry of the real card (measured on the 232 × 322 original); k = width / 232
 const CARD_W = 232;
-const CARD_H = 322;
+const HOLDER_H = 34; // Full-width name / level row below the brand.
+const CARD_H = 322 + HOLDER_H;
 const COLLAPSED_H = 176; // header + picture + cashback / bonuses
 
 function Barcode({ code, width, height }: { code: string; width: number; height: number }) {
@@ -87,7 +88,7 @@ export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width:
   };
 
   const k = width / CARD_W;
-  const height = p.interpolate({ inputRange: [0, 1], outputRange: [COLLAPSED_H * k, CARD_H * k] });
+  const height = p.interpolate({ inputRange: [0, 1], outputRange: [(COLLAPSED_H + HOLDER_H) * k, CARD_H * k] });
   const barOpacity = p.interpolate({ inputRange: [0.35, 1], outputRange: [0, 1], extrapolate: "clamp" });
   const barShift = p.interpolate({ inputRange: [0, 1], outputRange: [28 * k, 0] });
   const barScale = p.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
@@ -102,15 +103,15 @@ export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width:
         <Animated.View style={[styles.card, { width, height, borderRadius: 9 * k }]}>
           <LinearGradient colors={["#024697", "#004290"]} style={StyleSheet.absoluteFill} />
 
-          {/* header: logo, name, level */}
-          <View style={{ height: 41 * k, flexDirection: "row", alignItems: "center", paddingHorizontal: 9 * k }}>
+          {/* Keep the brand on its own row; long holder names have the full card width. */}
+          <View testID="loyalty-card-brand" style={{ height: 41 * k, flexDirection: "row", alignItems: "center", paddingHorizontal: 9 * k }}>
             <Image source={LOGO} style={{ width: 36 * k, height: 33 * k, marginLeft: -2 * k }} contentFit="contain" />
             <Text style={[styles.brand, { fontSize: 13.5 * k, marginLeft: 4 * k }]}>КОСМЕТИЧКА</Text>
-            <View style={{ flex: 1 }} />
-            <View style={{ alignItems: "flex-end" }}>
-              {card.level ? <Text style={[styles.small, { fontSize: 7 * k }]}>{card.level}</Text> : null}
-              <Text style={[styles.value, { fontSize: 11.5 * k, lineHeight: 13 * k }]}>{card.name}</Text>
-            </View>
+          </View>
+          <View style={{ height: HOLDER_H * k, paddingHorizontal: 10 * k, paddingBottom: 4 * k, justifyContent: "center", minWidth: 0 }}>
+            {card.level ? <Text testID="loyalty-card-level" numberOfLines={1} style={[styles.small, { fontSize: 6.5 * k, lineHeight: 8 * k }]}>{card.level}</Text> : null}
+            <Text testID="loyalty-card-holder" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}
+              accessibilityLabel={card.name} style={[styles.value, { fontSize: 10 * k, lineHeight: 11 * k, flexShrink: 1 }]}>{card.name}</Text>
           </View>
 
           {/* picture */}
@@ -137,7 +138,7 @@ export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width:
             style={[
               styles.barBox,
               {
-                top: 244 * k,
+                top: (244 + HOLDER_H) * k,
                 left: 34 * k,
                 width: 165 * k,
                 height: 58 * k,
