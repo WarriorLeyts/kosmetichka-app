@@ -50,7 +50,7 @@ export function AssortmentPhoto({ product }: { product: Product }) {
     {/* A FlatList nested in a horizontal product FlatList becomes a plain View. A bounded
         ScrollView keeps this photo pager independent; mount images only near the current page. */}
     {width > 0 && <ScrollView ref={gallery} testID="assortment-photo-scroll" horizontal pagingEnabled showsHorizontalScrollIndicator={false}
-      style={{ width, height: Math.max(0, height - (photos.length > 1 ? 32 : 0)), flexGrow: 0, flexShrink: 0, overflow: "hidden" }}
+      style={{ width, height: Math.max(0, height - (photos.length > 1 ? 32 : 0)), flexGrow: 0, flexShrink: 0 }}
       contentContainerStyle={{ flexDirection: "row" }} scrollEventThrottle={16}
       onScroll={e => { setIndex(Math.max(0, Math.min(photos.length - 1, Math.round(e.nativeEvent.contentOffset.x / width)))); }}
       onScrollBeginDrag={() => { dragging.current = true; }}
