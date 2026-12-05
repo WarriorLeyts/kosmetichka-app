@@ -1,45 +1,40 @@
-name: Lockfiles (update)
-
-# Run manually after changing dependencies: resolves native/ and team/ the same way the builds do
-# (npm run deps — versions pinned to the Expo SDK) and gives package.json + package-lock.json as an
-# artifact to commit. The builds then install exactly the locked versions (npm ci).
-
+name: Product photo backgrounds (pixel preserving)
 on:
   workflow_dispatch:
-  # also when this file changes on a branch (a dispatch needs the workflow on main first)
-  push:
-    branches-ignore: [main]
-    paths: [".github/workflows/lockfiles.yml"]
-
+permissions:
+  contents: read
 jobs:
-  lock:
+  edit:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     strategy:
+      fail-fast: false
+      max-parallel: 12
       matrix:
-        app: [native, team]
-    defaults:
-      run:
-        working-directory: ${{ matrix.app }}
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      OMP_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '1'
+      PHOTO_EDIT_ROOT: photo-output
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-      - name: Resolve dependencies
-        run: |
-          rm -f package-lock.json
-          npm install --no-audit --no-fund --legacy-peer-deps
-          node scripts-deps.js
-          npm install --no-audit --no-fund --legacy-peer-deps
-          node -e '
-            const p = require("./package.json"); const fs = require("fs");
-            for (const k of ["dependencies", "devDependencies"]) for (const [n, v] of Object.entries(p[k] || {}))
-              if (v === "*" || v === "latest") p[k][n] = "~" + require(n + "/package.json").version;
-            fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
-          npm install --no-audit --no-fund --legacy-peer-deps --package-lock-only
-      - uses: actions/upload-artifact@v4
+          python-version: '3.12'
+      - name: Install local cutout tools
+        run: python -m pip install 'rembg[cpu]==2.0.89' 'pillow>=12' --disable-pip-version-check
+      - name: Remove background and center original product pixels
+        run: python photo-jobs/process.py ${{ matrix.shard }} 12
+      - name: Keep processed photos and review records
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: lock-${{ matrix.app }}
+          name: white-product-photos-${{ matrix.shard }}
           path: |
-            ${{ matrix.app }}/package.json
-            ${{ matrix.app }}/package-lock.json
+            photo-output/edited
+            photo-output/masks
+            photo-output/thumbs
+            photo-output/records
+            photo-output/processing-manifest.json
+          retention-days: 7
+          compression-level: 1
