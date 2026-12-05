@@ -1,45 +1,37 @@
-name: Lockfiles (update)
-
-# Run manually after changing dependencies: resolves native/ and team/ the same way the builds do
-# (npm run deps — versions pinned to the Expo SDK) and gives package.json + package-lock.json as an
-# artifact to commit. The builds then install exactly the locked versions (npm ci).
-
+name: Collect private photo editing results
 on:
   workflow_dispatch:
-  # also when this file changes on a branch (a dispatch needs the workflow on main first)
-  push:
-    branches-ignore: [main]
-    paths: [".github/workflows/lockfiles.yml"]
-
+permissions:
+  contents: write
+  actions: read
 jobs:
-  lock:
+  collect:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        app: [native, team]
-    defaults:
-      run:
-        working-directory: ${{ matrix.app }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Resolve dependencies
+      - name: Collect generated outputs into an unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
         run: |
-          rm -f package-lock.json
-          npm install --no-audit --no-fund --legacy-peer-deps
-          node scripts-deps.js
-          npm install --no-audit --no-fund --legacy-peer-deps
-          node -e '
-            const p = require("./package.json"); const fs = require("fs");
-            for (const k of ["dependencies", "devDependencies"]) for (const [n, v] of Object.entries(p[k] || {}))
-              if (v === "*" || v === "latest") p[k][n] = "~" + require(n + "/package.json").version;
-            fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
-          npm install --no-audit --no-fund --legacy-peer-deps --package-lock-only
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lock-${{ matrix.app }}
-          path: |
-            ${{ matrix.app }}/package.json
-            ${{ matrix.app }}/package-lock.json
+          import os,json,time,subprocess,pathlib,zipfile
+          repo='WarriorLeyts/kosmetichka-app'
+          tag='photo-white-private-20261205'
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'photo-output';root.mkdir()
+          def gh(*args,**kw):return subprocess.run(['gh',*args],check=True,**kw)
+          if subprocess.run(['gh','release','view',tag,'-R',repo],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+            gh('release','create',tag,'-R',repo,'--draft','--title','Private product photo editing results','--notes','Temporary unpublished outputs for the owner. Original site photos are unchanged.')
+          done=set()
+          for attempt in range(90):
+            info=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/47522243594/artifacts?per_page=100']))
+            for a in info['artifacts']:
+              name=a['name']
+              if not name.startswith('white-product-photos-') or name in done:continue
+              path=root/(name+'.zip')
+              with path.open('wb') as f:gh('api',f"repos/{repo}/actions/artifacts/{a['id']}/zip",stdout=f)
+              with zipfile.ZipFile(path) as z:assert z.testzip() is None
+              gh('release','upload',tag,str(path),'-R',repo,'--clobber')
+              done.add(name);print('RESULT_READY',name,flush=True)
+            if len(done)==12:break
+            time.sleep(20)
+          assert len(done)==12, f'Only {len(done)} result batches available'
