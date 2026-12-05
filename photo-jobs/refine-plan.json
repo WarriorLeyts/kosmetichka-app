@@ -1,0 +1,8690 @@
+{
+  "21581192": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581239": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581201": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21582224": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581242": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581240": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581243": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581244": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581245": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581246": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581247": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581248": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581250": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581249": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581251": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581252": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581254": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581255": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581256": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581257": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581258": {
+    "prompt": "lip balm tube. lipstick.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581260": {
+    "prompt": "lip balm tube. lipstick.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581261": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581263": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581269": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581281": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581284": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21581299": {
+    "prompt": "cosmetic cleansing powder bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581303": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581304": {
+    "prompt": "cosmetic cleansing powder bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581306": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581312": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581329": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581330": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581341": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581342": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581350": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581354": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581355": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581358": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581359": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581363": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581366": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581370": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21581371": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581372": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581373": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581374": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581377": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581380": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581386": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581392": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21581428": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581434": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581435": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581447": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581436": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581448": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581450": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581468": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581469": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581470": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581471": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581472": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581473": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581475": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581474": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581476": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581477": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581497": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581478": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581496": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581536": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581548": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581550": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581575": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581605": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581606": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581607": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581608": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581609": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581610": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581611": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581612": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21581613": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581614": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21581615": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21581616": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581617": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581618": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581619": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581620": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581621": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581622": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21581623": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21581624": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21581625": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581626": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581627": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581628": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581630": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581631": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581634": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581635": {
+    "prompt": "hairbrush. hair comb.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581636": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581637": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581638": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581639": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581640": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581641": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581642": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581643": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581644": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581645": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581647": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581648": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581649": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581650": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581651": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581653": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581655": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581657": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581658": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581659": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581660": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581661": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21581662": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581664": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581665": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581666": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581667": {
+    "prompt": "hairbrush. hair comb.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581668": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581669": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581670": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21581706": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21581707": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21581708": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21581717": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581744": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581784": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581799": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581800": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581801": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581802": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581806": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581810": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581850": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581815": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581849": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581851": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581890": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581905": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581904": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581973": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581974": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21581998": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582001": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582024": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582025": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582140": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582289": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582275": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21582310": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582315": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21582316": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21582318": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21582334": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21582421": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582424": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21582427": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582434": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582443": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582452": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582453": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582454": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582496": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582455": {
+    "prompt": "cosmetic cleansing powder bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582497": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21582686": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582687": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582690": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582758": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582759": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582791": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582805": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582801": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582807": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582808": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582813": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21582819": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21582820": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21582828": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582841": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582869": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582893": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582987": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21582990": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583037": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583042": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583016": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583066": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583216": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583310": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583319": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583341": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583369": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583348": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583422": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583434": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583446": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583479": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21583489": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583499": {
+    "prompt": "razor. razor package.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21583542": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21583561": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583564": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583586": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583654": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583706": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583720": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583721": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583722": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583726": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583748": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583757": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583764": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583778": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583795": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583805": {
+    "prompt": "razor. razor package.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21583815": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583832": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583833": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583836": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21583837": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21583879": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583887": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583928": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583945": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583946": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583949": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21583976": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584018": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584047": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584046": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584048": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584049": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584051": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584050": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584052": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21584053": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21584054": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584055": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584057": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584059": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584058": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584061": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584062": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584063": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584065": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584067": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584068": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584069": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584079": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584092": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584104": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21584138": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584158": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584170": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584171": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584178": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584182": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584185": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584189": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584193": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584200": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584204": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584205": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584206": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584207": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584208": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584218": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21584266": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584267": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584319": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584321": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584339": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584347": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584383": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584384": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584385": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584401": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584402": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584403": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584437": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584447": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584477": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584478": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584479": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584480": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584481": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584482": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584483": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584484": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584485": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584486": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584488": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584487": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584489": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584490": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584492": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584491": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584493": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584519": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584557": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584559": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584590": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584592": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584595": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584597": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584596": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584598": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584605": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584607": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584624": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584626": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584636": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584641": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584645": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584647": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584649": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584726": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584727": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584728": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584729": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584732": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584730": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584733": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584734": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584735": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584736": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584738": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584740": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584749": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584751": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584766": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584767": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584768": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584769": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584770": {
+    "prompt": "manicure scissors.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584772": {
+    "prompt": "manicure scissors.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584776": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584777": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584778": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584798": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584803": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584804": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21584805": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584806": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584807": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584808": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584810": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584811": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584813": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584815": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584817": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584818": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584819": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584823": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584825": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584827": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584828": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584829": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584830": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584831": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584832": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584834": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584837": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584838": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584842": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584848": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584849": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584850": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584851": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584852": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584860": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584861": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584870": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584871": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584872": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584873": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21584874": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584875": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584878": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584886": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584881": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584923": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584926": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584934": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584935": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584949": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584952": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584953": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584954": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584955": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584987": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21584992": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21584993": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585060": {
+    "prompt": "cosmetic cleansing powder bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585003": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585063": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585084": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585092": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585102": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585103": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585131": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21585141": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21585163": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585178": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585180": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585182": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585184": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585186": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585187": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585191": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585208": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585213": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585224": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585231": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585353": {
+    "prompt": "lip balm tube. lipstick.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585360": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585374": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585375": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585376": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585377": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585378": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585379": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585401": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585400": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585402": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585406": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585408": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585409": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585413": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585414": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585416": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585417": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585420": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585421": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585422": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585423": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21585424": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585425": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585426": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585457": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585461": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585460": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585462": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585478": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585484": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585486": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585487": {
+    "prompt": "razor. razor package.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585496": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585498": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585502": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585505": {
+    "prompt": "liquid soap bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585523": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585533": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585534": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585549": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21585562": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585574": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585578": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585579": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585611": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585639": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585652": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585653": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585654": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585655": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585656": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585657": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585658": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585659": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585661": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585663": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585665": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585666": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585667": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585669": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585670": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585703": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585705": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585722": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585723": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585728": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585729": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585733": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585745": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585757": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585767": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585780": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585844": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585817": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585845": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585847": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585852": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21585854": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21585855": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21585857": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21585862": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585861": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585863": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585864": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585875": {
+    "prompt": "candle jar. candle box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585880": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585881": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585882": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585919": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585917": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585923": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585956": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585990": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585991": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585987": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21585992": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21585996": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585994": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21585998": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586000": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586002": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586004": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586005": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586006": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586008": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586009": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586010": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586012": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586011": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586013": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586014": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586015": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586016": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586017": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586018": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586019": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586020": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586021": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586022": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586024": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586023": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586029": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586030": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586032": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586034": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586036": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586038": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586040": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586042": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586044": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586046": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586048": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586049": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586050": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586051": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586052": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586053": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586054": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586073": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586074": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586086": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586088": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586096": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586097": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586098": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586178": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586207": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586208": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586210": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586211": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586212": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586213": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586214": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586215": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586216": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586217": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586218": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586219": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586220": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586221": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586222": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586223": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586224": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586225": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586226": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586227": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586228": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586229": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586230": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586236": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586251": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586259": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586260": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586261": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586262": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586263": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586264": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586265": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586266": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586267": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586268": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586269": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586270": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586271": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586272": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586273": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586274": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586275": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586276": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586277": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586279": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586278": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586281": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586280": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586282": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586283": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586284": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586285": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586286": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586287": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586289": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586288": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586290": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586291": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586292": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586293": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586294": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586295": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586296": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586297": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586298": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586299": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586300": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586301": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586302": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586303": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586304": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586306": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586307": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586308": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586309": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586310": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586311": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586312": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586313": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586314": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586322": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586327": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586331": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586340": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21586343": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586347": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21586348": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586351": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586349": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586350": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586352": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586354": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586355": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586353": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586356": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586358": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586359": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21586362": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586380": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586390": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586395": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586396": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586397": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586461": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21586462": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21586499": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586528": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586535": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586591": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586572": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586595": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586596": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586597": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21586598": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586599": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586600": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586601": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586602": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586603": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586604": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586605": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21586606": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21586607": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586608": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586609": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586610": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586611": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586612": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586617": {
+    "prompt": "hairbrush. hair comb.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21586618": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586620": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586621": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586623": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586624": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586626": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21586639": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586640": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586650": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586652": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586680": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586681": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586682": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586683": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586684": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586685": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586702": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586703": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586704": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586714": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586715": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586720": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586750": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586752": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586777": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586823": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586826": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586830": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21586833": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586834": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586837": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586838": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586845": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586846": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586847": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586848": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586856": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586862": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21586863": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21586866": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586870": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586875": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586901": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21586903": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586904": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586905": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586906": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21586930": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586948": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21586950": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21586951": {
+    "prompt": "bath bomb. soap.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587017": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587063": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587064": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587065": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587068": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587069": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587070": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587072": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587073": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587074": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587075": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587076": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587077": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587078": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587079": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587080": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587081": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587082": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587088": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587089": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587091": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587092": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21587095": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587096": {
+    "prompt": "hairbrush. hair comb.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587097": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587098": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587099": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587100": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587102": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587103": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587105": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587106": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587107": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587109": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587110": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21587115": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587122": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587126": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587129": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587130": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587176": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587183": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587184": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587186": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587206": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587194": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587216": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587220": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587236": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587243": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587323": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587325": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587329": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587330": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587351": {
+    "prompt": "cosmetic bottle. cosmetic tube. cosmetic jar. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587381": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587429": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587428": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587464": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587479": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587481": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587482": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587489": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587493": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587495": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587497": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587499": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587501": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587503": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587505": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587507": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587509": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587511": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587513": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587515": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587517": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587519": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587520": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587534": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587536": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587538": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587540": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587542": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587544": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587545": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587546": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587552": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587628": {
+    "prompt": "candle jar. candle box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587629": {
+    "prompt": "candle jar. candle box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587631": {
+    "prompt": "candle jar. candle box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587646": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587630": {
+    "prompt": "candle jar. candle box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587674": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21587650": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587675": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587670": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587754": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587780": {
+    "prompt": "cosmetic cleansing powder bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587788": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21587789": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587790": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587791": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587802": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587901": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587929": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587934": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587984": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21587986": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21587991": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21588010": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588067": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588054": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21588068": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588070": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588108": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588125": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588129": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21588132": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21588145": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21588141": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21588226": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21588245": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588266": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588272": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588276": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588280": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588289": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588296": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588297": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588298": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588301": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588311": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588319": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588324": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588331": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588345": {
+    "prompt": "razor. razor package.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21588339": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588371": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588422": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588428": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588460": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588515": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588516": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588517": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588580": {
+    "prompt": "lip balm tube. lipstick.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588579": {
+    "prompt": "lip balm tube. lipstick.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588518": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21588550": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588595": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588597": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588598": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588600": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588603": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588620": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588638": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588660": {
+    "prompt": "candle jar. candle box.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21588661": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21588675": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21588804": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588810": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588812": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588860": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588867": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588877": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588918": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21588998": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589002": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589029": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589034": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589041": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589051": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589135": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589145": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21589147": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589148": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589152": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589171": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21589172": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21589173": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589175": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589197": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589209": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21589210": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21589211": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21589220": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589225": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589252": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589254": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589266": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589270": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589328": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589300": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589428": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21589398": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589429": {
+    "prompt": "body oil bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589433": {
+    "prompt": "body oil bottle.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21589435": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589480": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21589481": {
+    "prompt": "manicure scissors.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21589495": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589505": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589527": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589630": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21589553": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589550": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589667": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589668": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589692": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589704": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589737": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589753": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589758": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589804": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21589770": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589824": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589825": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589827": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589826": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589828": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589829": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589831": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589830": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589832": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589834": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589835": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589836": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589837": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589839": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589840": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589873": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589874": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21589928": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21589990": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590025": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590050": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21590054": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590064": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590136": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21590195": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590205": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590253": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590269": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590270": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590286": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590319": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590322": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590323": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590321": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590320": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590332": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590339": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590384": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590387": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590483": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590493": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590530": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590531": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590548": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590567": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590601": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590604": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590605": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590620": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590621": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590622": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590670": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590671": {
+    "prompt": "toothpaste tube. toothpaste box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590715": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590717": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590735": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590738": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590736": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590739": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590740": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590741": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590742": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590743": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590744": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590745": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590746": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590747": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590751": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590757": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590759": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590776": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590817": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590818": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590819": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590821": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590822": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590833": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590834": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590847": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590875": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590898": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590947": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590933": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590948": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21590961": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21590962": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21590963": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21590964": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21590977": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591007": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591008": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591012": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21591014": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591015": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591017": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591023": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591024": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591025": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591027": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21591028": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21591029": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591030": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591032": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591033": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591034": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591036": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591037": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591038": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591039": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591055": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591058": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591071": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591082": {
+    "prompt": "mascara tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21591105": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591147": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591162": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591183": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591180": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591191": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591192": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591193": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591194": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591220": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591222": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591223": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591226": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591228": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591230": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591231": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591234": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591236": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591237": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591239": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591242": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591282": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591243": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591285": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591286": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591294": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591289": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591310": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591312": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591321": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591324": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591325": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591327": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591348": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591353": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591393": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591394": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591395": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591396": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591398": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591397": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591399": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591400": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591401": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591402": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591406": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591416": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591430": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591452": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591461": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591471": {
+    "prompt": "lipstick. lip gloss tube. cosmetic applicator.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591474": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591475": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591476": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591506": {
+    "prompt": "hair claw clip.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591508": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591510": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591509": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591520": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591529": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21591558": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591567": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21591568": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591569": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591570": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21591571": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591572": {
+    "prompt": "eyelash curler.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591574": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591601": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591598": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591575": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591602": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591603": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591604": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591605": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591606": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591607": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591608": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591609": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591610": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591611": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591612": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591613": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591614": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591615": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591616": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591617": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591618": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591619": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591620": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591621": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591622": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591623": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591624": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591625": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591626": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591627": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591628": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591629": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591630": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591631": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591632": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591633": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591634": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591635": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591636": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591637": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591638": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591639": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591640": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591641": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591642": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591643": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591644": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591645": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591646": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591647": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591648": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591649": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591650": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591651": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591652": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591653": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591654": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591655": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591656": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591657": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591658": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591659": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591660": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591661": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591662": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591663": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591664": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591665": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591666": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591667": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591668": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591669": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591671": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591670": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591672": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591673": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591675": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591676": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591674": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591677": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591679": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591705": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21591678": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591713": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591721": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591722": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591746": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591723": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591747": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591748": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591749": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591750": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591751": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591752": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591832": {
+    "prompt": "liquid soap bottle. soap package.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21591959": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591960": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591961": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591992": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21591995": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21591996": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21591998": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21591997": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21591999": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592000": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592001": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592003": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592002": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592005": {
+    "prompt": "makeup sponge. sponge case.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592006": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592007": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592008": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592010": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592012": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592011": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592014": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592015": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592016": {
+    "prompt": "makeup brush. brush packaging.",
+    "container": false,
+    "parts": true,
+    "set": true
+  },
+  "21592021": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592023": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592031": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592117": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592074": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592119": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592118": {
+    "prompt": "lip balm tube. lipstick.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21592120": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592121": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592125": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592122": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592138": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592139": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592140": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592141": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21592164": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592179": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592185": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592228": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592244": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592249": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592262": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592286": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592285": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592287": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592308": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592326": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592342": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592345": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592371": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592403": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592431": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592436": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592470": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592438": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592471": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592472": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592473": {
+    "prompt": "tweezers.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592474": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592475": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592476": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592477": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592478": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592479": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592480": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592481": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592482": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592483": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592484": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592485": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592486": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592488": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592487": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592489": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592490": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592491": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592492": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592493": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592495": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592494": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592496": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592497": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592498": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592528": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592553": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592619": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592621": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592763": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592643": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592802": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592822": {
+    "prompt": "cosmetic pencil.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21592855": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592858": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592869": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "21592896": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592917": {
+    "prompt": "reed diffuser. diffuser bottle. diffuser box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592926": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592899": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592927": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592932": {
+    "prompt": "gift bag. paper bag.",
+    "container": false,
+    "parts": false,
+    "set": true
+  },
+  "21592933": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592934": {
+    "prompt": "hand mirror.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592937": {
+    "prompt": "plastic package. product packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592941": {
+    "prompt": "nail clipper. cuticle nipper.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592942": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592943": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592945": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592944": {
+    "prompt": "nail file.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21592947": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592948": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592964": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592965": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592966": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592967": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592968": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592969": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592970": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592971": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592972": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592973": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592974": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592975": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592976": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592977": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592978": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592997": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592998": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21592999": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593003": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593008": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593010": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593011": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593020": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593023": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593031": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593042": {
+    "prompt": "toothbrush.",
+    "container": false,
+    "parts": true,
+    "set": false
+  },
+  "21593043": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593045": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593047": {
+    "prompt": "perfume bottle. perfume box.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593074": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593091": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593105": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": true
+  },
+  "21593118": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593119": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593223": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21593298": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593307": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593319": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593343": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593383": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593396": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593427": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593428": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593445": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593446": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593447": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593448": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593449": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593450": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593452": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593451": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593457": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593488": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593494": {
+    "prompt": "cosmetic bottle. cosmetic tube.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593512": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593513": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593514": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593516": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593528": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593531": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593558": {
+    "prompt": "body mist bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593620": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593626": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593641": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593642": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593643": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593644": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593645": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593646": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593649": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593652": {
+    "prompt": "cosmetic gift set. gift box. cosmetic bottle.",
+    "container": true,
+    "parts": true,
+    "set": true
+  },
+  "21593669": {
+    "prompt": "cosmetic cleansing powder bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "21593737": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21593740": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21582620": {
+    "prompt": "makeup compact. makeup palette. cosmetic case.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592090": {
+    "prompt": "bottle.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "21592149": {
+    "prompt": "cosmetic bag. toiletry bag.",
+    "container": false,
+    "parts": false,
+    "set": false
+  },
+  "17008602": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008555": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008563": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008621": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "17008622": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "17008608": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "17008567": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "17008539": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008542": {
+    "prompt": "body wash bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008574": {
+    "prompt": "cosmetic product. cosmetic bottle. cosmetic packaging.",
+    "container": true,
+    "parts": true,
+    "set": false
+  },
+  "17008584": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008551": {
+    "prompt": "body cream jar. body lotion bottle.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008566": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  },
+  "17008576": {
+    "prompt": "cosmetic jar. cosmetic tube. cosmetic packaging.",
+    "container": true,
+    "parts": false,
+    "set": false
+  }
+}

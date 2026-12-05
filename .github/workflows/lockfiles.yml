@@ -1,45 +1,48 @@
-name: Lockfiles (update)
-
-# Run manually after changing dependencies: resolves native/ and team/ the same way the builds do
-# (npm run deps — versions pinned to the Expo SDK) and gives package.json + package-lock.json as an
-# artifact to commit. The builds then install exactly the locked versions (npm ci).
-
+name: Refine product-only white backgrounds
 on:
   workflow_dispatch:
-  # also when this file changes on a branch (a dispatch needs the workflow on main first)
-  push:
-    branches-ignore: [main]
-    paths: [".github/workflows/lockfiles.yml"]
-
+permissions:
+  contents: write
 jobs:
-  lock:
+  refine:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
+      fail-fast: false
+      max-parallel: 12
       matrix:
-        app: [native, team]
-    defaults:
-      run:
-        working-directory: ${{ matrix.app }}
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PHOTO_EDIT_ROOT: photo-output
+      HF_HUB_DISABLE_XET: '1'
+      HF_HUB_DOWNLOAD_TIMEOUT: '180'
+      HF_HUB_ETAG_TIMEOUT: '30'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
-      - name: Resolve dependencies
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - name: Install non-generative product selection tools
         run: |
-          rm -f package-lock.json
-          npm install --no-audit --no-fund --legacy-peer-deps
-          node scripts-deps.js
-          npm install --no-audit --no-fund --legacy-peer-deps
-          node -e '
-            const p = require("./package.json"); const fs = require("fs");
-            for (const k of ["dependencies", "devDependencies"]) for (const [n, v] of Object.entries(p[k] || {}))
-              if (v === "*" || v === "latest") p[k][n] = "~" + require(n + "/package.json").version;
-            fs.writeFileSync("package.json", JSON.stringify(p, null, 2) + "\n");'
-          npm install --no-audit --no-fund --legacy-peer-deps --package-lock-only
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lock-${{ matrix.app }}
-          path: |
-            ${{ matrix.app }}/package.json
-            ${{ matrix.app }}/package-lock.json
+          uv pip install --system 'torch==2.6.0+cpu' 'torchvision==0.21.0+cpu' --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system 'transformers==4.57.6' scipy pillow
+      - name: Download previous private cutouts
+        run: |
+          gh release download photo-white-private-20261205 -R "$GITHUB_REPOSITORY" -p 'white-product-photos-${{ matrix.shard }}.zip' -D .
+          mkdir photo-output
+          unzip -q 'white-product-photos-${{ matrix.shard }}.zip' -d photo-output
+      - name: Preserve the product and remove external graphics
+        run: python photo-jobs/refine.py
+      - name: Save refined photos privately
+        if: always()
+        run: |
+          if [ -d photo-output/records ]; then
+            cd photo-output
+            zip -qr -1 '../refined-photos-${{ matrix.shard }}.zip' edited masks thumbs records
+            cd ..
+            gh release upload photo-white-private-20261205 -R "$GITHUB_REPOSITORY" 'refined-photos-${{ matrix.shard }}.zip' --clobber
+          fi
