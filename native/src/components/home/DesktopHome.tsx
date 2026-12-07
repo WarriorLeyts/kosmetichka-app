@@ -58,6 +58,7 @@ export function DesktopHome({
         <DesktopCategories categories={categories} selected={null} onSelect={(guid) => openCatalog(guid ? { categoryGuid: guid } : {})} />
       </View>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.main} showsVerticalScrollIndicator={false}>
+        <HomeBrands openCatalog={openCatalog} />
         <Stories openCatalog={openCatalog} />
         <CampaignBanner desktop />
         <PendingOrderNote orders={orders} wide />
@@ -136,7 +137,6 @@ export function DesktopHome({
           </>
         )}
 
-        <HomeBrands desktop openCatalog={openCatalog} />
 
         <Pressable
           style={styles.contacts}
