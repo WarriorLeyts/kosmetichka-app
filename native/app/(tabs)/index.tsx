@@ -18,6 +18,7 @@ import { useCatalog, type Quick } from "@/store/catalog";
 import { useAuth } from "@/store/auth";
 import { tap } from "@/components/ui";
 import { HomeScene } from "@/components/home/HomeScene";
+import { HomePill } from "@/components/HomePill";
 import { HomeCategories } from "@/components/home/HomeCategories";
 import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { CardHintTile } from "@/components/CardHint";
@@ -45,7 +46,7 @@ export default function Home() {
   // during a promotion «Со скидкой» may go first and stand out (admin panel → Акция)
   const promo = useLivePromo();
   const snowCampaign = snowCampaignActive(useCampaign());
-  const QUICK = saleFirst(quickFilters.filter((q) => q.visible), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
+  const QUICK = saleFirst(quickFilters.filter((q) => q.visible && !["promo", "new", "back"].includes(q.key)), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
 
   const [sizeOpen, setSizeOpen] = useState(false);
   // the newest order in work: a bright card with all its stages under the search
@@ -183,7 +184,7 @@ export default function Home() {
             </Pressable>
           )}
 
-          <HomeBlocks blocks={siteBlocks} categories={categories} openCatalog={openCatalog} homeShortcuts />
+          <HomeBlocks blocks={siteBlocks} categories={categories} openCatalog={openCatalog} homeShortcuts homeProductTabs />
         </>
       ) : (
         <>
@@ -203,17 +204,9 @@ export default function Home() {
             </Pressable>
           )}
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRow}>
-            {QUICK.map((q) => {
-              const hot = !!promo?.saleFirst && q.key === "sale";
-              return (
-                <Pressable key={q.key} style={[styles.quick, hot && { backgroundColor: colors.brand, borderColor: colors.brand }]} onPress={() => openCatalog({ quick: [q.key] })}>
-                  <Ionicons name={q.icon} size={18} color={hot ? "#fff" : colors.pink} />
-                  <Text style={[styles.quickText, hot && { color: "#fff" }]}>{q.label}</Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
+          {QUICK.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quickRow}>
+            {QUICK.map(q => <HomePill key={q.key} title={q.label} icon={q.icon} role="link" onPress={() => openCatalog({ quick: [q.key] })} />)}
+          </ScrollView> : null}
 
           {/* «Новинки» and «Снова в наличии» (receipts / transfers from 1С) */}
           <View style={{ marginTop: 14 }}>

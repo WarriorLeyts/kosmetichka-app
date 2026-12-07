@@ -1,6 +1,7 @@
 import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
 import { HomeBrands } from "@/components/home/HomeBrands";
+import { HomePill } from "@/components/HomePill";
 import { HomeCategories } from "@/components/home/HomeCategories";
 import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
@@ -45,13 +46,12 @@ export function DesktopHome({
   blocks?: SiteBlock[] | null;
 }) {
   const c = useIOS();
-  const dark = c.blurTint === "dark";
   const customer = useAuth((s) => s.customer);
   const promo = useLivePromo();
   const snowCampaign = snowCampaignActive(useCampaign());
   const quickFilters = useCatalog((s) => s.quickFilters);
   // the quick filters as set in the admin panel; during a promotion «Со скидкой» may go first (Акция)
-  const QUICK = saleFirst(quickFilters.filter((q) => q.visible), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
+  const QUICK = saleFirst(quickFilters.filter((q) => q.visible && !["promo", "new", "back"].includes(q.key)), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
   // the grid is drawn once the column has its width (prices then fit their columns from the start)
 
   return (
@@ -81,7 +81,7 @@ export function DesktopHome({
           </Pressable>
         ) : null}
 
-            <HomeBlocks blocks={blocks} categories={categories} openCatalog={openCatalog} desktop />
+            <HomeBlocks blocks={blocks} categories={categories} openCatalog={openCatalog} desktop homeProductTabs />
           </>
         ) : (
           <>
@@ -114,25 +114,9 @@ export function DesktopHome({
           </Pressable>
         ) : null}
 
-        <View style={styles.quickRow}>
-          {QUICK.map((q) => {
-            const hot = !!promo?.saleFirst && q.key === "sale";
-            return (
-              <Pressable
-                key={q.key}
-                onPress={() => openCatalog({ quick: [q.key] })}
-                style={({ pressed }) => [
-                  styles.quick,
-                  hot ? { backgroundColor: colors.brand, borderColor: colors.brand } : { backgroundColor: c.cell, borderColor: dark ? "rgba(255,255,255,0.12)" : "#EDE3F7" },
-                  pressed && { opacity: 0.85 },
-                ]}
-              >
-                <Ionicons name={q.icon} size={18} color={hot ? "#fff" : PINK} />
-                <Text style={[styles.quickText, { color: hot ? "#fff" : c.label }]}>{q.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {QUICK.length ? <View style={styles.quickRow}>
+          {QUICK.map(q => <HomePill key={q.key} title={q.label} icon={q.icon} role="link" onPress={() => openCatalog({ quick: [q.key] })} />)}
+        </View> : null}
 
         {/* «Новинки» and «Снова в наличии» (receipts / transfers from 1С) */}
         <ArrivalsRow desktop openCatalog={openCatalog} />

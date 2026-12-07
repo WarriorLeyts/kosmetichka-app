@@ -11,6 +11,7 @@ import { useLivePromo } from "@/promo";
 import { useIOS } from "@/ios";
 import { tap } from "@/components/ui";
 import { CatalogCard } from "@/components/CatalogCard";
+import { HomeProductShowcase } from "./HomeProductShowcase";
 import { HomeCategories } from "@/components/home/HomeCategories";
 import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { ScrollStrip } from "@/components/home/ScrollStrip";
@@ -226,74 +227,15 @@ function ProductsRow({ b, openCatalog, desktop }: { b: Extract<SiteBlock, { type
   );
 }
 
-/**
- * What came in the last 10 days and this customer can buy (retail — the shop, wholesale — the warehouse and
- * the shop; the site decides), as two strips: «Новинки» — came to the company for the first time,
- * «Снова в наличии» — brought again. A strip with nothing in it is hidden.
- */
+/** The home’s three product sections share one tabbed strip. */
 export function ArrivalsRow({ desktop, openCatalog }: { desktop: boolean; openCatalog?: OpenCatalog }) {
-  return (
-    <View style={{ gap: desktop ? 22 : 18 }}>
-      <ArrivalStrip kind="new" title="Новинки" desktop={desktop} onAll={openCatalog ? () => openCatalog({ quick: ["new"] }) : undefined} />
-      <ArrivalStrip kind="back" title="Снова в наличии" desktop={desktop} onAll={openCatalog ? () => openCatalog({ quick: ["back"] }) : undefined} />
-    </View>
-  );
+  return <HomeProductShowcase desktop={desktop} openCatalog={openCatalog} />;
 }
 
-function ArrivalStrip({ kind, title, desktop, onAll }: { kind: "new" | "back"; title: string; desktop: boolean; onAll?: () => void }) {
-  useCampaign();
-  const c = useIOS();
-  const dark = c.blurTint === "dark";
-  const [items, setItems] = useState<Product[]>([]);
-  const customer = useAuth((s) => s.customer);
-  const cart = useCartStore((s) => s.items);
-  const favorites = useFavorites((s) => s.items);
-  const toggleFav = useFavorites((s) => s.toggle);
-  const addToCart = useAddToCart();
-  const active = effectivePriceType(cart, customer);
-  const who = customer?.id ?? 0;
-  useEffect(() => {
-    let alive = true;
-    api
-      .arrivals(kind)
-      .then((r) => alive && setItems(r.products.slice(0, 24)))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [who, kind]);
-  if (!items.length) return null;
-  return (
-    <View>
-      <View style={[styles.sectionRow, !desktop && { marginHorizontal: 16 }]}>
-        <Text style={[styles.section, { color: c.label }]}>{title}</Text>
-        {onAll ? (
-          <Pressable onPress={onAll} accessibilityRole="link" hitSlop={8} style={styles.all}>
-            <Text style={[styles.allText, dark && { color: "#D7B8FF" }]}>Все</Text>
-            <Ionicons name="arrow-forward" size={17} color={dark ? "#D7B8FF" : "#8b2be0"} />
-          </Pressable>
-        ) : null}
-      </View>
-      <ScrollStrip
-        data={items}
-        desktop={desktop}
-        itemWidth={desktop ? 210 : 180}
-        keyOf={(p) => String(p.id)}
-        render={(item) => (
-          <CatalogCard
-            strip
-            product={item}
-            customer={customer}
-            activePrice={active}
-            inCart={cart.find((x) => x.cartKey === String(item.id))?.quantity ?? 0}
-            isFavorite={favorites.some((f) => f.id === item.id)}
-            onAdd={addToCart}
-            onFavorite={toggleFav}
-          />
-        )}
-      />
-    </View>
-  );
+function isHomeProductSection(block: SiteBlock) {
+  if (block.type !== "products") return false;
+  const q = block.query;
+  return !!q.arrivals || (!q.categoryGuid && !q.ids?.length && q.quick?.length === 1 && ["promo", "new", "back"].includes(q.quick[0]));
 }
 
 /**
@@ -308,6 +250,7 @@ export function HomeBlocks({
   arrivals = true,
   promo = true,
   homeShortcuts = false,
+  homeProductTabs = false,
 }: {
   blocks: SiteBlock[];
   categories: Category[];
@@ -319,6 +262,8 @@ export function HomeBlocks({
   promo?: boolean;
   /** The owner’s six shortcuts on home; catalog CMS blocks retain their own choices. */
   homeShortcuts?: boolean;
+  /** Group home arrival/promotion blocks without changing catalogue CMS content. */
+  homeProductTabs?: boolean;
 }) {
   const c = useIOS();
   const live = useLivePromo();
@@ -332,7 +277,8 @@ export function HomeBlocks({
     ];
   }
   const byGuid = new Map(categories.map((x) => [x.guid, x]));
-  const autoArrivals = arrivals && !blocks.some((b) => b.type === "products" && b.query.arrivals);
+  const homeShowcaseAt = homeProductTabs ? blocks.findIndex(isHomeProductSection) : -1;
+  const autoArrivals = arrivals && homeShowcaseAt < 0 && !blocks.some((b) => b.type === "products" && b.query.arrivals);
   return (
     <View style={{ gap: desktop ? 22 : 18, paddingTop: desktop ? 0 : 8 }}>
       {/* «Новые поступления» right after the banners (or first, when there are none) */}
@@ -350,6 +296,7 @@ export function HomeBlocks({
           const list = homeShortcuts ? homeCategoryShortcuts(categories) : b.categories ? b.categories.map((x) => byGuid.get(x.guid)).filter((x): x is Category => !!x) : topCategories(categories).slice(0, b.limit);
           return list.length ? <HomeCategories key={b.id} title={b.title || "Категории товаров"} categories={list} onOpen={(guid) => openCatalog(guid ? { categoryGuid: guid } : {})} /> : null;
         }
+        if (homeProductTabs && isHomeProductSection(b)) return i === homeShowcaseAt ? <ArrivalsRow key={b.id} desktop={desktop} openCatalog={openCatalog} /> : null;
         if (b.type === "products") return <ProductsRow key={b.id} b={b} openCatalog={openCatalog} desktop={desktop} />;
         if (b.type === "info") {
           const accent = b.tone === "accent";
