@@ -354,11 +354,6 @@ export function CatalogBrowser({ pick, collection }: { pick?: CatalogPick; colle
         </View>
       ) : null}
 
-      {!pick && !collection && clean && customer?.angiopharmAccess ? <Pressable testID="catalog-angiopharm-entry" accessibilityRole="button" accessibilityLabel="Открыть каталог Ангиофарм" onPress={() => router.push("/angiopharm")} style={{ flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: c.cell, borderRadius: 18, padding: 16, marginVertical: 12 }}>
-        <Ionicons name="lock-open-outline" size={24} color={colors.brand} />
-        <View style={{ flex: 1 }}><Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>Ангиофарм</Text><Text style={{ color: c.secondary, fontSize: 13, marginTop: 3 }}>Вам открыт каталог бренда</Text></View>
-        <Ionicons name="chevron-forward" size={20} color={colors.brand} />
-      </Pressable> : null}
       {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
