@@ -154,6 +154,7 @@ export default function Home() {
           </Pressable>
         </View>
         )}
+        <HomeBrands openCatalog={openCatalog} />
         <Stories openCatalog={openCatalog} />
         <YourRestocks />
         <PendingOrderNote orders={activeOrders} />
@@ -222,7 +223,6 @@ export default function Home() {
         </>
       )}
 
-      <HomeBrands openCatalog={openCatalog} />
       <Pressable style={styles.contacts} onPress={() => router.push("/info")}>
         <Ionicons name="call-outline" size={18} color={colors.muted} />
         <Text style={{ color: colors.muted, fontWeight: "600" }}>Контакты и документы</Text>
