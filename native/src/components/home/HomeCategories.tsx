@@ -1,69 +1,47 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { categoryIcon } from "../CategoryDrawer";
 import { useIOS } from "../../ios";
 import { tap } from "../ui";
 import type { Category } from "../../types";
 import { useDesktop } from "../../useDesktop";
-import { PHONE_CARD_SCALE, scaleStyles, useCardScale } from "../../cardScale";
+import { useCatalog } from "../../store/catalog";
 
-/** «Категории товаров» — two-column grid as on the mockup: picture on top, white label with a chevron over its bottom. */
+/** Compact category tiles: three columns on phones, six across a wide desktop. */
 export function HomeCategories({ categories, onOpen, title = "Категории товаров" }: { categories: Category[]; onOpen: (guid: string | null) => void; title?: string }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  // computer: four in a row, taller cards
   const desktop = useDesktop();
-  // the category cards (not the heading) at 0.8 on a phone, as the product cards (cardScale.ts)
-  const k = useCardScale();
-  const cs = k === 1 ? cardBase : cardPhone;
+  const { width } = useWindowDimensions();
+  const narrow = width < 360;
   return (
-    <View style={styles.wrap}>
+    <View testID="home-categories" style={[styles.wrap, desktop && styles.desktopWrap]}>
       <View style={styles.head}>
-        <Text style={[styles.h, { color: c.label }]}>{title}</Text>
-        <Pressable
-          onPress={() => {
-            tap();
-            onOpen(null);
-          }}
-          hitSlop={8}
-          accessibilityRole="link"
-          style={styles.all}
-        >
-          <Text style={[styles.allText, dark && { color: "#D7B8FF" }]}>Все категории</Text>
-          <Ionicons name="arrow-forward" size={18} color={dark ? "#D7B8FF" : "#8b2be0"} />
+        <Text accessibilityRole="header" style={[styles.h, { color: c.label }, narrow && { fontSize: 20 }]}>{title}</Text>
+        <Pressable testID="home-all-categories" onPress={() => { tap(); useCatalog.getState().reset(); router.navigate("/catalog?categories=all"); }}
+          accessibilityRole="link" accessibilityLabel="Все категории в каталоге"
+          style={({ pressed }) => [styles.all, { backgroundColor: dark ? "#3C2551" : "#F3EAFB", opacity: pressed ? 0.7 : 1 }]}>
+          <Text style={[styles.allText, { color: dark ? "#D7B8FF" : "#8B2BE0" }]}>Все</Text>
+          <Ionicons name="arrow-up-outline" size={14} color={dark ? "#D7B8FF" : "#8B2BE0"} style={{ transform: [{ rotate: "45deg" }] }} />
         </Pressable>
       </View>
-      <View style={styles.grid}>
-        {categories.map((cat) => {
+      <View testID="home-category-tiles" style={styles.grid}>
+        {categories.map(cat => {
           const icon = categoryIcon(cat);
-          return (
-            <View key={cat.guid} style={[cs.cell, desktop && { width: "25%", padding: 8 }]}>
-              <Pressable
-                onPress={() => {
-                  tap();
-                  onOpen(cat.guid);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={cat.name}
-                style={({ pressed }) => [cs.card, desktop && { height: 230 }, { backgroundColor: c.cell, transform: [{ scale: pressed ? 0.98 : 1 }] }, !dark && styles.shadow]}
-              >
-                <View style={[cs.pic, { backgroundColor: dark ? "#352044" : "#F3ECFA" }]}>
-                  {icon ? (
-                    <Image source={icon} style={styles.img} contentFit="contain" />
-                  ) : (
-                    <Ionicons name="sparkles-outline" size={40 * k} color="#c28be8" />
-                  )}
-                </View>
-                <View style={[cs.label, { backgroundColor: dark ? "rgba(33,16,50,0.92)" : "rgba(255,255,255,0.94)" }]}>
-                  <Text style={[cs.name, { color: c.label }]} numberOfLines={2}>
-                    {cat.name}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={20 * k} color={dark ? "#D7B8FF" : "#8b2be0"} />
-                </View>
-              </Pressable>
-            </View>
-          );
+          return <View key={cat.guid} style={[styles.cell, desktop && { width: "16.666666%" }]}>
+            <Pressable testID={`home-category-${cat.guid}`} onPress={() => { tap(); onOpen(cat.guid); }} accessibilityRole="button" accessibilityLabel={cat.name}
+              style={({ pressed }) => [styles.card, { backgroundColor: c.cell, borderColor: dark ? "#523761" : "#EEE4F7", transform: [{ scale: pressed ? 0.98 : 1 }] }, narrow && { paddingHorizontal: 3 }]}>
+              <View style={styles.pic}>
+                <View style={[styles.halo, { backgroundColor: dark ? "#3C2551" : "#F3EAFB" }]} />
+                {icon ? <Image source={icon} style={styles.img} contentFit="contain" /> : <Ionicons name="sparkles-outline" size={36} color={dark ? "#D7B8FF" : "#8B2BE0"} />}
+              </View>
+              <View style={styles.caption}>
+                <Text style={[styles.name, { color: c.label }, narrow && { fontSize: 11 }]} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={0.9}>{cat.name}</Text>
+              </View>
+            </Pressable>
+          </View>;
         })}
       </View>
     </View>
@@ -71,22 +49,18 @@ export function HomeCategories({ categories, onOpen, title = "Категории
 }
 
 const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: 12, marginTop: 8 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 6, marginBottom: 8 },
-  h: { fontSize: 24, fontWeight: "700" },
-  all: { flexDirection: "row", alignItems: "center", gap: 6 },
-  allText: { color: "#7a1ee8", fontSize: 17, fontWeight: "500" },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
-  shadow: { boxShadow: "0 4px 16px rgba(120,60,180,0.08)" },
-  img: { width: "78%", height: "92%" },
+  wrap: { paddingHorizontal: 16, marginTop: 8 },
+  desktopWrap: { paddingHorizontal: 0, marginTop: 0 },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 },
+  h: { fontSize: 22, fontWeight: "700", flexShrink: 1 },
+  all: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 11, paddingVertical: 8, minHeight: 36, borderRadius: 18 },
+  allText: { fontSize: 12, fontWeight: "600" },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 },
+  cell: { width: "33.333333%", padding: 4 },
+  card: { borderRadius: 20, height: 154, paddingHorizontal: 7, paddingTop: 10, paddingBottom: 9, borderWidth: 1, alignItems: "center" },
+  pic: { height: 78, width: "100%", alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  halo: { position: "absolute", height: 68, width: 68, borderRadius: 34 },
+  img: { height: 87, width: 87 },
+  caption: { minHeight: 48, width: "100%", alignItems: "center", justifyContent: "center" },
+  name: { fontSize: 12, lineHeight: 16, fontWeight: "600", textAlign: "center" },
 });
-
-/** a category card; 0.8 on a phone */
-const cardBase = StyleSheet.create({
-  cell: { width: "50%", padding: 5 },
-  card: { borderRadius: 22, overflow: "hidden", height: 176 },
-  pic: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", paddingBottom: 50 },
-  label: { position: "absolute", left: 6, right: 6, bottom: 6, flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 10, minHeight: 50, borderRadius: 16 },
-  name: { flex: 1, fontSize: 17, fontWeight: "600", lineHeight: 21 },
-});
-const cardPhone = StyleSheet.create(scaleStyles(cardBase, PHONE_CARD_SCALE));
