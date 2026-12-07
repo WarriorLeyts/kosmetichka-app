@@ -313,8 +313,8 @@ export const api = {
     return request(`/api/catalog/products?lite=1&ids=${ids.map((n) => Math.trunc(n)).join(",")}`);
   },
   /** the home strips: «Новинки» (new — came for the first time) / «Снова в наличии» (back) — the last 10 days, what this customer can buy */
-  arrivals(kind: "new" | "back"): Promise<{ products: Product[] }> {
-    return request(`/api/catalog/products?lite=1&arrivals=${kind}`);
+  arrivals(kind: "new" | "back", signal?: AbortSignal): Promise<{ products: Product[] }> {
+    return request(`/api/catalog/products?lite=1&arrivals=${kind}`, signal ? { signal } : {});
   },
   /** under a product: «С этим берут» (together) / «Похожие» (similar) — in stock for this customer */
   related(id: number, kind: "together" | "similar"): Promise<{ products: Product[] }> {

@@ -1,4 +1,5 @@
 import { PERFUME_BUNDLE_PRODUCTS, perfumeBundleActive } from "@/perfumeBundle";
+import { CompactProductPrices } from "./CompactProductPrices";
 import { RestockButton } from "./RestockButton";
 import { useCampaign } from "@/useCampaign";
 import { AssortmentPhoto } from "./AssortmentPhoto";
@@ -49,6 +50,8 @@ type Props = {
   cartStepper?: boolean;
   /** Home carousels size each card to its contents rather than stretching the prices apart. */
   strip?: boolean;
+  /** Home showcase only: uniform compact cards; catalogue and order pickers keep their layouts. */
+  homeCardHeight?: number;
 };
 
 // price columns: 1st pink, 2nd violet, 3rd dark (brand colors from the project)
@@ -62,12 +65,12 @@ const STOCK = {
 };
 
 /** Product card for the iOS-style catalog grid (fixed-height blocks keep rows aligned). */
-function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false }: Props) {
+function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false, homeCardHeight }: Props) {
   const campaign = useCampaign();
   const bundleOffer = perfumeBundleActive(campaign) && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === product.id);
   const inBundles = useCartStore(s => s.items.filter(i => i.id === product.id && i.giftBundleId).reduce((sum, i) => sum + i.quantity, 0));
   const k = useCardScale();
-  const styles = k === 1 ? baseStyles : phoneStyles;
+  const styles = homeCardHeight ? homeStyles : k === 1 ? baseStyles : phoneStyles;
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const img = imageUrl(product.images?.[0]?.path, 480);
@@ -78,6 +81,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
   const st = { ...st0, fg: dark ? st0.fgDark : st0.fg };
   const out = stock.tone === "out";
   const retailPromotion = retailPricePromotion(product, customer);
+  const promoted = wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion;
   const rows = priceRows(product, customer, activePrice).slice(0, 3);
   // three prices side by side need ~180 px; a narrower card lists them one per line
   const [pricesW, setPricesW] = useState(0);
@@ -97,7 +101,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       }}
       accessibilityRole="button"
       accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.card, !strip && { flex: 1 }, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
+      style={({ pressed }) => [styles.card, homeCardHeight ? { height: homeCardHeight } : null, !strip && { flex: 1 }, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
     >
       <View style={styles.photo}>
         {product.assortmentEnabled && product.variants?.length ? <AssortmentPhoto product={product} /> : img ? (
@@ -106,7 +110,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
           <Ionicons name="image-outline" size={34 * k} color="#C7C7CC" />
         )}
         {/* «Новинка» / «Хит» / «Снова в наличии» */}
-        <ProductLabels promotion={wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion} labels={product.labels} />
+        <ProductLabels promotion={promoted} labels={homeCardHeight ? promoted ? [] : product.labels?.filter(label => label !== "back").slice(0, 1) : product.labels} />
         <Pressable
           hitSlop={10}
           accessibilityRole="button"
@@ -127,7 +131,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
         </Pressable>
       </View>
 
-      {product.assortmentEnabled ? <AssortmentBadge product={product} /> : <Text numberOfLines={1} style={[styles.brand, { color: c.secondary }]}>
+      {product.assortmentEnabled ? <AssortmentBadge product={product} compact={!!homeCardHeight} /> : <Text numberOfLines={1} style={[styles.brand, { color: c.secondary }]}>
         {product.brand?.name?.toUpperCase() ?? " "}
       </Text>}
       <Text numberOfLines={2} style={[styles.name, { color: c.label }]}>
@@ -140,7 +144,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       </View>
 
       {/* light panel in both themes: pink/violet prices stay readable in the dark theme */}
-      {customer?.priceType === "wholesale" || customer?.priceType === "big_wholesale" ? (
+      {homeCardHeight ? <CompactProductPrices product={product} customer={customer} active={activePrice} /> : customer?.priceType === "wholesale" || customer?.priceType === "big_wholesale" ? (
         <WholesalePriceComparison product={product} customer={customer} dark={dark} />
       ) : retailPromotion ? (
         <RetailPriceComparison promotion={retailPromotion} dark={dark} />
@@ -178,7 +182,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       )}
 
       {!pickMode && !questionMode && bundleOffer ? <View style={{ gap: 2, marginTop: 4, marginBottom: 6 }}><Text style={{ color: "#c71f75", fontSize: 11, fontWeight: "700" }}>1+2 · любые 3 за 999 ₽</Text>{inBundles > 0 ? <Text style={{ color: "#15965b", fontSize: 11 }}>В наборах: {inBundles} шт.</Text> : null}</View> : null}
-      {!strip ? <View style={{ flex: 1 }} /> : null}
+      {!strip || homeCardHeight ? <View style={{ flex: 1 }} /> : null}
       {out && !pickMode ? (
         <RestockButton productId={product.id} />
       ) : pickMode && picked > 0 ? (
@@ -412,3 +416,17 @@ const phoneStyles = StyleSheet.create(
     stepBtn: { height: 34 },
   })
 );
+
+/** Same actions and data as CatalogCard, with a fixed home-strip geometry. */
+const homeStyles = StyleSheet.create({
+  ...baseStyles,
+  card: { ...baseStyles.card, padding: 9, borderWidth: 1, borderColor: "rgba(139,61,255,0.10)", overflow: "hidden" },
+  photo: { ...baseStyles.photo, height: 90, marginBottom: 6 },
+  brand: { ...baseStyles.brand, fontSize: 11, lineHeight: 14, height: 14 },
+  name: { ...baseStyles.name, fontSize: 13, lineHeight: 16, height: 32 },
+  stock: { ...baseStyles.stock, marginTop: 6, paddingVertical: 2, paddingHorizontal: 6, gap: 4 },
+  stockDot: { width: 5, height: 5, borderRadius: 3 },
+  stockText: { fontSize: 11, lineHeight: 14, fontWeight: "500" },
+  button: { ...baseStyles.button, height: 36, borderRadius: 18, gap: 5, marginTop: 8 },
+  buttonText: { ...baseStyles.buttonText, fontSize: 13 },
+});

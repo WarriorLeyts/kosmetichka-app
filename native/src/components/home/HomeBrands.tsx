@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Animated, AppState, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
-import { Ionicons } from "@expo/vector-icons";
+import { HomePill } from "../HomePill";
 import { router } from "expo-router";
 import { api } from "@/api";
 import { brandLogo } from "@/brandLogos";
@@ -90,11 +90,7 @@ export function HomeBrands({ openCatalog }: {
       onTouchStart={() => setHeld(true)} onTouchEnd={() => setHeld(false)} onTouchCancel={() => setHeld(false)}>
       <View style={styles.heading}>
         <Text accessibilityRole="header" style={[styles.title, { color: c.secondary }]}>Любимые бренды</Text>
-        <Pressable testID="home-all-brands" accessibilityRole="link" accessibilityLabel="Все бренды в каталоге" onPress={openAll}
-          style={({ pressed }) => [styles.all, { backgroundColor: c.blurTint === "dark" ? "#32203F" : "#F0E5FC", borderColor: c.blurTint === "dark" ? "#654480" : "#E5D6F7", opacity: pressed ? 0.7 : 1 }]}>
-          <Text style={[styles.allText, { color: c.blurTint === "dark" ? "#DDC2FF" : "#8732BF" }]}>Все бренды</Text>
-          <Ionicons name="arrow-up-outline" size={14} color={c.blurTint === "dark" ? "#DDC2FF" : "#8732BF"} style={{ transform: [{ rotate: "45deg" }] }} />
-        </Pressable>
+        <HomePill testID="home-all-brands" title="Все бренды" accessibilityLabel="Все бренды в каталоге" onPress={openAll} />
       </View>
       {[brands.slice(0, half), brands.slice(half)].filter(row => row.length).map((row, index) => (
         <BrandRow key={`${scope}:${index}:${row.map(b => b.guid).join(",")}`} brands={row} index={index} width={width}
@@ -146,8 +142,6 @@ const styles = StyleSheet.create({
   section: { marginTop: 14, gap: 8 },
   heading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, minHeight: 36, marginBottom: 2 },
   title: { fontSize: 14, fontWeight: "600", flexShrink: 1 },
-  all: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36, paddingHorizontal: 11, paddingVertical: 7, borderWidth: 1, borderRadius: 18 },
-  allText: { fontSize: 12, fontWeight: "600" },
   row: { height: 62, overflow: "hidden" },
   staticRow: { flexDirection: "row" },
   tile: { width: TILE_WIDTH, height: 62, marginRight: TILE_GAP, paddingHorizontal: 10, paddingVertical: 12, borderWidth: 1, borderColor: "#EEE5F4", borderRadius: 15, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },

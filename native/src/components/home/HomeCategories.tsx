@@ -7,6 +7,7 @@ import { useIOS } from "../../ios";
 import { tap } from "../ui";
 import type { Category } from "../../types";
 import { useDesktop } from "../../useDesktop";
+import { HomePill } from "../HomePill";
 import { useCatalog } from "../../store/catalog";
 
 /** Compact category tiles: three columns on phones, six across a wide desktop. */
@@ -20,12 +21,7 @@ export function HomeCategories({ categories, onOpen, title = "Категории
     <View testID="home-categories" style={[styles.wrap, desktop && styles.desktopWrap]}>
       <View style={styles.head}>
         <Text accessibilityRole="header" style={[styles.h, { color: c.label }, narrow && { fontSize: 20 }]}>{title}</Text>
-        <Pressable testID="home-all-categories" onPress={() => { tap(); useCatalog.getState().reset(); router.navigate("/catalog?categories=all"); }}
-          accessibilityRole="link" accessibilityLabel="Все категории в каталоге"
-          style={({ pressed }) => [styles.all, { backgroundColor: dark ? "#3C2551" : "#F3EAFB", opacity: pressed ? 0.7 : 1 }]}>
-          <Text style={[styles.allText, { color: dark ? "#D7B8FF" : "#8B2BE0" }]}>Все</Text>
-          <Ionicons name="arrow-up-outline" size={14} color={dark ? "#D7B8FF" : "#8B2BE0"} style={{ transform: [{ rotate: "45deg" }] }} />
-        </Pressable>
+        <HomePill testID="home-all-categories" title="Все категории" accessibilityLabel="Все категории в каталоге" onPress={() => { tap(); useCatalog.getState().reset(); router.navigate("/catalog?categories=all"); }} />
       </View>
       <View testID="home-category-tiles" style={styles.grid}>
         {categories.map(cat => {
@@ -53,8 +49,6 @@ const styles = StyleSheet.create({
   desktopWrap: { paddingHorizontal: 0, marginTop: 0 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 },
   h: { fontSize: 22, fontWeight: "700", flexShrink: 1 },
-  all: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 11, paddingVertical: 8, minHeight: 36, borderRadius: 18 },
-  allText: { fontSize: 12, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 },
   cell: { width: "33.333333%", padding: 4 },
   card: { borderRadius: 20, height: 154, paddingHorizontal: 7, paddingTop: 10, paddingBottom: 9, borderWidth: 1, alignItems: "center" },
