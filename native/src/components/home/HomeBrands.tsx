@@ -15,7 +15,7 @@ type Brand = { guid: string; name: string; count: number };
 const cached = new Map<string, { at: number; brands: Brand[] }>();
 const TILE_WIDTH = 116;
 const TILE_GAP = 10;
-const PASS_MS = 30_000;
+const PASS_MS = 90_000;
 
 /** Compact, personally scoped brand shortcuts immediately below the home search. */
 export function HomeBrands({ openCatalog }: {
