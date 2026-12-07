@@ -14,11 +14,12 @@ import { BRAND_PINK, BRAND_VIOLET, Wordmark } from "@/components/Wordmark";
 import { FavHeart } from "@/components/FavHeart";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, themed, useTheme } from "@/theme";
-import { topCategories, useCatalog, type Quick } from "@/store/catalog";
+import { useCatalog, type Quick } from "@/store/catalog";
 import { useAuth } from "@/store/auth";
 import { tap } from "@/components/ui";
 import { HomeScene } from "@/components/home/HomeScene";
 import { HomeCategories } from "@/components/home/HomeCategories";
+import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { CardHintTile } from "@/components/CardHint";
 import { useTabBarSpace } from "@/components/TabBar";
 import { Sheet, SheetOptions } from "@/components/iosui/Sheet";
@@ -65,7 +66,7 @@ export default function Home() {
   // wordmark fits between the two left buttons and the right one on any phone width
   const sideSpace = uiScale.available ? 100 : 52;
   const wordSize = Math.max(14, Math.min(20, (winW - 36 - 2 * sideSpace) / 8.6));
-  const tops = topCategories(categories).slice(0, 12);
+  const tops = homeCategoryShortcuts(categories);
 
   const openCatalog = (patch: Parameters<typeof setFilters>[0]) => {
     tap();
@@ -182,7 +183,7 @@ export default function Home() {
             </Pressable>
           )}
 
-          <HomeBlocks blocks={siteBlocks} categories={categories} openCatalog={openCatalog} />
+          <HomeBlocks blocks={siteBlocks} categories={categories} openCatalog={openCatalog} homeShortcuts />
         </>
       ) : (
         <>

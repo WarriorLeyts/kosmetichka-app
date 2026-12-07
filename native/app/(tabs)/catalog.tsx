@@ -7,7 +7,7 @@ import { useCatalogStore } from "@/store/catalog";
 export default function Catalog() {
   // a link like /catalog?q=тонер (shared, from a search engine, from the site) opens with that search;
   // /catalog?category=<guid> — with that category (the site's category pages /catalog/<slug> send people here)
-  const { q, category, quick, brands } = useLocalSearchParams<{ q?: string | string[]; category?: string | string[]; quick?:string|string[]; brands?:string|string[] }>();
+  const { q, category, quick, brands, categories } = useLocalSearchParams<{ q?: string | string[]; category?: string | string[]; quick?:string|string[]; brands?:string|string[]; categories?:string|string[] }>();
   const { store } = useCatalogStore();
   const query = (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 100);
   const cat = (Array.isArray(category) ? category[0] : category)?.trim().slice(0, 80);
@@ -19,5 +19,5 @@ export default function Catalog() {
   }, [cat, store]);
   const promotion=(Array.isArray(quick)?quick:[quick]).includes("promo");
   useEffect(()=>{if(promotion&&!store.getState().quick.includes("promo"))store.getState().set({quick:["promo"]});},[promotion,store]);
-  return <CatalogBrowser showAllBrands={(Array.isArray(brands) ? brands[0] : brands) === "all"} />;
+  return <CatalogBrowser showAllCategories={(Array.isArray(categories) ? categories[0] : categories) === "all"} showAllBrands={(Array.isArray(brands) ? brands[0] : brands) === "all"} />;
 }

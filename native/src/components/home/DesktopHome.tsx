@@ -1,6 +1,8 @@
 import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
 import { HomeBrands } from "@/components/home/HomeBrands";
+import { HomeCategories } from "@/components/home/HomeCategories";
+import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
 import { snowCampaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
@@ -61,6 +63,7 @@ export function DesktopHome({
         <HomeBrands openCatalog={openCatalog} />
         <Stories openCatalog={openCatalog} />
         <CampaignBanner desktop />
+        <HomeCategories categories={homeCategoryShortcuts(categories)} onOpen={guid => openCatalog(guid ? { categoryGuid: guid } : {})} />
         <PendingOrderNote orders={orders} wide />
         <YourRestocks />
 

@@ -110,7 +110,7 @@ export type CatalogPick = {
  * The «Каталог» tab renders it as is; «Добавить товар» renders it with `pick` (and its own store
  * through CatalogStoreContext).
  */
-export function CatalogBrowser({ pick, collection, showAllBrands = false }: { pick?: CatalogPick; collection?: "angiopharm"; showAllBrands?: boolean }) {
+export function CatalogBrowser({ pick, collection, showAllBrands = false, showAllCategories = false }: { pick?: CatalogPick; collection?: "angiopharm"; showAllBrands?: boolean; showAllCategories?: boolean }) {
   const pricingCampaign = useCampaign();
   const pricingPolicyKey = JSON.stringify([pricingCampaign, campaignActive(pricingCampaign)]);
   const insets = useSafeAreaInsets();
@@ -147,6 +147,11 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false }: { pi
   const [error, setError] = useState("");
   const [sortOpen, setSortOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
+  useEffect(() => {
+    if (!showAllCategories || pick || collection) return;
+    setCatOpen(true);
+    router.setParams({ categories: undefined });
+  }, [showAllCategories, pick, collection]);
   const [brandOpen, setBrandOpen] = useState(false);
   useEffect(() => {
     if (!showAllBrands || pick || collection) return;

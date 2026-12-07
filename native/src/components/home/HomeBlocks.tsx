@@ -12,6 +12,7 @@ import { useIOS } from "@/ios";
 import { tap } from "@/components/ui";
 import { CatalogCard } from "@/components/CatalogCard";
 import { HomeCategories } from "@/components/home/HomeCategories";
+import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { ScrollStrip } from "@/components/home/ScrollStrip";
 import { topCategories, type Quick } from "@/store/catalog";
 import { useAuth } from "@/store/auth";
@@ -306,6 +307,7 @@ export function HomeBlocks({
   desktop = false,
   arrivals = true,
   promo = true,
+  homeShortcuts = false,
 }: {
   blocks: SiteBlock[];
   categories: Category[];
@@ -315,6 +317,8 @@ export function HomeBlocks({
   arrivals?: boolean;
   /** the promotion's banners first (the home page) */
   promo?: boolean;
+  /** The owner’s six shortcuts on home; catalog CMS blocks retain their own choices. */
+  homeShortcuts?: boolean;
 }) {
   const c = useIOS();
   const live = useLivePromo();
@@ -343,7 +347,7 @@ export function HomeBlocks({
           ) : null;
         if (b.type === "categories") {
           if (desktop) return null; // on a computer the categories are always in the left column
-          const list = b.categories ? b.categories.map((x) => byGuid.get(x.guid)).filter((x): x is Category => !!x) : topCategories(categories).slice(0, b.limit);
+          const list = homeShortcuts ? homeCategoryShortcuts(categories) : b.categories ? b.categories.map((x) => byGuid.get(x.guid)).filter((x): x is Category => !!x) : topCategories(categories).slice(0, b.limit);
           return list.length ? <HomeCategories key={b.id} title={b.title || "Категории товаров"} categories={list} onOpen={(guid) => openCatalog(guid ? { categoryGuid: guid } : {})} /> : null;
         }
         if (b.type === "products") return <ProductsRow key={b.id} b={b} openCatalog={openCatalog} desktop={desktop} />;
