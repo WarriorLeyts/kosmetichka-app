@@ -19,6 +19,10 @@ export const LEGACY_CAMPAIGN: Campaign = {
 export function campaignActive(c: Campaign, now = Date.now()) {
   return c.enabled && (!c.startsAt || now >= Date.parse(c.startsAt)) && (!c.endsAt || now < Date.parse(c.endsAt));
 }
+/** The regular gift-box home hero waits until the Snow campaign has finished. */
+export function snowCampaignActive(c: Campaign, now = Date.now()) {
+  return /снежн/iu.test(c.name) && campaignActive(c, now);
+}
 export function campaignPercent(c: Campaign, subtotal: number, now = Date.now()) {
   return campaignActive(c, now) ? Math.max(0, ...c.discountSteps.filter(s => subtotal >= s.from).map(s => s.percent)) : 0;
 }

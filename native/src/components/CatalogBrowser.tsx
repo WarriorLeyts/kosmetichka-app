@@ -3,10 +3,12 @@ import { useCampaign } from "@/useCampaign";
 import { CardHintStrip } from "./CardHint";
 import { DESKTOP_WIDE, useDesktop } from "@/useDesktop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, AppState, FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { BRAND_PINK, BRAND_VIOLET } from "@/components/Wordmark";
 import { ApiError, api, imageUrl } from "@/api";
 import { Image } from "expo-image";
 import { SORT_LABELS, useCatalogStore, type Sort } from "@/store/catalog";
@@ -66,7 +68,7 @@ function SearchInput() {
       value={query}
       onChangeText={setQuery}
       placeholder="Название, бренд, артикул"
-      placeholderTextColor={c.secondary}
+      placeholderTextColor={c.blurTint === "dark" ? "#C3AECF" : "#8A7CA6"}
       style={[styles.searchInput, { color: c.label }]}
       returnKeyType="search"
       onSubmitEditing={() => store.getState().set({ search: query.trim() })}
@@ -317,26 +319,32 @@ export function CatalogBrowser({ pick, collection }: { pick?: CatalogPick; colle
       )}
 
       {/* search */}
-      <View style={[styles.search, { backgroundColor: c.blurTint === "dark" ? "#2B193D" : "rgba(118,118,128,0.12)" }]}>
-        {desktop ? <View style={{ width: 8 }} /> : (
+      <View testID="catalog-search-row" style={styles.searchRow}>
+        {desktop ? null : (
         <Pressable
+          testID="catalog-category-button"
           onPress={() => { tap(); setCatOpen(true); }}
           accessibilityRole="button"
           accessibilityLabel="Все категории"
-          style={[styles.scan, { backgroundColor: c.cell }]}
+          style={[styles.categoryButton, c.blurTint === "dark" ? styles.searchDark : styles.searchLight]}
         >
-          <Ionicons name="apps-outline" size={20} color={colors.brand} />
+          <Ionicons name="apps-outline" size={22} color={c.blurTint === "dark" ? "#E7D9FF" : BRAND_VIOLET} />
         </Pressable>
         )}
-        <Ionicons name="search-outline" size={21} color={c.secondary} />
-        <SearchInput />
+        <View testID="catalog-search-field" style={[styles.search, c.blurTint === "dark" ? styles.searchDark : styles.searchLight]}>
+          <Ionicons name="search-outline" size={20} color={c.blurTint === "dark" ? "#FAF7FD" : BRAND_VIOLET} />
+          <SearchInput />
+        </View>
         <Pressable
+          testID="catalog-scanner-button"
           onPress={() => { tap(); router.push(`/scanner${routeSuffix}`); }}
           accessibilityRole="button"
           accessibilityLabel="Сканировать штрихкод"
-          style={[styles.scan, { backgroundColor: c.cell }]}
+          style={({ pressed }) => [styles.scannerButton, pressed && { transform: [{ scale: 0.96 }] }]}
         >
-          <Ionicons name="scan-outline" size={21} color={colors.brand} />
+          <LinearGradient colors={[BRAND_PINK, "#A93BF2"]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.9 }} style={styles.scan}>
+            <Ionicons name="barcode-outline" size={26} color="#fff" />
+          </LinearGradient>
         </Pressable>
       </View>
 
@@ -589,10 +597,15 @@ const styles = themed(() => ({
   typeChip: { height: 36, paddingHorizontal: 15, borderRadius: 18, borderWidth: 1, justifyContent: "center" },
   typeChipText: { fontSize: 15, fontWeight: "500" },
   title: { paddingHorizontal: 5, marginTop: 14, marginBottom: 12 },
-  search: { flexDirection: "row", alignItems: "center", gap: 9, height: 52, borderRadius: 26, paddingLeft: 5, paddingRight: 5, marginHorizontal: 5 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 5 },
+  search: { flex: 1, minWidth: 0, height: 52, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, borderWidth: 1 },
+  searchLight: { backgroundColor: "rgba(250,247,255,0.85)", borderColor: "rgba(121,37,214,0.22)", boxShadow: "0 8px 20px rgba(121,37,214,0.08)" },
+  searchDark: { backgroundColor: "rgba(255,255,255,0.09)", borderColor: "rgba(200,160,255,0.35)" },
   // minWidth 0: on the web the input would otherwise push the scanner button off the field
-  searchInput: { flex: 1, minWidth: 0, fontSize: 17, height: "100%" },
-  scan: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.08)" },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 16, height: "100%", paddingVertical: 0 },
+  categoryButton: { flexShrink: 0, width: 52, height: 52, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  scannerButton: { flexShrink: 0, width: 52, height: 52, borderRadius: 18 },
+  scan: { flexShrink: 0, width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(169,59,242,0.32)" },
   controls: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 5, marginTop: 14, marginBottom: 8 },
   count: { flex: 1, minWidth: 0, fontSize: 15 },
   filterBtn: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },

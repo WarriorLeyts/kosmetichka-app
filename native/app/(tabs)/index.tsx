@@ -2,8 +2,10 @@ import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
 import { HomeBrands } from "@/components/home/HomeBrands";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
+import { snowCampaignActive } from "@/campaign";
+import { useCampaign } from "@/useCampaign";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Animated, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Alert, Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -11,7 +13,7 @@ import { useDesktop } from "@/useDesktop";
 import { BRAND_PINK, BRAND_VIOLET, Wordmark } from "@/components/Wordmark";
 import { FavHeart } from "@/components/FavHeart";
 import { Ionicons } from "@expo/vector-icons";
-import { colors, gradient, radius, themed, useTheme } from "@/theme";
+import { colors, radius, themed, useTheme } from "@/theme";
 import { topCategories, useCatalog, type Quick } from "@/store/catalog";
 import { useAuth } from "@/store/auth";
 import { tap } from "@/components/ui";
@@ -41,6 +43,7 @@ export default function Home() {
   // the quick filters as set in the admin panel (names, order, which are shown)
   // during a promotion «Со скидкой» may go first and stand out (admin panel → Акция)
   const promo = useLivePromo();
+  const snowCampaign = snowCampaignActive(useCampaign());
   const QUICK = saleFirst(quickFilters.filter((q) => q.visible), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
 
   const [sizeOpen, setSizeOpen] = useState(false);
@@ -160,9 +163,9 @@ export default function Home() {
 
       <View style={{marginHorizontal:16,marginBottom:16}}><CampaignBanner /></View>
       {/* new home content: scroll-driven box scene + categories with images */}
-      <View onLayout={(e) => setSceneTop(e.nativeEvent.layout.y)}>
+      {!snowCampaign && <View testID="home-box-scene" onLayout={(e) => setSceneTop(e.nativeEvent.layout.y)}>
         <HomeScene scrollY={scrollY} sectionTop={sceneTop} topInset={(headerH || insets.top + 200) + (desktop ? 72 : 0)} bottomSpace={bottomSpace} onCatalog={() => openCatalog({})} />
-      </View>
+      </View>}
       <View style={desktop ? { width: "100%", maxWidth: 1240, alignSelf: "center", paddingHorizontal: 12 } : undefined}>
       {/* until the admin-panel home arrives — nothing (not the built-in home flashing for a moment) */}
       {siteBlocks === undefined ? null : siteBlocks ? (

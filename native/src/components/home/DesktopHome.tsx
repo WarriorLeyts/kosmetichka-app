@@ -2,7 +2,9 @@ import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
 import { HomeBrands } from "@/components/home/HomeBrands";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { snowCampaignActive } from "@/campaign";
+import { useCampaign } from "@/useCampaign";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -44,6 +46,7 @@ export function DesktopHome({
   const dark = c.blurTint === "dark";
   const customer = useAuth((s) => s.customer);
   const promo = useLivePromo();
+  const snowCampaign = snowCampaignActive(useCampaign());
   const quickFilters = useCatalog((s) => s.quickFilters);
   // the quick filters as set in the admin panel; during a promotion «Со скидкой» may go first (Акция)
   const QUICK = saleFirst(quickFilters.filter((q) => q.visible), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
@@ -78,8 +81,8 @@ export function DesktopHome({
           </>
         ) : (
           <>
-        {promo?.banners.length ? <PromoHero desktop openCatalog={openCatalog} /> : (
-        <LinearGradient colors={[colors.brand, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        {promo?.banners.length ? <PromoHero desktop openCatalog={openCatalog} /> : snowCampaign ? null : (
+        <LinearGradient testID="desktop-box-hero" colors={[colors.brand, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>Собираем ваш заказ</Text>
             <Text style={styles.heroText}>Сеть магазинов косметики и парфюмерии. Любимые средства — вместе, каждая деталь с заботой</Text>
