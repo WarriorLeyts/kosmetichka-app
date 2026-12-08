@@ -12,7 +12,8 @@ export type CustomerGrowth = {
 
 /** Compact admin-only acquisition metrics supplied by the server. */
 export function CustomerGrowthSummary({ data, period, asOf }: { data: CustomerGrowth; period: DashboardPeriod; asOf: string }) {
-  const [open, setOpen] = useState(false);
+  // Background dashboard refreshes must not remount the open sheet or reset its expanded client.
+  const [opened, setOpened] = useState<{ period: DashboardPeriod; asOf: string } | null>(null);
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const since = data.wholesaleTrackingSince ? new Date(data.wholesaleTrackingSince).toLocaleString("ru-RU", {
@@ -31,7 +32,7 @@ export function CustomerGrowthSummary({ data, period, asOf }: { data: CustomerGr
       </View>
       <View style={[styles.tile, { padding: 0, backgroundColor: dark ? "#302044" : "#F6F0FF" }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={`Новые оптовики: ${data.newWholesale ?? "учёт не запущен"}. Открыть клиентов и заказы`}
-          onPress={() => setOpen(true)} style={{ padding: 14, flex: 1 }}>
+          onPress={() => setOpened({ period, asOf })} style={{ padding: 14, flex: 1 }}>
         <View style={styles.top}>
           <Text style={[styles.value, { color: dark ? "#BC8BFF" : "#8040D9" }]}>{data.newWholesale ?? "—"}</Text>
         </View>
@@ -46,7 +47,7 @@ export function CustomerGrowthSummary({ data, period, asOf }: { data: CustomerGr
         </Pressable>
       </View>
     </View>
-    {open ? <NewWholesalersSheet key={`${period}:${asOf}`} period={period} asOf={asOf} onClose={() => setOpen(false)} /> : null}
+    {opened ? <NewWholesalersSheet period={opened.period} asOf={opened.asOf} onClose={() => setOpened(null)} /> : null}
   </View>;
 }
 const styles = StyleSheet.create({
