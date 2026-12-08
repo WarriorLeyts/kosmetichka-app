@@ -53,7 +53,7 @@ function DashboardScreen() {
 
           {canBrowseCategoryC ? <CategoryCMegaHomeLink config={data.categoryC} /> : null}
 
-          {admin && data.acquisition ? <CustomerGrowthSummary data={data.acquisition} /> : null}
+          {admin && data.acquisition ? <CustomerGrowthSummary data={data.acquisition} period={period} asOf={data.periodTo} /> : null}
 
           <SectionTitle>Статусы заказов</SectionTitle>
           <Text testID="dashboard-status-caption" style={{ color: c.secondary, fontSize: 12, marginBottom: 12, marginTop: -4 }}>
