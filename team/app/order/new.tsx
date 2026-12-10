@@ -66,7 +66,7 @@ export default function CreateOrder() {
     saveLock.current = true; setSaving(true); setError(""); setSaveError("");
     try {
       const result = await request<{ orderId: number }>("/api/team/orders/create", { method: "POST", body: json({ action: "create", customerId, items: bodyItems, quoteToken: quote.quoteToken, requestId: requestId.current, pickup, address, comment }) });
-      setItems([]); router.replace({ pathname: "/pick/[id]", params: { id: String(result.orderId) } });
+      setPicking(false); setItems([]); router.replace({ pathname: "/pick/[id]", params: { id: String(result.orderId) } });
     } catch (e) { setSaveError(e instanceof Error ? e.message : "Не удалось создать заказ"); if ([400, 409].includes((e as { status?: number }).status ?? 0)) retry(n => n + 1); }
     finally { saveLock.current = false; setSaving(false); }
   };
@@ -104,7 +104,12 @@ export default function CreateOrder() {
         {quote.discount > 0 ? <Text style={{ color: dark ? "#7CE5B3" : "#168155", marginTop: 7 }}>Скидка по акции: {money(quote.discount)}</Text> : null}{quote.total < quote.minimum ? <Text style={{ color: c.secondary, marginTop: 8 }}>Минимальная сумма — {money(quote.minimum)}</Text> : null}</Card> : null}
       <ActionButton label="Создать заказ" icon="checkmark-circle-outline" disabled={!canCreate} loading={saving} onPress={create} />
       <Text style={{ color: c.secondary, fontSize: 12, textAlign: "center", marginBottom: 16 }}>Заказ появится у клиента и в разделе «Сборка»</Text>
-      <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" inlineSelection={{ items, onChange: setPickedQuantity }} />
+      <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" inlineSelection={{ items, onChange: setPickedQuantity }} footer={<View testID="order-picker-footer" style={{ gap: 8 }}>
+        <View style={styles.row}><Text style={{ color: c.secondary, fontSize: 13 }}>В заказе: {items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)} шт.</Text><Pressable disabled={saving} onPress={() => setPicking(false)} accessibilityRole="button" accessibilityLabel="Проверить заказ" style={{ paddingVertical: 5 }}><Text style={{ color: "#8B3DFF", fontSize: 14, fontWeight: "600" }}>Проверить заказ</Text></Pressable></View>
+        {quoting ? <Text style={{ color: c.secondary, fontSize: 12 }}>Считаем заказ…</Text> : quote && items.length && quote.total < quote.minimum ? <Text style={{ color: c.secondary, fontSize: 12 }}>Минимальная сумма — {money(quote.minimum)}</Text> : quote?.pendingPrices ? <Text style={{ color: c.secondary, fontSize: 12 }}>Сумма уточняется</Text> : null}
+        {error || saveError ? <View accessibilityRole="alert" style={{ gap: 5 }}><Text style={{ color: dark ? "#FFABA4" : "#B4233C", fontSize: 13 }}>{error || saveError}</Text><Pressable onPress={() => retry(n => n + 1)} accessibilityRole="button" accessibilityLabel="Пересчитать заказ"><Text style={{ color: "#8B3DFF", fontSize: 13, fontWeight: "600" }}>Пересчитать</Text></Pressable></View> : null}
+        <ActionButton label={`Создать заказ${quote && items.length && !quote.pendingPrices ? ` · ${money(quote.total)}` : ""}`} icon="checkmark-circle-outline" disabled={!canCreate} loading={saving} onPress={create} />
+      </View>} />
     </View> : null}
   </Screen>;
 }

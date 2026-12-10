@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, FlatList, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -20,7 +20,7 @@ type Variant = { id: number; name: string; imageUrl: string };
  * variants are asked for when the product has them. `priceType` — the customer's prices shown first.
  */
 export function ProductPicker({
-  open, title, onClose, onPick, priceType: initialPrice, actionLabel = "Добавить", chooseQuantity = true, customerId, keepOpen = false, maxQuantity = 100_000, inlineSelection,
+  open, title, onClose, onPick, priceType: initialPrice, actionLabel = "Добавить", chooseQuantity = true, customerId, keepOpen = false, maxQuantity = 100_000, inlineSelection, footer,
 }: {
   open: boolean;
   title: string;
@@ -32,6 +32,7 @@ export function ProductPicker({
   customerId?: number;
   keepOpen?: boolean;
   maxQuantity?: number;
+  footer?: ReactNode;
   inlineSelection?: {
     items: { id: number; variantName: string | null; quantity: string }[];
     onChange: (selection: Picked) => void;
@@ -235,6 +236,7 @@ export function ProductPicker({
             </Pressable>
           </View>
         ) : null}
+        {open && footer ? <View style={{ paddingHorizontal: desktop ? 32 : 16, paddingTop: 10, paddingBottom: insets.bottom + 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.blurTint === "dark" ? "#38234D" : "#E8DCF8" }}>{footer}</View> : null}
       </View>
     </Modal>
   );
