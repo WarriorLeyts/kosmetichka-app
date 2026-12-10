@@ -85,6 +85,7 @@ type Props = {
   /** picker: the card's button */
   actionLabel?: string;
   onAction?: (p: CatalogProduct) => void;
+  quantityControls?: (p: CatalogProduct) => ReactNode;
   busyId?: number | null;
   /** the scanned barcode matched exactly one product */
   onScanHit: (row: ProductRow) => void;
@@ -94,7 +95,7 @@ type Props = {
  * The customer app's catalog (categories with 3D icons, sub-filters, filters, sorting, search, card grid)
  * for staff: + price type selector, + barcode scanner. Used by the «Товары» tab and by ProductPicker.
  */
-export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actionLabel, onAction, busyId, onScanHit, customerId }: Props) {
+export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actionLabel, onAction, quantityControls, busyId, onScanHit, customerId }: Props) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
   const dark = c.blurTint === "dark";
@@ -185,10 +186,10 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
   const renderItem = useCallback(
     ({ item }: { item: CatalogProduct }) => (
       <View style={{ flex: 1 / columns, minWidth: 0 }}>
-        <CatalogCard product={item} priceType={priceType} onPress={onOpen} actionLabel={actionLabel} onAction={onAction} busy={busyId === item.id} />
+        <CatalogCard product={item} priceType={priceType} onPress={onOpen} actionLabel={actionLabel} onAction={onAction} busy={busyId === item.id} controls={quantityControls?.(item)} />
       </View>
     ),
-    [columns, priceType, onOpen, actionLabel, onAction, busyId]
+    [columns, priceType, onOpen, actionLabel, onAction, quantityControls, busyId]
   );
   const closeCats = useCallback(() => setCatOpen(false), []);
   const selectCat = useCallback((guid: string | null) => store.getState().set({ categoryGuid: guid }), [store]);

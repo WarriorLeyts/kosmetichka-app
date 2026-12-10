@@ -1,5 +1,5 @@
 import { ProductLabels } from "./ProductLabels";
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -23,6 +23,7 @@ type Props = {
   actionLabel?: string;
   onAction?: (p: CatalogProduct) => void;
   busy?: boolean;
+  controls?: ReactNode;
 };
 
 const PRICE_NAMES: Record<PriceType, string> = { franchise: "Франшиза", retail: "Розница", discount: "Скидка по карте", wholesale: "Опт", big_wholesale: "Крупный опт" };
@@ -33,7 +34,7 @@ const STOCK = {
 };
 
 /** Catalog grid card as in the customer app; staff see the chosen price type and the exact shop stock. */
-function CatalogCardBase({ product, priceType, onPress, actionLabel, onAction, busy }: Props) {
+function CatalogCardBase({ product, priceType, onPress, actionLabel, onAction, busy, controls }: Props) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const img = imageUrl(product.images?.[0]?.path, 480);
@@ -91,12 +92,13 @@ function CatalogCardBase({ product, priceType, onPress, actionLabel, onAction, b
       </View>
 
       <View style={{ flex: 1 }} />
-      {onAction ? (
+      {controls ?? (onAction ? (
         <Pressable
           disabled={busy}
           accessibilityRole="button"
           accessibilityLabel={actionLabel ?? "Добавить"}
-          onPress={() => {
+          onPress={e => {
+            e.stopPropagation();
             tap();
             onAction(product);
           }}
@@ -115,7 +117,7 @@ function CatalogCardBase({ product, priceType, onPress, actionLabel, onAction, b
             )}
           </LinearGradient>
         </Pressable>
-      ) : null}
+      ) : null)}
     </Pressable>
   );
 }
