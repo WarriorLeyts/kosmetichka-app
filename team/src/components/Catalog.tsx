@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, FlatList, Keyboard, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -123,6 +123,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
   const [brandOpen, setBrandOpen] = useState(false);
   const [scan, setScan] = useState(false);
   const [scanMsg, setScanMsg] = useState("");
+  const [toTop, setToTop] = useState(false);
   const reqId = useRef(0);
   const listRef = useRef<FlatList<CatalogProduct>>(null);
 
@@ -166,6 +167,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
   useEffect(() => {
     if (needMeta) return;
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
+    setToTop(false);
     load(1, "replace");
   }, [f.version, needMeta, load]);
 
@@ -357,6 +359,8 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          onScroll={e => setToTop(e.nativeEvent.contentOffset.y > 500)}
+          scrollEventThrottle={100}
           renderItem={renderItem}
           initialNumToRender={8}
           maxToRenderPerBatch={8}
@@ -387,6 +391,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
         />
       )}
 
+      {toTop && !error ? <Pressable accessibilityRole="button" accessibilityLabel="Наверх" onPress={() => { tap(); Keyboard.dismiss(); listRef.current?.scrollToOffset({ offset: 0, animated: true }); }} style={({ pressed }) => [styles.toTop, { bottom: desktop ? 28 : (tab ? tabSpace : insets.bottom) + 16, opacity: pressed ? 0.85 : 1 }]}><Ionicons name="arrow-up" size={24} color="#fff" /></Pressable> : null}
       <Sheet open={sortOpen} onClose={() => setSortOpen(false)} title="Сортировка">
         <SheetOptions
           options={SORT_OPTIONS}
@@ -406,6 +411,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
 }
 
 const styles = StyleSheet.create({
+  toTop: { position: "absolute", right: 18, width: 48, height: 48, borderRadius: 24, backgroundColor: VIOLET, alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(139,61,255,0.3)", zIndex: 5 },
   search: { flexDirection: "row", alignItems: "center", gap: 9, height: 52, borderRadius: 26, paddingLeft: 5, paddingRight: 5, marginHorizontal: 5 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 17, height: "100%" },
   round: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.08)" },

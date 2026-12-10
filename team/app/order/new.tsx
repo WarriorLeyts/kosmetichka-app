@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, ErrorState } from "@/components/kit";
 import { ProductPicker, type Picked } from "@/components/ProductPicker";
-import { get, request, json } from "@/api";
+import { get, request, json, imageUrl } from "@/api";
 import { useIOS } from "@/ios";
 import { money, plural } from "@/format";
 import { PRICE_LABELS } from "@/products";
 
 type Client = { id: number; name: string | null; companyName: string | null; phone: string | null; address?: string | null; priceType: string; manager?: string | null };
-type Item = { id: number; name: string; variantName: string | null; quantity: string };
+type Item = { id: number; name: string; variantName: string | null; quantity: string; imagePath: string | null };
 type Quote = { customer: Client; lines: { productId: number; variantName: string | null; quantity: number; price: number; total: number; discount: number; giftRole?: string }[]; total: number; discount: number; minimum: number; pendingPrices?: boolean; quoteToken: string | null; tier?: string };
 const label = (client: Client) => client.companyName || client.name || client.phone || `Клиент №${client.id}`;
 const key = (item: Pick<Item, "id" | "variantName">) => `${item.id}:${item.variantName ?? ""}`;
@@ -50,12 +51,12 @@ export default function CreateOrder() {
   }, [customerId, serialized, valid, revision]);
   const choose = (client: Client) => { if (client.id !== customerId) { addressEdited.current = false; setAddress(""); } setCustomer(client); setChoosing(false); };
   const add = (picked: Picked) => {
-    const selection = { id: picked.product.id, name: picked.product.name, variantName: picked.variant?.name ?? null, quantity: String(picked.quantity) };
+    const selection = { id: picked.product.id, name: picked.product.name, variantName: picked.variant?.name ?? null, quantity: String(picked.quantity), imagePath: picked.variant?.imageUrl || picked.product.imagePath };
     setItems(previous => previous.some(i => key(i) === key(selection)) ? previous.map(i => key(i) === key(selection) ? { ...i, quantity: String((Number(i.quantity) || 0) + picked.quantity) } : i) : [...previous, selection]);
   };
   const change = (item: Item, quantity: string) => setItems(previous => previous.map(i => key(i) === key(item) ? { ...i, quantity } : i));
   const setPickedQuantity = (picked: Picked) => {
-    const selection = { id: picked.product.id, name: picked.product.name, variantName: picked.variant?.name ?? null, quantity: String(picked.quantity) };
+    const selection = { id: picked.product.id, name: picked.product.name, variantName: picked.variant?.name ?? null, quantity: String(picked.quantity), imagePath: picked.variant?.imageUrl || picked.product.imagePath };
     setItems(previous => picked.quantity <= 0 ? previous.filter(i => key(i) !== key(selection)) : previous.some(i => key(i) === key(selection)) ? previous.map(i => key(i) === key(selection) ? selection : i) : [...previous, selection]);
   };
   const remove = (item: Item) => setItems(previous => previous.filter(i => key(i) !== key(item)));
@@ -65,7 +66,7 @@ export default function CreateOrder() {
     saveLock.current = true; setSaving(true); setError(""); setSaveError("");
     try {
       const result = await request<{ orderId: number }>("/api/team/orders/create", { method: "POST", body: json({ action: "create", customerId, items: bodyItems, quoteToken: quote.quoteToken, requestId: requestId.current, pickup, address, comment }) });
-      setItems([]); router.replace({ pathname: "/pick/[id]", params: { id: String(result.orderId) } });
+      setPicking(false); setItems([]); router.replace({ pathname: "/pick/[id]", params: { id: String(result.orderId) } });
     } catch (e) { setSaveError(e instanceof Error ? e.message : "Не удалось создать заказ"); if ([400, 409].includes((e as { status?: number }).status ?? 0)) retry(n => n + 1); }
     finally { saveLock.current = false; setSaving(false); }
   };
@@ -81,7 +82,10 @@ export default function CreateOrder() {
       {!items.length ? <Text style={{ color: c.secondary, paddingVertical: 15 }}>Добавьте товары из списка клиента</Text> : items.map(item => {
         const lines = quote?.lines.filter(l => l.productId === item.id && (l.variantName ?? null) === item.variantName) ?? [];
         const gifts = lines.filter(l => l.giftRole === "gift").reduce((n, l) => n + l.quantity, 0), total = lines.reduce((n, l) => n + l.total - l.discount, 0);
-        return <Card key={key(item)}><View style={styles.row}><Text style={{ color: c.label, fontSize: 15, fontWeight: "600", flex: 1 }}>{item.name}</Text><Pressable disabled={saving} onPress={() => remove(item)} accessibilityRole="button" accessibilityLabel={`Удалить: ${item.name}`} style={{ padding: 8 }}><Ionicons name="close" size={21} color={c.secondary} /></Pressable></View>
+        const photo = imageUrl(item.imagePath, 160);
+        return <Card key={key(item)}><View style={styles.itemHeader}>
+          <View style={styles.itemPhoto}>{photo ? <Image testID={`order-item-image-${key(item)}`} source={{ uri: photo }} style={{ width: "100%", height: "100%" }} contentFit="contain" accessibilityLabel={`Фото: ${item.name}`} /> : <Ionicons name="image-outline" size={25} color="#8E8E93" />}</View>
+          <Text style={{ color: c.label, fontSize: 15, fontWeight: "600", flex: 1, minWidth: 0 }}>{item.name}</Text><Pressable disabled={saving} onPress={() => remove(item)} accessibilityRole="button" accessibilityLabel={`Удалить: ${item.name}`} style={{ padding: 6 }}><Ionicons name="close" size={21} color={c.secondary} /></Pressable></View>
           {item.variantName ? <Text style={{ color: c.secondary, marginTop: 4 }}>{item.variantName}</Text> : null}
           {gifts > 0 ? <Text style={{ color: dark ? "#7CE5B3" : "#168155", marginTop: 7, fontWeight: "600" }}>{gifts} {plural(gifts, "товар", "товара", "товаров")} в подарок · 1+2</Text> : null}
           <View style={[styles.row, { marginTop: 12 }]}><View style={[styles.stepper, { backgroundColor: soft }]}>
@@ -100,7 +104,12 @@ export default function CreateOrder() {
         {quote.discount > 0 ? <Text style={{ color: dark ? "#7CE5B3" : "#168155", marginTop: 7 }}>Скидка по акции: {money(quote.discount)}</Text> : null}{quote.total < quote.minimum ? <Text style={{ color: c.secondary, marginTop: 8 }}>Минимальная сумма — {money(quote.minimum)}</Text> : null}</Card> : null}
       <ActionButton label="Создать заказ" icon="checkmark-circle-outline" disabled={!canCreate} loading={saving} onPress={create} />
       <Text style={{ color: c.secondary, fontSize: 12, textAlign: "center", marginBottom: 16 }}>Заказ появится у клиента и в разделе «Сборка»</Text>
-      <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" inlineSelection={{ items, onChange: setPickedQuantity }} />
+      <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" inlineSelection={{ items, onChange: setPickedQuantity }} footer={<View testID="order-picker-footer" style={{ gap: 8 }}>
+        <View style={styles.row}><Text style={{ color: c.secondary, fontSize: 13 }}>В заказе: {items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)} шт.</Text><Pressable disabled={saving} onPress={() => setPicking(false)} accessibilityRole="button" accessibilityLabel="Проверить заказ" style={{ paddingVertical: 5 }}><Text style={{ color: "#8B3DFF", fontSize: 14, fontWeight: "600" }}>Проверить заказ</Text></Pressable></View>
+        {quoting ? <Text style={{ color: c.secondary, fontSize: 12 }}>Считаем заказ…</Text> : quote && items.length && quote.total < quote.minimum ? <Text style={{ color: c.secondary, fontSize: 12 }}>Минимальная сумма — {money(quote.minimum)}</Text> : quote?.pendingPrices ? <Text style={{ color: c.secondary, fontSize: 12 }}>Сумма уточняется</Text> : null}
+        {error || saveError ? <View accessibilityRole="alert" style={{ gap: 5 }}><Text style={{ color: dark ? "#FFABA4" : "#B4233C", fontSize: 13 }}>{error || saveError}</Text><Pressable onPress={() => retry(n => n + 1)} accessibilityRole="button" accessibilityLabel="Пересчитать заказ"><Text style={{ color: "#8B3DFF", fontSize: 13, fontWeight: "600" }}>Пересчитать</Text></Pressable></View> : null}
+        <ActionButton label={`Создать заказ${quote && items.length && !quote.pendingPrices ? ` · ${money(quote.total)}` : ""}`} icon="checkmark-circle-outline" disabled={!canCreate} loading={saving} onPress={create} />
+      </View>} />
     </View> : null}
   </Screen>;
 }
@@ -124,6 +133,8 @@ function ClientChoice({ onChoose }: { onChoose: (client: Client) => void }) {
 }
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
+  itemHeader: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  itemPhoto: { width: 64, height: 64, borderRadius: 12, overflow: "hidden", backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
   input: { padding: 14, marginTop: 10, fontSize: 16, borderRadius: 14, minHeight: 48 },
   stepper: { flexDirection: "row", alignItems: "center", borderRadius: 18 },
   step: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
