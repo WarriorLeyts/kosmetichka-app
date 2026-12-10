@@ -42,6 +42,7 @@ export function toggleArrival(quick: Quick[], key: Quick): Quick[] {
 }
 
 export type CatalogQuery = {
+  forCustomer?: number;
   page?: number;
   search?: string;
   categoryGuids?: string[];
@@ -56,6 +57,7 @@ export type CatalogPage = { products: CatalogProduct[]; total: number; page: num
 
 export function fetchCatalog(q: CatalogQuery): Promise<CatalogPage> {
   const p = new URLSearchParams();
+  if (q.forCustomer) p.set("forCustomer", String(q.forCustomer));
   p.set("page", String(q.page ?? 1));
   if (q.search) p.set("search", q.search);
   q.categoryGuids?.forEach((g) => p.append("categoryGuid", g));

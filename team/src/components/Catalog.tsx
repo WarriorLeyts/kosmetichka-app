@@ -73,6 +73,7 @@ function SearchInput({ store }: { store: CatalogStore }) {
 }
 
 type Props = {
+  customerId?: number;
   store: CatalogStore;
   /** what is above the search: the tab header or the picker's title bar */
   top: ReactNode;
@@ -93,7 +94,7 @@ type Props = {
  * The customer app's catalog (categories with 3D icons, sub-filters, filters, sorting, search, card grid)
  * for staff: + price type selector, + barcode scanner. Used by the «Товары» tab and by ProductPicker.
  */
-export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actionLabel, onAction, busyId, onScanHit }: Props) {
+export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actionLabel, onAction, busyId, onScanHit, customerId }: Props) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
   const dark = c.blurTint === "dark";
@@ -135,7 +136,8 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
       if (mode === "refresh") setRefreshing(true);
       else setLoading(true);
       setError("");
-      const { typeQ, ...q } = queryOf(store.getState(), nextPage);
+      const { typeQ, ...baseQuery } = queryOf(store.getState(), nextPage);
+      const q = { ...baseQuery, ...(customerId ? { forCustomer: customerId } : {}) };
       try {
         let r = await fetchCatalog(q);
         // a site without the type filter returns everything — narrow by the main fragment instead
@@ -155,7 +157,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
         }
       }
     },
-    [store]
+    [store, customerId]
   );
 
   // reload whenever filters change; a category's subcategories come from the meta — wait for it then
@@ -225,7 +227,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
       {scanMsg ? <Text style={styles.scanMsg}>{scanMsg}</Text> : null}
 
       {/* which price the cards show */}
-      <View style={[styles.segment, { backgroundColor: fieldBg }, desktop && styles.segmentWide]} accessibilityRole="radiogroup" accessibilityLabel="Цены">
+      {!customerId ? <View style={[styles.segment, { backgroundColor: fieldBg }, desktop && styles.segmentWide]} accessibilityRole="radiogroup" accessibilityLabel="Цены">
         {PRICE_TYPES.map((t) => {
           const on = t === priceType;
           return (
@@ -244,6 +246,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
         })}
       </View>
 
+      : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
         <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
