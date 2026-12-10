@@ -2,13 +2,14 @@ import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
-import { Card, Empty, ErrorState, Loading } from "@/components/kit";
+import { ActionButton, Card, Empty, ErrorState, Loading } from "@/components/kit";
 import { useLoad } from "@/useLoad";
 import { get } from "@/api";
 import { date, time } from "@/format";
 import { useIOS } from "@/ios";
 import { useBadges } from "@/store/badges";
 import type { PickerOrderRow } from "@/types";
+import { useAuth } from "@/store/auth";
 
 const PROGRESS: Record<PickerOrderRow["progress"], { label: string; color: string; icon: keyof typeof Ionicons.glyphMap }> = {
   not_started: { label: "Не начат", color: "#64748B", icon: "ellipse-outline" },
@@ -20,6 +21,7 @@ const PROGRESS: Record<PickerOrderRow["progress"], { label: string; color: strin
 /** Сборка: every order in assembly, mine first (as /picker on the site). */
 export function PickerList({ tab }: { tab: boolean }) {
   const c = useIOS();
+  const canCreate = useAuth(s => s.user?.role === "admin" || s.user?.role === "manager");
   const setBadge = useBadges((s) => s.set);
   const { data, error, loading, reload } = useLoad(async () => {
     const r = await get<{ currentUserId: number; orders: PickerOrderRow[] }>("/api/team/picker/orders");
@@ -29,6 +31,7 @@ export function PickerList({ tab }: { tab: boolean }) {
 
   return (
     <Screen tab={tab} title="Сборка" onRefresh={reload}>
+      {canCreate ? <View style={{ marginBottom: 16 }}><ActionButton label="Собрать заказ" icon="add-circle-outline" onPress={() => router.push("/order/new")} /></View> : null}
       {loading && !data ? <Loading /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.orders.length === 0 ? (
         <Empty icon="basket-outline" text="Заказов на сборке нет" />
       ) : (

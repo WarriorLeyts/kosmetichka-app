@@ -19,7 +19,7 @@ type Variant = { id: number; name: string; imageUrl: string };
  * variants are asked for when the product has them. `priceType` — the customer's prices shown first.
  */
 export function ProductPicker({
-  open, title, onClose, onPick, priceType: initialPrice, actionLabel = "Добавить", chooseQuantity = true,
+  open, title, onClose, onPick, priceType: initialPrice, actionLabel = "Добавить", chooseQuantity = true, customerId, keepOpen = false, maxQuantity = 100_000,
 }: {
   open: boolean;
   title: string;
@@ -28,6 +28,9 @@ export function ProductPicker({
   priceType?: string | null;
   actionLabel?: string;
   chooseQuantity?: boolean;
+  customerId?: number;
+  keepOpen?: boolean;
+  maxQuantity?: number;
 }) {
   const c = useIOS();
   const insets = useSafeAreaInsets();
@@ -39,7 +42,7 @@ export function ProductPicker({
   const [pending, setPending] = useState<Omit<Picked, "quantity"> | null>(null);
   const [quantity, setQuantity] = useState("1");
   const amount = Number(quantity);
-  const validQuantity = /^\d+$/.test(quantity) && Number.isInteger(amount) && amount >= 1 && amount <= 100_000;
+  const validQuantity = /^\d+$/.test(quantity) && Number.isInteger(amount) && amount >= 1 && amount <= maxQuantity;
   const confirm = useCallback((selection: Omit<Picked, "quantity">) => {
     if (!chooseQuantity) {
       onPick({ ...selection, quantity: 1 });
@@ -99,7 +102,7 @@ export function ProductPicker({
         {title}
       </Text>
       <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Закрыть">
-        <Text style={styles.close}>Закрыть</Text>
+        <Text style={styles.close}>{keepOpen ? "Готово" : "Закрыть"}</Text>
       </Pressable>
     </View>
   );
@@ -111,6 +114,7 @@ export function ProductPicker({
           <View style={{ flex: 1, display: variantsFor || pending ? "none" : "flex" }}>
             <Catalog
               store={usePickerCatalog}
+              customerId={customerId}
               top={head}
               priceType={priceType}
               onPriceType={setPriceType}
@@ -179,12 +183,12 @@ export function ProductPicker({
                 <Ionicons name="remove" size={24} color="#8b3dff" />
               </Pressable>
               <TextInput value={quantity} onChangeText={setQuantity} keyboardType="number-pad" selectTextOnFocus maxLength={6} accessibilityLabel="Количество товара" style={{ width: 100, padding: 12, fontSize: 20, textAlign: "center", color: c.label, backgroundColor: c.cell, borderRadius: 12 }} />
-              <Pressable disabled={!validQuantity || amount >= 100_000} onPress={() => setQuantity(String(amount + 1))} accessibilityRole="button" accessibilityLabel="Увеличить количество" style={{ padding: 12, opacity: validQuantity && amount < 100_000 ? 1 : 0.4 }}>
+              <Pressable disabled={!validQuantity || amount >= maxQuantity} onPress={() => setQuantity(String(amount + 1))} accessibilityRole="button" accessibilityLabel="Увеличить количество" style={{ padding: 12, opacity: validQuantity && amount < maxQuantity ? 1 : 0.4 }}>
                 <Ionicons name="add" size={24} color="#8b3dff" />
               </Pressable>
             </View>
-            {!validQuantity ? <Text style={{ color: c.secondary }}>Укажите целое число от 1 до 100 000</Text> : null}
-            <Pressable disabled={!validQuantity} onPress={() => { tap(); onPick({ ...pending, quantity: amount }); }} accessibilityRole="button" style={{ padding: 16, borderRadius: 14, backgroundColor: "#8b3dff", opacity: validQuantity ? 1 : 0.4 }}>
+            {!validQuantity ? <Text style={{ color: c.secondary }}>Укажите целое число от 1 до {maxQuantity.toLocaleString("ru-RU")}</Text> : null}
+            <Pressable disabled={!validQuantity} onPress={() => { tap(); onPick({ ...pending, quantity: amount }); if (keepOpen) { setPending(null); setVariantsFor(null); } }} accessibilityRole="button" style={{ padding: 16, borderRadius: 14, backgroundColor: "#8b3dff", opacity: validQuantity ? 1 : 0.4 }}>
               <Text style={{ color: "#fff", textAlign: "center", fontSize: 17, fontWeight: "600" }}>{actionLabel}{validQuantity ? ` · ${amount} шт.` : ""}</Text>
             </Pressable>
           </View>
