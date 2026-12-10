@@ -180,6 +180,8 @@ export function ProductPicker({
             <FlatList
               key={inlineSelection ? (desktop ? "inline-v4" : "inline-v2") : desktop ? "v6" : "v3"}
               data={variants}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
               keyExtractor={(v) => String(v.id)}
               numColumns={inlineSelection ? (desktop ? 4 : 2) : desktop ? 6 : 3}
               contentContainerStyle={[{ paddingBottom: insets.bottom + 20 }, wrap, { paddingHorizontal: desktop ? 28 : 12 }]}
