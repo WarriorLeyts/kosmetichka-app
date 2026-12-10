@@ -54,6 +54,10 @@ export default function CreateOrder() {
     setItems(previous => previous.some(i => key(i) === key(selection)) ? previous.map(i => key(i) === key(selection) ? { ...i, quantity: String((Number(i.quantity) || 0) + picked.quantity) } : i) : [...previous, selection]);
   };
   const change = (item: Item, quantity: string) => setItems(previous => previous.map(i => key(i) === key(item) ? { ...i, quantity } : i));
+  const setPickedQuantity = (picked: Picked) => {
+    const selection = { id: picked.product.id, name: picked.product.name, variantName: picked.variant?.name ?? null, quantity: String(picked.quantity) };
+    setItems(previous => picked.quantity <= 0 ? previous.filter(i => key(i) !== key(selection)) : previous.some(i => key(i) === key(selection)) ? previous.map(i => key(i) === key(selection) ? selection : i) : [...previous, selection]);
+  };
   const remove = (item: Item) => setItems(previous => previous.filter(i => key(i) !== key(item)));
   const canCreate = !!quote?.quoteToken && items.length > 0 && valid && !quoting && quote.total >= quote.minimum && !saving;
   const create = async () => {
@@ -96,7 +100,7 @@ export default function CreateOrder() {
         {quote.discount > 0 ? <Text style={{ color: dark ? "#7CE5B3" : "#168155", marginTop: 7 }}>Скидка по акции: {money(quote.discount)}</Text> : null}{quote.total < quote.minimum ? <Text style={{ color: c.secondary, marginTop: 8 }}>Минимальная сумма — {money(quote.minimum)}</Text> : null}</Card> : null}
       <ActionButton label="Создать заказ" icon="checkmark-circle-outline" disabled={!canCreate} loading={saving} onPress={create} />
       <Text style={{ color: c.secondary, fontSize: 12, textAlign: "center", marginBottom: 16 }}>Заказ появится у клиента и в разделе «Сборка»</Text>
-      <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" />
+      <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" inlineSelection={{ items, onChange: setPickedQuantity }} />
     </View> : null}
   </Screen>;
 }

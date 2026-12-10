@@ -10,6 +10,7 @@ import { toRow, usePickerCatalog, type CatalogProduct } from "../catalog";
 import { useDesktop } from "../useDesktop";
 import { Catalog } from "./Catalog";
 import { tap } from "./ui";
+import { InlineQuantity } from "./InlineQuantity";
 
 export type Picked = { product: ProductRow; variant: { name: string; imageUrl: string } | null; quantity: number };
 type Variant = { id: number; name: string; imageUrl: string };
@@ -19,7 +20,7 @@ type Variant = { id: number; name: string; imageUrl: string };
  * variants are asked for when the product has them. `priceType` — the customer's prices shown first.
  */
 export function ProductPicker({
-  open, title, onClose, onPick, priceType: initialPrice, actionLabel = "Добавить", chooseQuantity = true, customerId, keepOpen = false, maxQuantity = 100_000,
+  open, title, onClose, onPick, priceType: initialPrice, actionLabel = "Добавить", chooseQuantity = true, customerId, keepOpen = false, maxQuantity = 100_000, inlineSelection,
 }: {
   open: boolean;
   title: string;
@@ -31,6 +32,10 @@ export function ProductPicker({
   customerId?: number;
   keepOpen?: boolean;
   maxQuantity?: number;
+  inlineSelection?: {
+    items: { id: number; variantName: string | null; quantity: string }[];
+    onChange: (selection: Picked) => void;
+  };
 }) {
   const c = useIOS();
   const insets = useSafeAreaInsets();
@@ -41,16 +46,24 @@ export function ProductPicker({
   const [busyId, setBusyId] = useState<number | null>(null);
   const [pending, setPending] = useState<Omit<Picked, "quantity"> | null>(null);
   const [quantity, setQuantity] = useState("1");
+  const [drafts, setDrafts] = useState<Record<string, number>>({});
+  const selectionKey = (id: number, variantName: string | null = null) => `${id}:${variantName ?? ""}`;
+  const selectedQuantity = (id: number, variantName: string | null = null) => Number(inlineSelection?.items.find(i => i.id === id && i.variantName === variantName)?.quantity) || 0;
+  const draftQuantity = (id: number, variantName: string | null = null) => drafts[selectionKey(id, variantName)] ?? drafts[selectionKey(id)] ?? 1;
   const amount = Number(quantity);
   const validQuantity = /^\d+$/.test(quantity) && Number.isInteger(amount) && amount >= 1 && amount <= maxQuantity;
-  const confirm = useCallback((selection: Omit<Picked, "quantity">) => {
+  const confirm = useCallback((selection: Omit<Picked, "quantity">, requestedQuantity = 1) => {
+    if (inlineSelection) {
+      inlineSelection.onChange({ ...selection, quantity: requestedQuantity });
+      return;
+    }
     if (!chooseQuantity) {
       onPick({ ...selection, quantity: 1 });
       return;
     }
     setQuantity("1");
     setPending(selection);
-  }, [chooseQuantity, onPick]);
+  }, [chooseQuantity, onPick, inlineSelection]);
   const cache = useRef(new Map<number, Variant[]>());
 
   useEffect(() => {
@@ -63,9 +76,9 @@ export function ProductPicker({
   }, [open, initialPrice]);
 
   const choose = useCallback(
-    async (row: ProductRow, knownNoVariants = false) => {
+    async (row: ProductRow, knownNoVariants = false, requestedQuantity = 1) => {
       if (knownNoVariants) {
-        confirm({ product: row, variant: null });
+        confirm({ product: row, variant: null }, requestedQuantity);
         return;
       }
       let list = cache.current.get(row.id);
@@ -82,7 +95,7 @@ export function ProductPicker({
         setBusyId(null);
         cache.current.set(row.id, list);
       }
-      if (list.length === 0) confirm({ product: row, variant: null });
+      if (list.length === 0) confirm({ product: row, variant: null }, requestedQuantity);
       else {
         setVariants(list);
         setVariantsFor(row);
@@ -90,9 +103,29 @@ export function ProductPicker({
     },
     [confirm]
   );
-  const pickProduct = useCallback((p: CatalogProduct) => choose(toRow(p)), [choose]);
+  const pickProduct = (p: CatalogProduct) => {
+    // Reopening an already selected card never adds an extra unit.
+    if (inlineSelection && selectedQuantity(p.id) > 0) return;
+    void choose(toRow(p), false, inlineSelection ? draftQuantity(p.id) : 1);
+  };
   // a scanned barcode: the admin row already says whether there are variants
-  const pickScanned = useCallback((row: ProductRow) => choose(row, !row.hasVariants), [choose]);
+  const pickScanned = (row: ProductRow) => choose(row, !row.hasVariants, inlineSelection ? selectedQuantity(row.id) + 1 : 1);
+  const inlineControls = (product: ProductRow, variant: Picked["variant"] = null) => {
+    const selected = selectedQuantity(product.id, variant?.name ?? null), id = selectionKey(product.id, variant?.name ?? null);
+    const value = selected || draftQuantity(product.id, variant?.name ?? null);
+    const name = variant ? `${product.name} · ${variant.name}` : product.name;
+    return <InlineQuantity name={name} quantity={value} selected={selected > 0} busy={busyId === product.id} maxQuantity={maxQuantity} actionLabel={actionLabel}
+      onChange={quantity => selected ? inlineSelection?.onChange({ product, variant, quantity }) : setDrafts(previous => ({ ...previous, [id]: quantity }))}
+      onAdd={() => variant ? confirm({ product, variant }, value) : void choose(product, false, value)} />;
+  };
+  const quantityControls = (p: CatalogProduct) => {
+    const total = inlineSelection?.items.filter(i => i.id === p.id).reduce((n, i) => n + (Number(i.quantity) || 0), 0) ?? 0;
+    const assortment = !!cache.current.get(p.id)?.length || !!inlineSelection?.items.some(i => i.id === p.id && i.variantName !== null);
+    return assortment ? <View style={{ marginTop: 10, gap: 7 }}>
+      {total ? <Text style={{ color: c.blurTint === "dark" ? "#7CE5B3" : "#168155", fontSize: 12, textAlign: "center", fontWeight: "600" }}>В заказе · {total} шт.</Text> : null}
+      <Pressable onPress={e => { e.stopPropagation(); tap(); void choose(toRow(p)); }} accessibilityRole="button" accessibilityLabel={`Выбрать виды: ${p.name}`} style={{ backgroundColor: "#8B3DFF", minHeight: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", padding: 6 }}><Text style={{ color: "#fff", fontSize: 14, fontWeight: "600" }}>Выбрать виды</Text></Pressable>
+    </View> : inlineControls(toRow(p));
+  };
 
   const wrap = desktop ? { width: "100%" as const, maxWidth: 1180, alignSelf: "center" as const, paddingHorizontal: 32 } : { paddingHorizontal: 16 };
 
@@ -121,6 +154,7 @@ export function ProductPicker({
               onOpen={pickProduct}
               actionLabel={actionLabel}
               onAction={pickProduct}
+              quantityControls={inlineSelection ? quantityControls : undefined}
               busyId={busyId}
               onScanHit={pickScanned}
             />
@@ -144,12 +178,18 @@ export function ProductPicker({
               </Text>
             </View>
             <FlatList
-              key={desktop ? "v6" : "v3"}
+              key={inlineSelection ? (desktop ? "inline-v4" : "inline-v2") : desktop ? "v6" : "v3"}
               data={variants}
               keyExtractor={(v) => String(v.id)}
-              numColumns={desktop ? 6 : 3}
+              numColumns={inlineSelection ? (desktop ? 4 : 2) : desktop ? 6 : 3}
               contentContainerStyle={[{ paddingBottom: insets.bottom + 20 }, wrap, { paddingHorizontal: desktop ? 28 : 12 }]}
-              renderItem={({ item: v }) => (
+              renderItem={({ item: v }) => inlineSelection ? (
+                <View style={[styles.variant, { flex: 1 / (desktop ? 4 : 2), backgroundColor: c.cell, alignItems: "stretch" }]}>
+                  <Image source={{ uri: v.imageUrl }} style={styles.variantImg} contentFit="contain" />
+                  <Text style={{ color: c.label, fontSize: 13, textAlign: "center" }} numberOfLines={2}>{v.name}</Text>
+                  {inlineControls(variantsFor, { name: v.name, imageUrl: v.imageUrl })}
+                </View>
+              ) : (
                 <Pressable
                   onPress={() => { tap(); confirm({ product: variantsFor, variant: { name: v.name, imageUrl: v.imageUrl } }); }}
                   accessibilityRole="button"
