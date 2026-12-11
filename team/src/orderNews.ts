@@ -9,7 +9,7 @@ import type { ChatMarks } from "./types";
 type News = { orders: ({ id: number } & ChatMarks)[] };
 
 /**
- * «Заказы» tab: orders where the customer wrote (a message, a confirmation, a change) and nobody
+ * «Заказы» tab: orders where the customer wrote (a message, request or change; no automatic confirmation) and nobody
  * answered or opened that chat on this device — the same rule as the «Новое сообщение» mark in the
  * list. Polls every 30 s while the app is open; badge key "ordersChat" (added to the pending count).
  */

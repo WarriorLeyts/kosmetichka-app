@@ -15,7 +15,8 @@ import { ManagerLine } from "@/components/ManagerLine";
 import { StatusTiles } from "@/components/OrdersSummary";
 import { STATUS_LABELS } from "@/orderStatus";
 import { clientName, managerLine, type OrderListItem, type OrdersPage } from "@/types";
-import { isUnread, useChatSeen } from "@/store/chatSeen";
+import { useChatSeen } from "@/store/chatSeen";
+import { OrderCustomerPreview } from "@/components/OrderCustomerPreview";
 import { useAuth } from "@/store/auth";
 import { OrderDateFilter } from "@/components/OrderDateFilter";
 import type { Period } from "@/components/PeriodFilter";
@@ -173,12 +174,7 @@ export default function Orders() {
             </Text>
             <Text style={styles.sum}>{money(o.total)}</Text>
           </View>
-          {isUnread(seen, o.id, o) ? (
-            <View style={[styles.issue, styles.msg]}>
-              <Ionicons name="chatbubble-ellipses" size={14} color="#C2185B" />
-              <Text style={[styles.issueText, { color: "#C2185B" }]}>Новое сообщение</Text>
-            </View>
-          ) : null}
+          <OrderCustomerPreview order={o} seen={seen} />
           {o.hasIssues ? (
             <View style={styles.issue}>
               <Ionicons name="warning" size={14} color="#B45309" />
@@ -225,7 +221,6 @@ const styles = StyleSheet.create({
   client: { fontSize: 15.5, fontWeight: "500", marginVertical: 6 },
   sum: { color: "#e82c87", fontWeight: "700", fontSize: 16, flexShrink: 0 },
   issue: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8, alignSelf: "flex-start", backgroundColor: "#FFF4E5", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
-  msg: { backgroundColor: "#FDE7F1" },
   ok: { backgroundColor: "#E7F6EC" },
   issueText: { color: "#B45309", fontSize: 12.5, fontWeight: "600" },
 });

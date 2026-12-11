@@ -36,7 +36,13 @@ export type OrderListItem = {
   customerConfirmed?: boolean;
 } & ChatMarks;
 /** newest customer / staff message in the order's customer chat («Новое сообщение» marks) */
-export type ChatMarks = { lastCustomerMessageId?: number | null; lastCustomerMessageAt?: string | null; lastStaffMessageId?: number | null };
+export type CustomerActivity = {
+  id: number; createdAt: string;
+  kind: "text" | "image" | "video" | "audio" | "file" | "question" | "change" | "product-request";
+  text: string;
+  product?: { name: string; variantName: string | null; quantity: number; added: boolean };
+};
+export type ChatMarks = { lastCustomerMessageId?: number | null; lastCustomerMessageAt?: string | null; lastStaffMessageId?: number | null; customerActivity?: CustomerActivity[]; customerActivityLimit?: number };
 export type OrdersPage = Paging & {
   orders: OrderListItem[];
   filters: { date: string; dateFrom?: string; dateTo?: string; businessToday: string; customer: string; status: string; customerType?: string };
