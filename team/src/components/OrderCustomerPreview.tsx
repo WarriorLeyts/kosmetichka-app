@@ -24,23 +24,26 @@ export function unreadOrderActivity(orderId: number, marks: ChatMarks, seen: See
   return (marks.customerActivity ?? []).filter(m => m.id > cutoff && Date.parse(m.createdAt) >= seen.since).sort((a, b) => b.id - a.id);
 }
 
-/** Approved design: separate text and product-request blocks can coexist in the same order. */
+/** Keep customer context visible after reading; unread state only controls the new-message labels. */
 export function OrderCustomerPreview({ order, seen }: { order: { id: number } & ChatMarks; seen: Seen }) {
   const c = useIOS(), dark = c.blurTint === "dark";
-  if (!isUnread(seen, order.id, order)) return null;
-  const activity = unreadOrderActivity(order.id, order, seen);
+  const activity = [...(order.customerActivity ?? [])].sort((a, b) => b.id - a.id);
+  const unread = unreadOrderActivity(order.id, order, seen);
+  const unreadMessages = unread.filter(m => m.kind !== "product-request");
+  const unreadRequests = unread.filter(m => m.kind === "product-request" && m.product && !m.product.added);
+  const legacyUnread = !order.customerActivity && isUnread(seen, order.id, order);
   const messages = activity.filter(m => m.kind !== "product-request");
   const requests = activity.filter(m => m.kind === "product-request" && m.product && !m.product.added);
   const latest = messages[0];
-  if (order.customerActivity && !latest && !requests.length) return null;
+  if (!latest && !requests.length && !legacyUnread) return null;
   const pink = dark ? "#FF8ABD" : "#C2185B", violet = dark ? "#C29AFF" : "#843BDE";
   const count = (n: number) => `${n}${order.customerActivityLimit && n >= order.customerActivityLimit ? "+" : ""}`;
   return <View testID={`order-customer-preview-${order.id}`} style={{ gap: 9, marginTop: 11 }}>
-    {latest || !order.customerActivity ? <View style={[styles.box, { backgroundColor: dark ? "#4A2138" : "#FCE8F1" }]}>
+    {latest || legacyUnread ? <View style={[styles.box, { backgroundColor: dark ? "#4A2138" : "#FCE8F1" }]}>
       <View style={styles.header}><View style={styles.label}>
         <Ionicons name={latest ? LABELS[latest.kind].icon : "chatbubble-ellipses"} size={15} color={pink} />
         <Text style={[styles.title, { color: pink }]}>{latest ? LABELS[latest.kind].title : "Новое сообщение"}</Text>
-        {messages.length > 1 ? <Text accessibilityLabel={`${count(messages.length)} сообщений`} style={[styles.count, { color: pink, backgroundColor: c.cell }]}>{count(messages.length)}</Text> : null}
+        {unreadMessages.length ? <Text testID={`order-message-new-${order.id}`} accessibilityLabel={`Новых сообщений: ${count(unreadMessages.length)}`} style={[styles.count, { color: pink, backgroundColor: c.cell }]}>{unreadMessages.length > 1 ? `Новых: ${count(unreadMessages.length)}` : "Новое"}</Text> : null}
       </View>{latest ? <Text style={[styles.time, { color: c.secondary }]}>{time(latest.createdAt)}</Text> : null}</View>
       {latest ? <Text numberOfLines={2} style={[styles.body, { color: c.label }]}>{latest.text}</Text> : null}
     </View> : null}
@@ -48,6 +51,7 @@ export function OrderCustomerPreview({ order, seen }: { order: { id: number } & 
       <View style={styles.header}><View style={styles.label}>
         <Ionicons name="bag-add-outline" size={15} color={violet} /><Text style={[styles.title, { color: violet }]}>Просит добавить</Text>
         {requests.length > 1 ? <Text style={[styles.count, { color: violet, backgroundColor: c.cell }]}>{count(requests.length)}</Text> : null}
+        {unreadRequests.length ? <Text testID={`order-request-new-${order.id}`} style={[styles.count, { color: violet, backgroundColor: c.cell }]}>Новое</Text> : null}
       </View><Text style={[styles.time, { color: c.secondary }]}>{time(requests[0].createdAt)}</Text></View>
       <View style={{ gap: 6, marginTop: 8 }}>{requests.slice(0, 3).map(request => <View key={request.id} style={styles.product}>
         <Text numberOfLines={2} style={[styles.productName, { color: c.label }]}>{request.product!.name}{request.product!.variantName ? ` · ${request.product!.variantName}` : ""}</Text>
