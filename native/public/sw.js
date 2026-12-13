@@ -44,3 +44,32 @@ self.addEventListener("notificationclick", (e) => {
     })
   );
 });
+
+// Intercept only storefront home navigations. Never replay a checkout or API call.
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.mode !== "navigate" || request.method !== "GET" || url.origin !== self.location.origin || url.pathname !== "/" || url.search) return;
+  event.respondWith((async () => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 9000);
+      try {
+        const response = await fetch(request, { signal: controller.signal });
+        if (![502, 503, 504].includes(response.status)) return response;
+      } catch {
+        // A VPN reconnect can interrupt the first request.
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (!attempt) await new Promise(resolve => setTimeout(resolve, 900));
+    }
+    return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Косметичка</title>
+      <body style="margin:0;display:grid;place-content:center;min-height:100vh;text-align:center;background:#f8f3ff;color:#28183b;font:16px system-ui">
+      <b style="color:#782ce6;letter-spacing:3px;font-size:21px">КОСМЕТИЧКА</b>
+      <p style="padding:0 24px">Не удалось подключиться к магазину.<br>Проверьте интернет и попробуйте ещё раз.</p>
+      <a style="color:#7629df;padding:16px" href="/">Повторить подключение</a>
+      <script>window.addEventListener("online",function(){ location.reload(); },{once:true})</script></body></html>`,
+      {status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+  })());
+});

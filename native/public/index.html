@@ -117,8 +117,49 @@
 
   <body>
     <noscript>
-      You need to enable JavaScript to run this app.
+      Включите JavaScript, чтобы открыть магазин.<style>#store-start{display:none!important}</style>
     </noscript>
     <div id="root"></div>
+    <div id="store-start" role="status" style="position:fixed;inset:0;display:grid;place-content:center;background:linear-gradient(140deg,#fff3fa,#f3efff);text-align:center;color:#291942;font:16px system-ui;padding:24px">
+      <b style="color:#782ce6;letter-spacing:3px;font-size:21px">КОСМЕТИЧКА</b>
+      <p>Открываем магазин…</p>
+      <button hidden style="background:#782ce6;color:white;font:inherit;border:0;border-radius:28px;padding:14px 28px">Попробовать снова</button>
+    </div>
+    <script>
+      (function () {
+        var panel = document.getElementById("store-start");
+        var root = document.getElementById("root");
+        var button = panel.querySelector("button");
+        button.onclick = function () { location.reload(); };
+        var retried = false;
+        function slow() {
+          panel.querySelector("p").textContent = "Загрузка занимает больше времени, чем обычно. Проверьте соединение.";
+          button.hidden = false;
+        }
+        var timer = setTimeout(slow, 10000);
+        function failed(e) {
+          var script = e.target;
+          if (!script || script.tagName !== "SCRIPT" || script.src.indexOf(location.origin + "/_expo/static/js/web/entry-") !== 0) return;
+          if (retried) return slow();
+          retried = true;
+          setTimeout(function () {
+            if (!panel.isConnected) return;
+            var retry = document.createElement("script");
+            retry.src = script.src;
+            document.body.appendChild(retry);
+          }, 1200);
+        }
+        window.addEventListener("error", failed, true);
+        var observer = new MutationObserver(function () {
+          if (!root.firstElementChild) return;
+          observer.disconnect();
+          window.removeEventListener("error", failed, true);
+          clearTimeout(timer);
+          panel.remove();
+        });
+        observer.observe(root, { childList: true });
+        if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+      })();
+    </script>
   </body>
 </html>
