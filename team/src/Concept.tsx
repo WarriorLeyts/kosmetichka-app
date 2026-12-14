@@ -214,6 +214,34 @@ function summary(o: Order) {
   return money(sum) + " + позиции без цены";
 }
 const purple = "#832aff";
+function OrderStatus({ order }: { order: Order }) {
+  const [label, color, backgroundColor] = order.paid
+    ? ["Чек проведён", "#08683b", "#d9f8e7"]
+    : order.status === "hold"
+      ? ["Отложено", "#904200", "#fff0d4"]
+      : order.status === "done"
+        ? ["Ждёт кассу", "#164ea3", "#e0edff"]
+        : ["На сборке", "#6922b5", "#f0e4ff"];
+  return (
+    <View style={[s.row, { flexWrap: "wrap" }]}>
+      <Text
+        style={{
+          color,
+          backgroundColor,
+          fontSize: 14,
+          fontWeight: "700",
+          paddingHorizontal: 12,
+          paddingVertical: 7,
+          borderRadius: 12,
+          overflow: "hidden",
+        }}
+      >
+        {label}
+      </Text>
+      <Text style={{ color: "#70657e", fontSize: 13 }}>{order.date}</Text>
+    </View>
+  );
+}
 function ProductPhoto({ path }: { path?: string }) {
   const [failed, fail] = useState(false);
   const url = imageUrl(path, 320);
@@ -979,16 +1007,7 @@ export function Concept({
                     <Text style={s.name}>
                       {orderLabel(o)} · {o.name}
                     </Text>
-                    <Text>
-                      {o.paid
-                        ? "Чек проведён"
-                        : o.status === "hold"
-                          ? "Отложен"
-                          : o.status === "done"
-                            ? "Ждёт кассу"
-                            : "В сборке"}{" "}
-                      · {o.date}
-                    </Text>
+                    <OrderStatus order={o} />
                     <Text>
                       {o.discount ? "По карте" : "Розница"} · {summary(o)}
                     </Text>
