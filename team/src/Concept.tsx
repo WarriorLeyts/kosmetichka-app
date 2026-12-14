@@ -42,6 +42,7 @@ type Order = {
   discount: boolean;
   status: "draft" | "hold" | "done";
   paid: boolean;
+  paymentMethod?: "cash" | "terminal";
   date: string;
   version: string;
   base?: string;
@@ -282,6 +283,14 @@ function summary(o: Order) {
   return money(sum) + " + позиции без цены";
 }
 const purple = "#832aff";
+function PaymentLabel({ order }: { order: Order }) {
+  if (order.status !== "done" || !order.paymentMethod) return null;
+  return (
+    <Text style={{ color: "#6820b1", fontSize: 16, fontWeight: "700" }}>
+      Оплата · {order.paymentMethod === "cash" ? "Наличные" : "Терминал"}
+    </Text>
+  );
+}
 function OrderStatus({ order }: { order: Order }) {
   const [label, color, backgroundColor] = order.paid
     ? ["Чек проведён", "#08683b", "#d9f8e7"]
@@ -802,6 +811,7 @@ export function Concept({
           if (r.conflicts.includes(o.id)) {
             const id = randomId();
             msg("Заказ изменён на другой кассе. Ваша копия отложена.");
+            setPaymentOpen(false);
             edit(null);
             go("orders");
             return {
@@ -963,6 +973,7 @@ export function Concept({
   }
   const list = page === "catalog" || page === "pick";
   const line = order?.lines[index];
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const ready = !!order?.name.trim() && !!order.lines.length;
   const [pending, pick] = useState<Product | null>(null),
     [seller, typeSeller] = useState(""),
@@ -1101,6 +1112,7 @@ export function Concept({
                       {orderLabel(o)} · {o.name}
                     </Text>
                     <OrderStatus order={o} />
+                    <PaymentLabel order={o} />
                     <Text>
                       {o.discount ? "По карте" : "Розница"} · {summary(o)}
                     </Text>
@@ -1278,10 +1290,7 @@ export function Concept({
                       )}
                       {button(
                         "Завершить корзину",
-                        () => {
-                          update({ ...order, status: "done" });
-                          navigate("cash");
-                        },
+                        () => setPaymentOpen(true),
                         true,
                         !ready,
                       )}
@@ -1291,6 +1300,7 @@ export function Concept({
                       <Text>
                         {order.name} · Товар {index + 1} из {order.lines.length}
                       </Text>
+                      <PaymentLabel order={order} />
                       <View style={s.box}>
                         {productHeading(line.d)}
                         {line.d[4].startsWith("ref-") ? (
@@ -1327,6 +1337,14 @@ export function Concept({
                         </Text>
                       ))}
                       <Text style={s.title}>{summary(order)}</Text>
+                      <PaymentLabel order={order} />
+                      {!order.paid &&
+                        button(
+                          order.paymentMethod
+                            ? "Изменить способ оплаты"
+                            : "Выбрать способ оплаты",
+                          () => setPaymentOpen(true),
+                        )}
                       {button("Вернуться к штрихкодам", () => navigate("cash"))}
                       {button(
                         "Чек проведён",
@@ -1335,7 +1353,7 @@ export function Concept({
                           navigate("orders");
                         },
                         true,
-                        order.paid,
+                        order.paid || !order.paymentMethod,
                       )}
                     </>
                   )}
@@ -1388,6 +1406,87 @@ export function Concept({
             );
           })}
         </View>
+        {paymentOpen && order && !order.paid && (
+          <Modal
+            transparent
+            visible
+            animationType="fade"
+            onRequestClose={() => setPaymentOpen(false)}
+          >
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                backgroundColor: "#20163388",
+                padding: 16,
+              }}
+            >
+              <View style={[s.box, { width: "100%", maxWidth: 460, gap: 16 }]}>
+                <Text style={s.title}>Способ оплаты</Text>
+                <Text
+                  style={{ fontWeight: "600", color: "#584568", fontSize: 16 }}
+                >
+                  {summary(order)}
+                </Text>
+                <View style={s.row}>
+                  {(["cash", "terminal"] as const).map((method) => (
+                    <Pressable
+                      key={method}
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setPaymentOpen(false);
+                        update({
+                          ...order,
+                          status: "done",
+                          paymentMethod: method,
+                        });
+                        if (page === "edit") navigate("cash");
+                      }}
+                      style={({ pressed }) => ({
+                        flex: 1,
+                        minHeight: 96,
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: 8,
+                        borderRadius: 18,
+                        backgroundColor: pressed ? "#e6d3ff" : "#f5eeff",
+                        borderWidth: 1,
+                        borderColor:
+                          order.paymentMethod === method ? purple : "#e4d3ff",
+                      })}
+                    >
+                      <Ionicons
+                        name={
+                          method === "cash" ? "cash-outline" : "card-outline"
+                        }
+                        color={purple}
+                        size={29}
+                      />
+                      <Text
+                        style={{
+                          fontWeight: "700",
+                          color: "#6820b1",
+                          fontSize: 16,
+                        }}
+                      >
+                        {method === "cash" ? "Наличные" : "Терминал"}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Pressable
+                  onPress={() => setPaymentOpen(false)}
+                  style={{ alignItems: "center", paddingVertical: 10 }}
+                >
+                  <Text style={{ fontWeight: "600", color: "#70657e" }}>
+                    Отмена
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </Modal>
+        )}
         {pending && (
           <Modal
             transparent
