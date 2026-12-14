@@ -64,28 +64,50 @@ type Result = {
 };
 const storage = "concept-team-1";
 const randomId = () => Math.floor(Math.random() * 900000000) + 100000000;
+function orderDate(now = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
 async function request(data: Data): Promise<Result> {
-  const abort = new AbortController(),
-    timer = setTimeout(() => abort.abort(), 45000);
-  try {
-    const res = await fetch("https://team.kosmetichka-opt.ru/concept/sync", {
-      method: "POST",
-      credentials: "omit",
-      headers: { "X-Concept": data.key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        fullCatalog: true,
-        allowIncomplete: true,
-        version: data.version,
-        pending: data.orders.filter((o) => o.dirty),
-      }),
-      signal: abort.signal,
-    });
-    if (res.status === 401) throw Error("Неверный пароль");
-    if (!res.ok) throw Error("Не удалось обновить заказы");
-    return await res.json();
-  } finally {
-    clearTimeout(timer);
+  const options: RequestInit = {
+    method: "POST",
+    credentials: "omit",
+    headers: { "X-Concept": data.key, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fullCatalog: true,
+      allowIncomplete: true,
+      version: data.products.length ? data.version : undefined,
+      pending: data.orders
+        .filter((o) => o.dirty)
+        .map((o) => ({
+          ...o,
+          date: o.date
+            .replace(/[\u00a0\u202f]/g, " ")
+            .replace(/\s*г\./g, "")
+            .replace(/[\u200e\u200f]/g, ""),
+        })),
+    }),
+  };
+  const endpoints = [
+    "https://kosmetichka-opt.ru/api/team/concept/sync",
+    "https://team.kosmetichka-opt.ru/concept/sync",
+  ];
+  for (const endpoint of endpoints) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 30000);
+    try {
+      const res = await fetch(endpoint, { ...options, signal: abort.signal });
+      if (res.status === 401) throw Error("Неверный пароль");
+      if (res.ok) return await res.json();
+      if (res.status === 400) break;
+    } catch (error) {
+      if (error instanceof Error && error.message === "Неверный пароль")
+        throw error;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw Error("Не удалось обновить заказы");
 }
 const web = Platform.OS === "web";
 async function restoreLegacy(): Promise<Data | null> {
@@ -339,6 +361,8 @@ function ProductPhoto({ path }: { path?: string }) {
   );
 }
 function Grid({
+  retry,
+  loading,
   products,
   search,
   query,
@@ -348,6 +372,8 @@ function Grid({
   start,
   time,
 }: {
+  retry: () => void;
+  loading: boolean;
   products: Product[];
   search: string;
   query: (v: string) => void;
@@ -492,13 +518,26 @@ function Grid({
         keyExtractor={(d) => d[4]}
         ListHeaderComponent={
           <Text style={{ color: "#766980", fontSize: 12, marginBottom: 8 }}>
-            {time ? "Цены на " + time : "Каталог пока пуст"}
+            {products.length && time ? "Цены на " + time : ""}
           </Text>
         }
         ListEmptyComponent={
           <View style={s.box}>
-            <Text>Товары не найдены</Text>
-            {chip("Сбросить поиск и фильтры", reset)}
+            {products.length ? (
+              <>
+                <Text>Товары не найдены</Text>
+                {chip("Сбросить поиск и фильтры", reset)}
+              </>
+            ) : loading ? (
+              <Text>Загружаем каталог…</Text>
+            ) : (
+              <>
+                <Text>
+                  Каталог не загрузился. Проверьте подключение к интернету.
+                </Text>
+                {chip("Загрузить каталог", retry)}
+              </>
+            )}
           </View>
         }
         renderItem={({ item: d }) => {
@@ -787,12 +826,26 @@ export function Concept({
       msg("Не удалось сохранить на телефоне. Проверьте память."),
     );
   }
+  const [loadingCatalog, loading] = useState(!initial.products.length);
   async function sync() {
     if (busy.current || !active.current) return;
     busy.current = true;
-    const sent = ref.current;
     try {
+      if (!ref.current.products.length) {
+        loading(true);
+        const fresh = await request({
+          key: ref.current.key,
+          products: [],
+          orders: [],
+        });
+        if (!active.current) return;
+        if (!fresh.catalog?.products?.length) throw Error("Нет каталога");
+        save({ ...ref.current, ...fresh.catalog, storeName: fresh.storeName });
+        loading(false);
+      }
+      const sent = ref.current;
       const r = await request(sent);
+      if (r.catalog && !r.catalog.products?.length) delete r.catalog;
       if (!active.current) return;
       connected(true);
       if (
@@ -867,6 +920,7 @@ export function Concept({
         exit();
       }
     } finally {
+      loading(false);
       busy.current = false;
     }
   }
@@ -874,8 +928,10 @@ export function Concept({
     active.current = true;
     void sync();
     const timer = setInterval(sync, 12000);
+    if (web) window.addEventListener("online", sync);
     return () => {
       active.current = false;
+      if (web) window.removeEventListener("online", sync);
       clearInterval(timer);
     };
   }, []);
@@ -897,7 +953,7 @@ export function Concept({
     const next = {
       ...o,
       number: prev?.number ?? o.number,
-      date: new Date().toLocaleString("ru-RU"),
+      date: orderDate(),
       dirty: true,
       base:
         prev?.version === o.version
@@ -1064,6 +1120,8 @@ export function Concept({
         {list ? (
           <>
             <Grid
+              retry={() => void sync()}
+              loading={loadingCatalog}
               key={scanKey}
               products={data.products}
               time={data.time}
