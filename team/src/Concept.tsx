@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
+  Platform,
   Modal,
   Pressable,
   Text,
@@ -13,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import { cache } from "./conceptCache";
 import { Scanner } from "./components/Scanner";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -84,7 +86,8 @@ async function request(data: Data): Promise<Result> {
     clearTimeout(timer);
   }
 }
-export async function restore(): Promise<Data | null> {
+const web = Platform.OS === "web";
+async function restoreLegacy(): Promise<Data | null> {
   const value = await AsyncStorage.getItem(storage);
   if (!value) return null;
   const meta = JSON.parse(value);
@@ -92,9 +95,27 @@ export async function restore(): Promise<Data | null> {
   const rows = await AsyncStorage.multiGet(
     Array.from({ length: meta.parts }, (_, i) => storage + ":" + i),
   );
-  if (rows.some(([, v]) => !v)) throw Error("Не удалось восстановить каталог");
+  if (rows.some(([, v]) => !v))
+    return { ...meta, products: [], version: undefined };
   return { ...meta, products: rows.flatMap(([, v]) => JSON.parse(v!)) };
 }
+export async function restore(): Promise<Data | null> {
+  if (web) {
+    const pair = await cache("get").catch(() => null);
+    if (pair?.[0]) {
+      const meta = JSON.parse(pair[0]);
+      if (!meta.key) return null;
+      needsCatalog = !pair[1];
+      return pair[1]
+        ? { ...meta, products: JSON.parse(pair[1]) }
+        : { ...meta, version: undefined, products: [] };
+    }
+  }
+  const old = await restoreLegacy();
+  if (old && web) await persistCatalog(old, true).catch(() => {});
+  return old;
+}
+let needsCatalog = true;
 let queue = Promise.resolve();
 function persistCatalog(data: Data, refresh: boolean) {
   const { products, ...meta } = data;
@@ -102,6 +123,22 @@ function persistCatalog(data: Data, refresh: boolean) {
   queue = queue
     .catch(() => {})
     .then(async () => {
+      if (web) {
+        const full = refresh || needsCatalog;
+        try {
+          await cache(
+            "save",
+            JSON.stringify(meta),
+            full ? JSON.stringify(products) : undefined,
+          );
+          needsCatalog = false;
+          if (full) await clearLegacy().catch(() => {});
+        } catch (e) {
+          needsCatalog = true;
+          throw e;
+        }
+        return;
+      }
       const items: [string, string][] = [
         [storage, JSON.stringify({ ...meta, parts })],
       ];
@@ -117,6 +154,10 @@ function persistCatalog(data: Data, refresh: boolean) {
 }
 async function clearLocal() {
   await queue.catch(() => {});
+  if (web) await cache("clear").catch(() => {});
+  await clearLegacy();
+}
+async function clearLegacy() {
   const keys = await AsyncStorage.getAllKeys();
   await AsyncStorage.multiRemove(
     keys.filter((k) => k === storage || k.startsWith(storage + ":")),
@@ -125,8 +166,17 @@ async function clearLocal() {
 export async function signIn(key: string) {
   const r = await request({ key, products: [], orders: [] });
   const pending: Order[] = JSON.parse(
-    (await AsyncStorage.getItem("concept-unsent")) || "[]",
+    (await AsyncStorage.getItem("concept-unsent").catch(() => null)) || "[]",
   );
+  if (web) {
+    const pair = await cache("get").catch(() => null);
+    if (pair?.[0]) {
+      const old = JSON.parse(pair[0]);
+      for (const row of old.orders || [])
+        if (row.dirty && !pending.some((x) => x.id === row.id))
+          pending.push(row);
+    }
+  }
   const data = {
     key,
     products: r.catalog?.products || [],
@@ -138,7 +188,12 @@ export async function signIn(key: string) {
       ...r.orders.filter((o) => !pending.some((x) => x.id === o.id)),
     ],
   };
-  await persistCatalog(data, true);
+  try {
+    await persistCatalog(data, true);
+  } catch (e) {
+    if (!web) throw e;
+    return data;
+  }
   if (pending.length) await AsyncStorage.removeItem("concept-unsent");
   return data;
 }
@@ -694,7 +749,11 @@ export function Concept({
     [scan, camera] = useState(false),
     [index, at] = useState(0),
     [order, edit] = useState<Order | null>(null),
-    [notice, msg] = useState(""),
+    [notice, msg] = useState(
+      web && needsCatalog
+        ? "Нет места для офлайн-копии. Не закрывайте страницу до отправки заказов."
+        : "",
+    ),
     [online, connected] = useState(false);
   const photos = useMemo(
     () => new Map(data.products.map((d) => [d[4], d[8]])),
@@ -777,9 +836,24 @@ export function Concept({
         active.current = false;
         await queue.catch(() => {});
         const unsent = ref.current.orders.filter((o) => o.dirty);
-        if (unsent.length)
-          await AsyncStorage.setItem("concept-unsent", JSON.stringify(unsent));
-        await clearLocal();
+        if (web && unsent.length) {
+          try {
+            await cache("save", JSON.stringify({ orders: unsent }), "[]");
+            await clearLegacy();
+          } catch {
+            msg(
+              "Не удалось сохранить заказы. Освободите место и повторите вход.",
+            );
+            return;
+          }
+        } else {
+          if (unsent.length)
+            await AsyncStorage.setItem(
+              "concept-unsent",
+              JSON.stringify(unsent),
+            );
+          await clearLocal();
+        }
         exit();
       }
     } finally {
