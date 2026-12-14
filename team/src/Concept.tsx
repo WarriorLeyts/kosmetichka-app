@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
+  Modal,
   Pressable,
   Text,
   TextInput,
@@ -14,6 +15,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { sha256 } from "js-sha256";
 import { Scanner } from "./components/Scanner";
 
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { imageUrl } from "./api";
 type Product = [
   string,
   string,
@@ -23,6 +27,10 @@ type Product = [
   number?,
   string?,
   string?,
+  string?,
+  string?,
+  number?,
+  number?,
 ];
 type Order = {
   id: number;
@@ -204,6 +212,522 @@ function summary(o: Order) {
   if (!known.length) return "Итог уточнить на кассе";
   return money(sum) + " + позиции без цены";
 }
+const purple = "#832aff";
+const sorts = [
+  "Популярные",
+  "Сначала дешевле",
+  "Сначала дороже",
+  "По названию",
+];
+function ProductPhoto({ path }: { path?: string }) {
+  const [failed, fail] = useState(false);
+  const url = imageUrl(path, 320);
+  return url && !failed ? (
+    <Image
+      source={{ uri: url }}
+      recyclingKey={path}
+      cachePolicy="memory-disk"
+      onError={() => fail(true)}
+      style={{ width: "100%", height: "100%" }}
+      contentFit="contain"
+    />
+  ) : (
+    <View style={{ alignItems: "center", gap: 6 }}>
+      <Ionicons name="image-outline" size={32} color="#c7b9da" />
+      <Text style={{ color: "#867692", fontSize: 12 }}>Нет фото</Text>
+    </View>
+  );
+}
+function Grid({
+  products,
+  search,
+  query,
+  scanButton,
+  order,
+  qty,
+  start,
+  time,
+}: {
+  products: Product[];
+  search: string;
+  query: (v: string) => void;
+  scanButton: React.ReactNode;
+  order: Order | null;
+  qty: (d: Product) => React.ReactNode;
+  start: (d: Product) => void;
+  time?: string;
+}) {
+  const [brand, B] = useState(""),
+    [category, C] = useState(""),
+    [sort, S] = useState(0),
+    [quick, Q] = useState(0),
+    [stock, T] = useState(false),
+    [panel, P] = useState(""),
+    [find, F] = useState(""),
+    [fav, A] = useState<string[]>([]),
+    [liked, L] = useState(false);
+  const list = useRef<FlatList<Product>>(null);
+  useEffect(() => {
+    AsyncStorage.getItem("concept-favorites")
+      .then((v) => {
+        if (v) A(JSON.parse(v));
+      })
+      .catch(() => {});
+  }, []);
+  const clear = () => {
+    B("");
+    C("");
+    Q(0);
+    T(false);
+    L(false);
+  };
+  const reset = () => {
+    clear();
+    query("");
+    S(0);
+  };
+  const [brands, categories] = useMemo(
+    () =>
+      [1, 9].map((i) =>
+        Array.from(
+          new Set(products.map((d) => String(d[i] || "")).filter(Boolean)),
+        ).sort((a, b) => a.localeCompare(b, "ru")),
+      ),
+    [products],
+  );
+  const results = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const arr = products.filter(
+      (d) =>
+        (!q || [d[0], d[1], d[4], d[6]].join(" ").toLowerCase().includes(q)) &&
+        (!brand || d[1] === brand) &&
+        (!category || d[9] === category) &&
+        (!stock || Number(d[5]) > 0) &&
+        (!quick || (d[11] || 0) & quick) &&
+        (!liked || fav.includes(d[4])),
+    );
+    const i = order?.discount ? 3 : 2;
+    return arr.sort((a, b) =>
+      sort === 3
+        ? a[0].localeCompare(b[0], "ru")
+        : sort === 1
+          ? (a[i] || Infinity) - (b[i] || Infinity)
+          : sort === 2
+            ? b[i] - a[i]
+            : (b[10] || 0) - (a[10] || 0),
+    );
+  }, [
+    products,
+    search,
+    brand,
+    category,
+    stock,
+    quick,
+    sort,
+    liked,
+    fav,
+    order?.discount,
+  ]);
+  useEffect(() => {
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+  }, [search, brand, category, stock, quick, sort, liked]);
+  const open = (v: string) => {
+    F("");
+    P(v);
+  };
+  const chip = (t: string, f: () => void, on = false) => (
+    <Pressable
+      onPress={f}
+      style={[
+        s.chip,
+        on && { backgroundColor: "#efe3ff", borderColor: purple },
+      ]}
+    >
+      <Text
+        numberOfLines={1}
+        style={{
+          color: on ? purple : "#211e2c",
+          fontSize: 13,
+          fontWeight: "600",
+          flexShrink: 1,
+        }}
+      >
+        {t}
+      </Text>
+    </Pressable>
+  );
+  const choices =
+    panel === "Бренд"
+      ? ["Все бренды", ...brands]
+      : panel === "Категории"
+        ? ["Все категории", ...categories]
+        : panel === "Сортировка"
+          ? sorts
+          : ["В наличии в Концепте", "Избранное", "Сбросить фильтры"];
+  const filtered = !!(brand || category || stock || quick || liked);
+  return (
+    <>
+      <View style={s.row}>
+        <Pressable
+          accessibilityLabel="Категории"
+          onPress={() => open("Категории")}
+          style={[
+            s.chip,
+            {
+              height: 46,
+              width: 46,
+              backgroundColor: category ? "#e9d8ff" : "#faf7ff",
+            },
+          ]}
+        >
+          <Ionicons name="apps-outline" size={21} color={purple} />
+        </Pressable>
+        <View
+          style={[
+            s.row,
+            {
+              flex: 1,
+              borderRadius: 24,
+              borderWidth: 1,
+              borderColor: "#e1cbff",
+              paddingHorizontal: 12,
+              backgroundColor: "#fcfaff",
+            },
+          ]}
+        >
+          <Ionicons name="search-outline" size={18} color={purple} />
+          <TextInput
+            style={{ flex: 1, height: 44, fontSize: 14, color: "#271936" }}
+            placeholderTextColor="#88759f"
+            placeholder="Название, бренд, артикул"
+            value={search}
+            onChangeText={query}
+          />
+          {!!search && (
+            <Pressable onPress={() => query("")}>
+              <Ionicons name="close-circle" color={purple} size={19} />
+            </Pressable>
+          )}
+        </View>
+      </View>
+      {scanButton}
+      <View style={s.row}>
+        <Text style={{ fontSize: 13, color: "#706678" }}>
+          {results.length.toLocaleString("ru-RU")} тов.
+        </Text>
+        <View style={{ flexShrink: 1 }}>
+          {chip((brand || "Бренд") + " ﹀", () => open("Бренд"), !!brand)}
+        </View>
+        <Pressable
+          accessibilityLabel="Фильтры"
+          onPress={() => open("Фильтры")}
+          style={[
+            s.chip,
+            {
+              paddingHorizontal: 9,
+              backgroundColor: stock || liked ? "#ead8ff" : "#fff",
+            },
+          ]}
+        >
+          <Ionicons name="options-outline" size={17} color="#251739" />
+        </Pressable>
+        <View style={{ flexShrink: 1 }}>
+          {chip(sorts[sort] + " ﹀", () => open("Сортировка"), !!sort)}
+        </View>
+      </View>
+      <View style={[s.row, { justifyContent: "flex-start", gap: 4 }]}>
+        {["Акции", "Новинки", "Снова в наличии"].map((t, i) => (
+          <View key={t} style={{ flexShrink: 1 }}>
+            {chip(t, () => Q(quick === 1 << i ? 0 : 1 << i), quick === 1 << i)}
+          </View>
+        ))}
+      </View>
+      {filtered && (
+        <Pressable onPress={clear}>
+          <Text numberOfLines={1} style={{ color: purple }}>
+            {[
+              category,
+              stock && "В наличии",
+              liked && "Избранное",
+              "Сбросить ×",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
+        </Pressable>
+      )}
+      <FlatList
+        ref={list}
+        numColumns={2}
+        style={{ flex: 1 }}
+        columnWrapperStyle={{ gap: 9 }}
+        initialNumToRender={6}
+        windowSize={5}
+        keyboardShouldPersistTaps="handled"
+        data={results}
+        keyExtractor={(d) => d[4]}
+        ListHeaderComponent={
+          <Text style={{ color: "#766980", fontSize: 12, marginBottom: 8 }}>
+            {time ? "Цены на " + time : "Каталог пока пуст"}
+          </Text>
+        }
+        ListEmptyComponent={
+          <View style={s.box}>
+            <Text>Товары не найдены</Text>
+            {chip("Сбросить поиск и фильтры", reset)}
+          </View>
+        }
+        renderItem={({ item: d }) => {
+          const selected = fav.includes(d[4]),
+            count = order?.lines.find((l) => l.d[4] === d[4])?.qty;
+          const flag =
+            (d[11] || 0) & 1
+              ? "Акция"
+              : (d[11] || 0) & 2
+                ? "Новинка"
+                : (d[11] || 0) & 4
+                  ? "Снова в наличии"
+                  : "";
+          return (
+            <View style={s.card}>
+              <View
+                style={{
+                  height: 136,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <ProductPhoto key={d[8]} path={d[8]} />
+                {!!flag && (
+                  <Text
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      top: 2,
+                      fontSize: 10,
+                      color: purple,
+                      backgroundColor: "#f3eaff",
+                      padding: 4,
+                      borderRadius: 9,
+                    }}
+                  >
+                    {flag}
+                  </Text>
+                )}
+                <Pressable
+                  accessibilityLabel="Избранное"
+                  hitSlop={6}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    right: 0,
+                    backgroundColor: "white",
+                    borderRadius: 16,
+                    padding: 3,
+                  }}
+                  onPress={() => {
+                    const a = selected
+                      ? fav.filter((x) => x !== d[4])
+                      : [...fav, d[4]];
+                    A(a);
+                    void AsyncStorage.setItem(
+                      "concept-favorites",
+                      JSON.stringify(a),
+                    ).catch(() => {});
+                  }}
+                >
+                  <Ionicons
+                    name={selected ? "heart" : "heart-outline"}
+                    size={19}
+                    color={purple}
+                  />
+                </Pressable>
+              </View>
+              <Text
+                numberOfLines={1}
+                style={{ color: "#817b87", fontSize: 11 }}
+              >
+                {d[1] || "Без бренда"}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 14,
+                  lineHeight: 18,
+                  color: "#211d2b",
+                  minHeight: 36,
+                }}
+              >
+                {d[0]}
+              </Text>
+              <View style={{ flex: 1 }} />
+              {!!d[7] && (
+                <Text style={{ color: "#984f25", fontSize: 11 }}>{d[7]}</Text>
+              )}
+              <Text
+                style={{
+                  fontSize: 11,
+                  alignSelf: "flex-start",
+                  fontWeight: "600",
+                  paddingHorizontal: 7,
+                  paddingVertical: 4,
+                  borderRadius: 12,
+                  backgroundColor: d[5] ? "#e2f9e9" : "#f2eff5",
+                  color: d[5] ? "#127e3f" : "#706478",
+                }}
+              >
+                {d[5] ? "● Остаток " + d[5] + " шт." : "Нет в наличии"}
+              </Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  backgroundColor: "#fcf1f8",
+                  paddingVertical: 7,
+                  borderRadius: 12,
+                }}
+              >
+                {[2, 3].map((i) => (
+                  <View
+                    key={i}
+                    style={{
+                      flex: 1,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderLeftWidth: i === 3 ? 1 : 0,
+                      borderColor: "#e7ceec",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: i === 2 ? "#db1674" : purple,
+                        fontSize: 10,
+                        textAlign: "center",
+                      }}
+                    >
+                      {i === 2 ? "Розница" : "По карте"}
+                    </Text>
+                    <Text
+                      adjustsFontSizeToFit
+                      numberOfLines={1}
+                      style={{
+                        color: i === 2 ? "#db1674" : purple,
+                        fontSize: 14,
+                        fontWeight: "800",
+                      }}
+                    >
+                      {Number(d[i]) > 0 ? money(Number(d[i])) : "Нет цены"}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {count ? (
+                qty(d)
+              ) : (
+                <Pressable onPress={() => start(d)}>
+                  <LinearGradient
+                    colors={["#923afe", "#ed238c"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={[
+                      s.row,
+                      {
+                        borderRadius: 24,
+                        minHeight: 41,
+                        justifyContent: "center",
+                      },
+                    ]}
+                  >
+                    <Ionicons name="cart-outline" color="white" size={16} />
+                    <Text
+                      style={{
+                        fontWeight: "700",
+                        color: "white",
+                        fontSize: 13,
+                      }}
+                    >
+                      В корзину
+                    </Text>
+                  </LinearGradient>
+                </Pressable>
+              )}
+            </View>
+          );
+        }}
+      />
+      <Modal
+        transparent
+        animationType="fade"
+        visible={!!panel}
+        onRequestClose={() => P("")}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "flex-end",
+            backgroundColor: "#24143766",
+          }}
+        >
+          <Pressable style={{ flex: 1 }} onPress={() => P("")} />
+          <View
+            style={{
+              maxHeight: "75%",
+              backgroundColor: "white",
+              padding: 18,
+              paddingBottom: 36,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              gap: 12,
+            }}
+          >
+            <View style={s.row}>
+              <Text style={s.title}>{panel}</Text>
+              {chip("Закрыть", () => P(""))}
+            </View>
+            {choices.length > 10 && (
+              <TextInput
+                placeholder="Найти"
+                style={[s.field, { backgroundColor: "#f7f3ff" }]}
+                value={find}
+                onChangeText={F}
+              />
+            )}
+            <FlatList
+              keyboardShouldPersistTaps="handled"
+              data={choices.filter((v) =>
+                v.toLowerCase().includes(find.trim().toLowerCase()),
+              )}
+              renderItem={({ item }) => {
+                const i = choices.indexOf(item);
+                return (
+                  <Pressable
+                    style={{ paddingVertical: 13 }}
+                    onPress={() => {
+                      if (panel === "Бренд") B(i ? item : "");
+                      else if (panel === "Категории") C(i ? item : "");
+                      else if (panel === "Сортировка") S(i);
+                      else if (i === 0) T(!stock);
+                      else if (i === 1) L(!liked);
+                      else reset();
+                      P("");
+                    }}
+                  >
+                    <Text style={{ fontSize: 16, color: purple }}>
+                      {item}
+                      {panel === "Фильтры" &&
+                      (i === 0 ? stock : i === 1 && liked)
+                        ? " ✓"
+                        : ""}
+                    </Text>
+                  </Pressable>
+                );
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
 export function Concept({
   initial,
   exit,
@@ -372,21 +896,64 @@ export function Concept({
     }
     return (
       <View style={s.row}>
-        {button("−", () => change(n - 1), false, !n)}
-        <Text>{n} шт.</Text>
-        {button("＋", () => change(n + 1))}
+        <Pressable style={s.step} onPress={() => change(n - 1)} disabled={!n}>
+          <Text style={{ fontSize: 21, color: purple }}>−</Text>
+        </Pressable>
+        <Text style={{ flexShrink: 1, textAlign: "center" }}>{n} шт.</Text>
+        <Pressable style={s.step} onPress={() => change(n + 1)}>
+          <Text style={{ fontSize: 21, color: purple }}>＋</Text>
+        </Pressable>
       </View>
     );
   }
   const list = page === "catalog" || page === "pick";
   const line = order?.lines[index];
   const ready = !!order?.name.trim() && !!order.lines.length;
-  const scanButton = button(
-    "▥   Отсканировать товар",
-    () => camera(true),
-    true,
-    page === "edit" && !order?.name.trim(),
+  const [pending, pick] = useState<Product | null>(null),
+    [seller, typeSeller] = useState(""),
+    [scanKey, resetGrid] = useState(0);
+  const add = (d: Product) => {
+    if (!order || order.status !== "draft" || !order.name.trim()) {
+      pick(d);
+      typeSeller("");
+      return;
+    }
+    const line = order.lines.find((l) => l.d[4] === d[4]);
+    update({
+      ...order,
+      lines: line
+        ? order.lines.map((l) => (l === line ? { ...l, qty: l.qty + 1 } : l))
+        : [...order.lines, { d: d.slice(0, 5) as Product, qty: 1 }],
+    });
+  };
+  const scanButton = (
+    <Pressable
+      disabled={page === "edit" && !order?.name.trim()}
+      onPress={() => camera(true)}
+    >
+      <LinearGradient
+        colors={["#8436ff", "#e72590"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[
+          s.row,
+          {
+            minHeight: 54,
+            justifyContent: "center",
+            borderRadius: 18,
+            opacity: page === "edit" && !order?.name.trim() ? 0.45 : 1,
+          },
+        ]}
+      >
+        <Ionicons name="barcode-outline" color="white" size={25} />
+        <Text style={{ color: "white", fontSize: 17, fontWeight: "700" }}>
+          Отсканировать товар
+        </Text>
+      </LinearGradient>
+    </Pressable>
   );
+  const activeOrder =
+    order?.status === "draft" && order.name.trim() ? order : null;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#f6f2fc" }}>
       <View
@@ -395,18 +962,33 @@ export function Concept({
           width: "100%",
           maxWidth: 680,
           alignSelf: "center",
-          padding: 14,
-          gap: 10,
+          paddingHorizontal: 10,
+          paddingTop: 10,
+          paddingBottom: 5,
+          gap: 8,
         }}
       >
         <View style={s.row}>
-          <Text style={s.title}>Концепт</Text>
-          <Text>
-            {dirty ? "Ждёт отправки" : online ? "В сети" : "Без сети"}
-          </Text>
-          {button(page === "catalog" ? "Корзина" : "Каталог", () =>
-            navigate(page === "catalog" ? "orders" : "catalog"),
-          )}
+          <View>
+            <Text style={s.title}>
+              {list ? "Каталог" : page === "orders" ? "Корзина" : "Заказ"}
+            </Text>
+            <Text style={{ color: "#71667e", fontSize: 12 }}>
+              Концепт ·{" "}
+              {dirty ? "Ждёт отправки" : online ? "В сети" : "Без сети"}
+            </Text>
+          </View>
+          <Pressable
+            disabled={dirty}
+            style={[s.chip, { opacity: dirty ? 0.45 : 1 }]}
+            onPress={async () => {
+              active.current = false;
+              await clearLocal();
+              exit();
+            }}
+          >
+            <Text style={{ color: purple, fontWeight: "700" }}>Выйти</Text>
+          </Pressable>
         </View>
         {!!notice && (
           <Text onPress={() => msg("")} style={{ color: "#ac2547" }}>
@@ -415,65 +997,23 @@ export function Concept({
         )}
         {list ? (
           <>
-            <TextInput
-              style={s.field}
-              placeholder="Название, бренд, штрихкод"
-              value={search}
-              onChangeText={query}
+            <Grid
+              key={scanKey}
+              products={data.products}
+              time={data.time}
+              query={query}
+              search={search}
+              scanButton={scanButton}
+              order={activeOrder}
+              qty={qty}
+              start={add}
             />
-            {scanButton}
-            <Text>
-              {data.time ? "Цены на " + data.time : "Каталог пока пуст"}
-            </Text>
-            <FlatList
-              keyboardShouldPersistTaps="handled"
-              data={data.products.filter((d) =>
-                [d[0], d[1], d[4], d[6]]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(search.trim().toLowerCase()),
+            {activeOrder &&
+              button(
+                "К заказу · " + activeOrder.name + " · " + summary(activeOrder),
+                () => navigate("edit"),
+                true,
               )}
-              keyExtractor={(d) => d[4]}
-              renderItem={({ item: d }) => (
-                <View style={s.box}>
-                  <Text>{d[1]}</Text>
-                  <Text style={s.name}>{d[0]}</Text>
-                  <View style={s.row}>
-                    <Text style={{ color: "#d51978" }}>
-                      Розница{"\n"}
-                      {d[2] > 0 ? money(d[2]) : "Нет цены"}
-                    </Text>
-                    <Text style={{ color: "#7422cb" }}>
-                      Скидка по карте{"\n"}
-                      {d[3] > 0 ? money(d[3]) : "Нет цены"}
-                    </Text>
-                  </View>
-                  {d[5] !== undefined && (
-                    <Text style={{ color: "#625471" }}>
-                      Концепт · {d[5] > 0 ? d[5] + " шт." : "Нет в наличии"}
-                    </Text>
-                  )}
-                  {!!d[7] && <Text style={{ color: "#a3412b" }}>{d[7]}</Text>}
-                  {page === "pick" && qty(d)}
-                </View>
-              )}
-            />
-            {page === "pick" && order
-              ? button(
-                  "К заказу · " + summary(order),
-                  () => navigate("edit"),
-                  true,
-                )
-              : button(
-                  "Выйти",
-                  async () => {
-                    active.current = false;
-                    await clearLocal();
-                    exit();
-                  },
-                  false,
-                  dirty,
-                )}
           </>
         ) : (
           <ScrollView
@@ -523,7 +1063,9 @@ export function Concept({
                         ? "Открыть штрихкоды"
                         : "Продолжить сборку",
                       () => {
-                        edit(o);
+                        edit(
+                          o.status === "hold" ? { ...o, status: "draft" } : o,
+                        );
                         navigate(o.status === "done" ? "cash" : "edit");
                       },
                     )}
@@ -569,12 +1111,12 @@ export function Concept({
                         <View key={l.d[4]} style={s.box}>
                           <Text style={s.name}>{l.d[0]}</Text>
                           {l.d[4].startsWith("ref-") && (
-                            <Text style={{ color: "#a3412b" }}>На кассе найти по названию</Text>
+                            <Text style={{ color: "#a3412b" }}>
+                              На кассе найти по названию
+                            </Text>
                           )}
                           {qty(l.d)}
-                          <Text>
-                            {amount(l.d, order.discount, l.qty)}
-                          </Text>
+                          <Text>{amount(l.d, order.discount, l.qty)}</Text>
                         </View>
                       ))}
                       <Text style={s.title}>{summary(order)}</Text>
@@ -606,14 +1148,14 @@ export function Concept({
                         <Text style={s.name}>{line.d[0]}</Text>
                         {line.d[4].startsWith("ref-") ? (
                           <Text style={{ color: "#a3412b" }}>
-                            Нет надёжного штрихкода. Найдите товар на кассе по названию.
+                            Нет надёжного штрихкода. Найдите товар на кассе по
+                            названию.
                           </Text>
                         ) : (
                           <Barcode code={line.d[4]} />
                         )}
                         <Text style={s.title}>
-                          {line.qty} шт. ×{" "}
-                          {amount(line.d, order.discount)}
+                          {line.qty} шт. × {amount(line.d, order.discount)}
                         </Text>
                       </View>
                       {button(
@@ -655,6 +1197,99 @@ export function Concept({
             )}
           </ScrollView>
         )}
+        <View
+          style={[
+            s.row,
+            { padding: 4, borderRadius: 34, backgroundColor: "white" },
+          ]}
+        >
+          {(["catalog", "orders"] as const).map((v, i) => {
+            const selected = i ? !list : list;
+            return (
+              <Pressable
+                key={v}
+                onPress={() => navigate(v)}
+                style={{ flex: 1 }}
+              >
+                <LinearGradient
+                  colors={selected ? ["#9b29ff", "#6700ed"] : ["#fff", "#fff"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{
+                    alignItems: "center",
+                    borderRadius: 30,
+                    paddingVertical: 6,
+                    gap: 2,
+                  }}
+                >
+                  <Ionicons
+                    name={i ? "bag-handle-outline" : "grid-outline"}
+                    size={22}
+                    color={selected ? "white" : "#525580"}
+                  />
+                  <Text
+                    style={{
+                      fontWeight: "600",
+                      color: selected ? "white" : "#525580",
+                      fontSize: 12,
+                    }}
+                  >
+                    {i ? "Корзина" : "Каталог"}
+                  </Text>
+                </LinearGradient>
+              </Pressable>
+            );
+          })}
+        </View>
+        {pending && (
+          <Modal
+            transparent
+            visible
+            animationType="fade"
+            onRequestClose={() => pick(null)}
+          >
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                backgroundColor: "#24143766",
+                padding: 18,
+              }}
+            >
+              <View style={s.box}>
+                <Text style={s.title}>Собрать заказ</Text>
+                <Text>{pending[0]}</Text>
+                <TextInput
+                  autoFocus
+                  style={[s.field, { backgroundColor: "#f6f1ff" }]}
+                  maxLength={24}
+                  placeholder="Имя продавца *"
+                  value={seller}
+                  onChangeText={(v) => typeSeller(v.replace(/[<>"&]/g, ""))}
+                />
+                {button(
+                  "Добавить в заказ",
+                  () => {
+                    update({
+                      id: randomId(),
+                      name: seller.trim(),
+                      lines: [{ d: pending.slice(0, 5) as Product, qty: 1 }],
+                      discount: false,
+                      status: "draft",
+                      paid: false,
+                      date: "",
+                      version: "",
+                    });
+                    pick(null);
+                  },
+                  true,
+                  !seller.trim(),
+                )}
+                {button("Отмена", () => pick(null))}
+              </View>
+            </View>
+          </Modal>
+        )}
         {scan && (
           <Scanner
             open
@@ -669,23 +1304,11 @@ export function Concept({
                 return;
               }
               msg("");
+              resetGrid((k) => k + 1);
               query(d[4]);
-              if (page !== "catalog") {
+              if (page !== "catalog" || activeOrder) {
                 go("pick");
-                if (order) {
-                  const line = order.lines.find((l) => l.d[4] === d[4]);
-                  update({
-                    ...order,
-                    lines: line
-                      ? order.lines.map((l) =>
-                          l === line ? { ...l, qty: l.qty + 1 } : l,
-                        )
-                      : [
-                          ...order.lines,
-                          { d: d.slice(0, 5) as Product, qty: 1 },
-                        ],
-                  });
-                }
+                add(d);
               }
             }}
           />
@@ -695,7 +1318,38 @@ export function Concept({
   );
 }
 const s = StyleSheet.create({
-  title: { fontSize: 21, fontWeight: "800", color: "#271936" },
+  step: {
+    width: 38,
+    height: 41,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#efe5ff",
+    borderRadius: 18,
+  },
+  chip: {
+    paddingHorizontal: 10,
+    minHeight: 34,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: "#e9dcff",
+  },
+  card: {
+    width: "49%",
+    flexShrink: 1,
+    backgroundColor: "white",
+    borderRadius: 18,
+    padding: 9,
+    gap: 6,
+    marginBottom: 10,
+    shadowColor: "#53356e",
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  title: { fontSize: 23, fontWeight: "800", color: "#271936" },
   name: { fontSize: 17, fontWeight: "600" },
   row: {
     flexDirection: "row",
