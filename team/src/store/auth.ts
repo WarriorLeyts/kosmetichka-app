@@ -19,7 +19,7 @@ const toStaff = (m: Me): Staff | null =>
 type AuthState = {
   user: Staff | null;
   loading: boolean;
-  login: (login: string, password: string) => Promise<void>;
+  login: (login: string, password: string) => Promise<string | void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -57,7 +57,8 @@ export const useAuth = create<AuthState>()(
         clearAccountState();
         // a sign-out still in flight must not delete the new session cookie after this login
         await dropping;
-        await post<{ success: boolean; role: Role }>("/api/admin/login", { login: login.trim(), password });
+        const result = await post<{ success: boolean; role: Role | "concept"; storeKey?: string }>("/api/admin/login", { login: login.trim(), password });
+        if (result.role === "concept" && result.storeKey) return result.storeKey;
         const me = toStaff(await get<Me>("/api/team/me"));
         if (!me) {
           await dropServerSession();
