@@ -36,7 +36,7 @@ export default function Users() {
                 {u.name}
                 {u.isSelf ? <Text style={{ color: c.secondary, fontWeight: "400" }}> (вы)</Text> : null}
               </Text>
-              <Text style={{ color: VIOLET, fontWeight: "600" }}>{u.roleLabel}</Text>
+              <Text style={{ color: VIOLET, fontWeight: "600" }}>{u.role === "concept" ? "Магазин" : u.roleLabel}</Text>
             </View>
             <Text style={{ color: c.secondary, marginTop: 4 }}>
               {u.login} · с {date(u.createdAt)}

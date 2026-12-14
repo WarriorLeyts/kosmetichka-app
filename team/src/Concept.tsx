@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { sha256 } from "js-sha256";
+
 import { Scanner } from "./components/Scanner";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -46,6 +46,7 @@ type Order = {
   dirty?: boolean;
 };
 type Data = {
+  storeName?: string;
   key: string;
   products: Product[];
   orders: Order[];
@@ -53,6 +54,7 @@ type Data = {
   version?: string;
 };
 type Result = {
+  storeName?: string;
   orders: Order[];
   catalog?: Pick<Data, "products" | "time" | "version">;
   conflicts: number[];
@@ -120,17 +122,19 @@ async function clearLocal() {
     keys.filter((k) => k === storage || k.startsWith(storage + ":")),
   );
 }
-export async function signIn(password: string) {
-  const key = sha256(password.trim()),
-    r = await request({ key, products: [], orders: [] });
+export async function signIn(key: string) {
+  const r = await request({ key, products: [], orders: [] });
+  const pending: Order[] = JSON.parse((await AsyncStorage.getItem("concept-unsent")) || "[]");
   const data = {
     key,
     products: r.catalog?.products || [],
     time: r.catalog?.time,
     version: r.catalog?.version,
-    orders: r.orders,
+    storeName: r.storeName,
+    orders: [...pending,...r.orders.filter(o=>!pending.some(x=>x.id===o.id))],
   };
   await persistCatalog(data, true);
+  if(pending.length)await AsyncStorage.removeItem("concept-unsent");
   return data;
 }
 function Barcode({ code }: { code: string }) {
@@ -715,7 +719,7 @@ export function Concept({
       if (!active.current) return;
       connected(true);
       if (
-        !r.catalog &&
+        !r.catalog && r.storeName === ref.current.storeName &&
         !ref.current.orders.some((o) => o.dirty) &&
         JSON.stringify(r.orders) === JSON.stringify(ref.current.orders)
       )
@@ -751,6 +755,7 @@ export function Concept({
       save({
         ...ref.current,
         ...r.catalog,
+        storeName: r.storeName,
         orders: [
           ...local,
           ...r.orders.filter((v) => !local.some((o) => o.id === v.id)),
@@ -760,6 +765,9 @@ export function Concept({
       connected(false);
       if (e instanceof Error && e.message === "Неверный пароль") {
         active.current = false;
+        await queue.catch(()=>{});
+        const unsent = ref.current.orders.filter(o=>o.dirty);
+        if(unsent.length) await AsyncStorage.setItem("concept-unsent", JSON.stringify(unsent));
         await clearLocal();
         exit();
       }
@@ -931,12 +939,12 @@ export function Concept({
         }}
       >
         <View style={s.row}>
-          <View>
+          <View style={{flex:1}}>
             <Text style={s.title}>
               {list ? "Каталог" : page === "orders" ? "Корзина" : "Заказ"}
             </Text>
             <Text style={{ color: "#71667e", fontSize: 12 }}>
-              Концепт ·{" "}
+              {data.storeName || "Концепт"} ·{" "}
               {dirty ? "Ждёт отправки" : online ? "В сети" : "Без сети"}
             </Text>
           </View>

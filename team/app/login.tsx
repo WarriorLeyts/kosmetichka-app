@@ -47,12 +47,12 @@ export default function Login() {
     setLoading(true);
     setError("");
     try {
-      if (loginValue.trim().toLowerCase() === "concept") {
-        setStore(await signIn(password));
+      const storeKey = await login(loginValue, password);
+      if (storeKey) {
+        setStore(await signIn(storeKey));
         setPassword("");
         return;
       }
-      await login(loginValue, password);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
         () => {},
       );
