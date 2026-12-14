@@ -33,6 +33,7 @@ type Product = [
   number?,
 ];
 type Order = {
+  number?: number;
   id: number;
   name: string;
   lines: { d: Product; qty: number }[];
@@ -654,6 +655,10 @@ export function Concept({
     [order, edit] = useState<Order | null>(null),
     [notice, msg] = useState(""),
     [online, connected] = useState(false);
+  const photos = useMemo(
+    () => new Map(data.products.map((d) => [d[4], d[8]])),
+    [data.products],
+  );
   const dirty = data.orders.some((o) => o.dirty);
   function save(next: Data) {
     const refresh = next.products !== ref.current.products;
@@ -685,21 +690,24 @@ export function Concept({
           const prior = sent.orders.find((v) => v.id === o.id);
           if (r.conflicts.includes(o.id)) {
             const id = randomId();
-            msg(
-              "Заказ изменён на другой кассе. Ваша копия отложена под № " + id,
-            );
+            msg("Заказ изменён на другой кассе. Ваша копия отложена.");
             edit(null);
             go("orders");
             return {
               ...o,
               id,
+              number: undefined,
               base: undefined,
               paid: false,
               status: "hold" as const,
             };
           }
           return prior && r.orders.some((v) => v.version === prior.version)
-            ? { ...o, base: prior.version }
+            ? {
+                ...o,
+                base: prior.version,
+                number: r.orders.find((v) => v.id === o.id)?.number,
+              }
             : o;
         });
       save({
@@ -736,10 +744,18 @@ export function Concept({
       return () => clearTimeout(timer);
     }
   }, [order, dirty]);
+  function orderLabel(o: Order) {
+    const saved = data.orders.find((v) => v.id === o.id);
+    const number = saved?.number ?? o.number;
+    if (number) return "№ " + String(number).padStart(8, "0");
+    if (saved && (!saved.dirty || saved.base)) return "№ " + o.id;
+    return saved ? "Номер после синхронизации" : "Новый заказ";
+  }
   function update(o: Order) {
     const prev = ref.current.orders.find((x) => x.id === o.id);
     const next = {
       ...o,
+      number: prev?.number ?? o.number,
       date: new Date().toLocaleString("ru-RU"),
       dirty: true,
       base:
@@ -951,7 +967,7 @@ export function Concept({
                 {data.orders.map((o) => (
                   <View style={s.box} key={o.id}>
                     <Text style={s.name}>
-                      № {o.id} · {o.name}
+                      {orderLabel(o)} · {o.name}
                     </Text>
                     <Text>
                       {o.paid
@@ -984,7 +1000,10 @@ export function Concept({
               order && (
                 <>
                   {button("Все заказы", () => navigate("orders"))}
-                  <Text style={s.name}>Заказ № {order.id}</Text>
+                  <Text style={[s.name, { textAlign: "center" }]}>
+                    {orderLabel(order).startsWith("№") ? "Заказ " : ""}
+                    {orderLabel(order)}
+                  </Text>
                   {page === "edit" ? (
                     <>
                       <TextInput
@@ -996,7 +1015,9 @@ export function Concept({
                           update({ ...order, name: v.replace(/[<>"&]/g, "") })
                         }
                       />
-                      <View style={s.row}>
+                      <View
+                        style={[s.row, { justifyContent: "center", gap: 12 }]}
+                      >
                         {button(
                           "Розница",
                           () => update({ ...order, discount: false }),
@@ -1017,14 +1038,48 @@ export function Concept({
                       {scanButton}
                       {order.lines.map((l) => (
                         <View key={l.d[4]} style={s.box}>
-                          <Text style={s.name}>{l.d[0]}</Text>
+                          <View style={[s.row, { gap: 12 }]}>
+                            <View style={{ width: 68, height: 76 }}>
+                              <ProductPhoto
+                                key={photos.get(l.d[4])}
+                                path={photos.get(l.d[4])}
+                              />
+                            </View>
+                            <Text style={[s.name, { flex: 1 }]}>{l.d[0]}</Text>
+                          </View>
                           {l.d[4].startsWith("ref-") && (
                             <Text style={{ color: "#a3412b" }}>
                               На кассе найти по названию
                             </Text>
                           )}
                           {qty(l.d)}
-                          <Text>{amount(l.d, order.discount, l.qty)}</Text>
+                          <View
+                            style={[
+                              s.row,
+                              {
+                                backgroundColor: "#fff1f8",
+                                padding: 12,
+                                borderRadius: 15,
+                                flexWrap: "wrap",
+                              },
+                            ]}
+                          >
+                            {l.d[order.discount ? 3 : 2] > 0 && (
+                              <Text style={{ color: "#67536d", fontSize: 15 }}>
+                                {l.qty} × {amount(l.d, order.discount)}
+                              </Text>
+                            )}
+                            <Text
+                              style={{
+                                fontWeight: "800",
+                                fontSize: 22,
+                                color: "#cd1064",
+                                flexShrink: 1,
+                              }}
+                            >
+                              {amount(l.d, order.discount, l.qty)}
+                            </Text>
+                          </View>
                         </View>
                       ))}
                       <Text style={s.title}>{summary(order)}</Text>
