@@ -659,6 +659,16 @@ export function Concept({
     () => new Map(data.products.map((d) => [d[4], d[8]])),
     [data.products],
   );
+  function productHeading(product: Product) {
+    return (
+      <View style={[s.row, { gap: 12 }]}>
+        <View style={{ width: 68, height: 76 }}>
+          <ProductPhoto key={product[4]} path={photos.get(product[4])} />
+        </View>
+        <Text style={[s.name, { flex: 1 }]}>{product[0]}</Text>
+      </View>
+    );
+  }
   const dirty = data.orders.some((o) => o.dirty);
   function save(next: Data) {
     const refresh = next.products !== ref.current.products;
@@ -1038,15 +1048,7 @@ export function Concept({
                       {scanButton}
                       {order.lines.map((l) => (
                         <View key={l.d[4]} style={s.box}>
-                          <View style={[s.row, { gap: 12 }]}>
-                            <View style={{ width: 68, height: 76 }}>
-                              <ProductPhoto
-                                key={photos.get(l.d[4])}
-                                path={photos.get(l.d[4])}
-                              />
-                            </View>
-                            <Text style={[s.name, { flex: 1 }]}>{l.d[0]}</Text>
-                          </View>
+                          {productHeading(l.d)}
                           {l.d[4].startsWith("ref-") && (
                             <Text style={{ color: "#a3412b" }}>
                               На кассе найти по названию
@@ -1108,7 +1110,7 @@ export function Concept({
                         {order.name} · Товар {index + 1} из {order.lines.length}
                       </Text>
                       <View style={s.box}>
-                        <Text style={s.name}>{line.d[0]}</Text>
+                        {productHeading(line.d)}
                         {line.d[4].startsWith("ref-") ? (
                           <Text style={{ color: "#a3412b" }}>
                             Нет надёжного штрихкода. Найдите товар на кассе по
