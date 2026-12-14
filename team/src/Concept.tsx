@@ -60,6 +60,7 @@ async function request(data: Data): Promise<Result> {
       headers: { "X-Concept": data.key, "Content-Type": "application/json" },
       body: JSON.stringify({
         fullCatalog: true,
+        allowIncomplete: true,
         version: data.version,
         pending: data.orders.filter((o) => o.dirty),
       }),
@@ -191,8 +192,18 @@ function Barcode({ code }: { code: string }) {
   );
 }
 const money = (n: number) => Math.round(n * 100) / 100 + " ₽";
-const total = (o: Order) =>
-  o.lines.reduce((a, l) => a + l.qty * l.d[o.discount ? 3 : 2], 0);
+function amount(d: Product, discount: boolean, qty = 1) {
+  const price = d[discount ? 3 : 2];
+  return price > 0 ? money(price * qty) : "Уточнить цену на кассе";
+}
+function summary(o: Order) {
+  const price = o.discount ? 3 : 2;
+  const known = o.lines.filter((l) => l.d[price] > 0);
+  const sum = known.reduce((a, l) => a + l.qty * l.d[price], 0);
+  if (known.length === o.lines.length) return "Итого " + money(sum);
+  if (!known.length) return "Итог уточнить на кассе";
+  return money(sum) + " + позиции без цены";
+}
 export function Concept({
   initial,
   exit,
@@ -345,7 +356,7 @@ export function Concept({
     </Pressable>
   );
   function qty(d: Product) {
-    if (!order || d[7]) return null;
+    if (!order) return null;
     const line = order.lines.find((l) => l.d[4] === d[4]),
       n = line?.qty || 0;
     function change(q: number) {
@@ -449,7 +460,7 @@ export function Concept({
             />
             {page === "pick" && order
               ? button(
-                  "К заказу · " + money(total(order)),
+                  "К заказу · " + summary(order),
                   () => navigate("edit"),
                   true,
                 )
@@ -505,7 +516,7 @@ export function Concept({
                       · {o.date}
                     </Text>
                     <Text>
-                      {o.discount ? "По карте" : "Розница"} · {money(total(o))}
+                      {o.discount ? "По карте" : "Розница"} · {summary(o)}
                     </Text>
                     {button(
                       o.status === "done"
@@ -557,13 +568,16 @@ export function Concept({
                       {order.lines.map((l) => (
                         <View key={l.d[4]} style={s.box}>
                           <Text style={s.name}>{l.d[0]}</Text>
+                          {l.d[4].startsWith("ref-") && (
+                            <Text style={{ color: "#a3412b" }}>На кассе найти по названию</Text>
+                          )}
                           {qty(l.d)}
                           <Text>
-                            {money(l.qty * l.d[order.discount ? 3 : 2])}
+                            {amount(l.d, order.discount, l.qty)}
                           </Text>
                         </View>
                       ))}
-                      <Text style={s.title}>Итого {money(total(order))}</Text>
+                      <Text style={s.title}>{summary(order)}</Text>
                       {button(
                         "Отложить заказ",
                         () => {
@@ -590,10 +604,16 @@ export function Concept({
                       </Text>
                       <View style={s.box}>
                         <Text style={s.name}>{line.d[0]}</Text>
-                        <Barcode code={line.d[4]} />
+                        {line.d[4].startsWith("ref-") ? (
+                          <Text style={{ color: "#a3412b" }}>
+                            Нет надёжного штрихкода. Найдите товар на кассе по названию.
+                          </Text>
+                        ) : (
+                          <Barcode code={line.d[4]} />
+                        )}
                         <Text style={s.title}>
                           {line.qty} шт. ×{" "}
-                          {money(line.d[order.discount ? 3 : 2])}
+                          {amount(line.d, order.discount)}
                         </Text>
                       </View>
                       {button(
@@ -614,10 +634,10 @@ export function Concept({
                       {order.lines.map((l) => (
                         <Text key={l.d[4]}>
                           {l.d[0]} × {l.qty} ·{" "}
-                          {money(l.qty * l.d[order.discount ? 3 : 2])}
+                          {amount(l.d, order.discount, l.qty)}
                         </Text>
                       ))}
-                      <Text style={s.title}>Итого {money(total(order))}</Text>
+                      <Text style={s.title}>{summary(order)}</Text>
                       {button("Вернуться к штрихкодам", () => navigate("cash"))}
                       {button(
                         "Чек проведён",
@@ -651,11 +671,6 @@ export function Concept({
               msg("");
               query(d[4]);
               if (page !== "catalog") {
-                if (d[7]) {
-                  msg(d[7]);
-                  go("pick");
-                  return;
-                }
                 go("pick");
                 if (order) {
                   const line = order.lines.find((l) => l.d[4] === d[4]);
