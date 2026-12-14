@@ -14,7 +14,16 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { sha256 } from "js-sha256";
 import { Scanner } from "./components/Scanner";
 
-type Product = [string, string, number, number, string];
+type Product = [
+  string,
+  string,
+  number,
+  number,
+  string,
+  number?,
+  string?,
+  string?,
+];
 type Order = {
   id: number;
   name: string;
@@ -43,13 +52,14 @@ const storage = "concept-team-1";
 const randomId = () => Math.floor(Math.random() * 900000000) + 100000000;
 async function request(data: Data): Promise<Result> {
   const abort = new AbortController(),
-    timer = setTimeout(() => abort.abort(), 15000);
+    timer = setTimeout(() => abort.abort(), 45000);
   try {
     const res = await fetch("https://team.kosmetichka-opt.ru/concept/sync", {
       method: "POST",
       credentials: "omit",
       headers: { "X-Concept": data.key, "Content-Type": "application/json" },
       body: JSON.stringify({
+        fullCatalog: true,
         version: data.version,
         pending: data.orders.filter((o) => o.dirty),
       }),
@@ -64,7 +74,41 @@ async function request(data: Data): Promise<Result> {
 }
 export async function restore(): Promise<Data | null> {
   const value = await AsyncStorage.getItem(storage);
-  return value ? JSON.parse(value) : null;
+  if (!value) return null;
+  const meta = JSON.parse(value);
+  if (!meta.parts) return meta;
+  const rows = await AsyncStorage.multiGet(
+    Array.from({ length: meta.parts }, (_, i) => storage + ":" + i),
+  );
+  if (rows.some(([, v]) => !v)) throw Error("Не удалось восстановить каталог");
+  return { ...meta, products: rows.flatMap(([, v]) => JSON.parse(v!)) };
+}
+let queue = Promise.resolve();
+function persistCatalog(data: Data, refresh: boolean) {
+  const { products, ...meta } = data;
+  const parts = Math.ceil(products.length / 800);
+  queue = queue
+    .catch(() => {})
+    .then(async () => {
+      const items: [string, string][] = [
+        [storage, JSON.stringify({ ...meta, parts })],
+      ];
+      if (refresh)
+        for (let i = 0; i < parts; i++)
+          items.push([
+            storage + ":" + i,
+            JSON.stringify(products.slice(800 * i, 800 * (i + 1))),
+          ]);
+      await AsyncStorage.multiSet(items);
+    });
+  return queue;
+}
+async function clearLocal() {
+  await queue.catch(() => {});
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.multiRemove(
+    keys.filter((k) => k === storage || k.startsWith(storage + ":")),
+  );
 }
 export async function signIn(password: string) {
   const key = sha256(password.trim()),
@@ -76,7 +120,7 @@ export async function signIn(password: string) {
     version: r.catalog?.version,
     orders: r.orders,
   };
-  await AsyncStorage.setItem(storage, JSON.stringify(data));
+  await persistCatalog(data, true);
   return data;
 }
 function Barcode({ code }: { code: string }) {
@@ -169,9 +213,10 @@ export function Concept({
     [online, connected] = useState(false);
   const dirty = data.orders.some((o) => o.dirty);
   function save(next: Data) {
+    const refresh = next.products !== ref.current.products;
     ref.current = next;
     set(next);
-    AsyncStorage.setItem(storage, JSON.stringify(next)).catch(() =>
+    persistCatalog(next, refresh).catch(() =>
       msg("Не удалось сохранить на телефоне. Проверьте память."),
     );
   }
@@ -183,6 +228,12 @@ export function Concept({
       const r = await request(sent);
       if (!active.current) return;
       connected(true);
+      if (
+        !r.catalog &&
+        !ref.current.orders.some((o) => o.dirty) &&
+        JSON.stringify(r.orders) === JSON.stringify(ref.current.orders)
+      )
+        return;
       const local = ref.current.orders
         .filter(
           (o) => o.dirty && !r.orders.some((v) => v.version === o.version),
@@ -220,7 +271,7 @@ export function Concept({
       connected(false);
       if (e instanceof Error && e.message === "Неверный пароль") {
         active.current = false;
-        await AsyncStorage.removeItem(storage);
+        await clearLocal();
         exit();
       }
     } finally {
@@ -294,7 +345,7 @@ export function Concept({
     </Pressable>
   );
   function qty(d: Product) {
-    if (!order) return null;
+    if (!order || d[7]) return null;
     const line = order.lines.find((l) => l.d[4] === d[4]),
       n = line?.qty || 0;
     function change(q: number) {
@@ -305,7 +356,7 @@ export function Concept({
             ? order.lines
                 .map((l) => (l === line ? { ...l, qty: q } : l))
                 .filter((l) => l.qty > 0)
-            : [...order.lines, { d, qty: q }],
+            : [...order.lines, { d: d.slice(0, 5) as Product, qty: q }],
         });
     }
     return (
@@ -366,7 +417,7 @@ export function Concept({
             <FlatList
               keyboardShouldPersistTaps="handled"
               data={data.products.filter((d) =>
-                [d[0], d[1], d[4]]
+                [d[0], d[1], d[4], d[6]]
                   .join(" ")
                   .toLowerCase()
                   .includes(search.trim().toLowerCase()),
@@ -379,13 +430,19 @@ export function Concept({
                   <View style={s.row}>
                     <Text style={{ color: "#d51978" }}>
                       Розница{"\n"}
-                      {money(d[2])}
+                      {d[2] > 0 ? money(d[2]) : "Нет цены"}
                     </Text>
                     <Text style={{ color: "#7422cb" }}>
                       Скидка по карте{"\n"}
-                      {money(d[3])}
+                      {d[3] > 0 ? money(d[3]) : "Нет цены"}
                     </Text>
                   </View>
+                  {d[5] !== undefined && (
+                    <Text style={{ color: "#625471" }}>
+                      Концепт · {d[5] > 0 ? d[5] + " шт." : "Нет в наличии"}
+                    </Text>
+                  )}
+                  {!!d[7] && <Text style={{ color: "#a3412b" }}>{d[7]}</Text>}
                   {page === "pick" && qty(d)}
                 </View>
               )}
@@ -400,7 +457,7 @@ export function Concept({
                   "Выйти",
                   async () => {
                     active.current = false;
-                    await AsyncStorage.removeItem(storage);
+                    await clearLocal();
                     exit();
                   },
                   false,
@@ -594,6 +651,11 @@ export function Concept({
               msg("");
               query(d[4]);
               if (page !== "catalog") {
+                if (d[7]) {
+                  msg(d[7]);
+                  go("pick");
+                  return;
+                }
                 go("pick");
                 if (order) {
                   const line = order.lines.find((l) => l.d[4] === d[4]);
@@ -603,7 +665,10 @@ export function Concept({
                       ? order.lines.map((l) =>
                           l === line ? { ...l, qty: l.qty + 1 } : l,
                         )
-                      : [...order.lines, { d, qty: 1 }],
+                      : [
+                          ...order.lines,
+                          { d: d.slice(0, 5) as Product, qty: 1 },
+                        ],
                   });
                 }
               }
