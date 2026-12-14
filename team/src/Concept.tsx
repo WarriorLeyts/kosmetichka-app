@@ -213,12 +213,6 @@ function summary(o: Order) {
   return money(sum) + " + позиции без цены";
 }
 const purple = "#832aff";
-const sorts = [
-  "Популярные",
-  "Сначала дешевле",
-  "Сначала дороже",
-  "По названию",
-];
 function ProductPhoto({ path }: { path?: string }) {
   const [failed, fail] = useState(false);
   const url = imageUrl(path, 320);
@@ -257,11 +251,7 @@ function Grid({
   start: (d: Product) => void;
   time?: string;
 }) {
-  const [brand, B] = useState(""),
-    [category, C] = useState(""),
-    [sort, S] = useState(0),
-    [quick, Q] = useState(0),
-    [stock, T] = useState(false),
+  const [category, setCategory] = useState(""),
     [panel, P] = useState(""),
     [find, F] = useState(""),
     [fav, A] = useState<string[]>([]),
@@ -275,23 +265,17 @@ function Grid({
       .catch(() => {});
   }, []);
   const clear = () => {
-    B("");
-    C("");
-    Q(0);
-    T(false);
+    setCategory("");
     L(false);
   };
   const reset = () => {
     clear();
     query("");
-    S(0);
   };
-  const [brands, categories] = useMemo(
+  const categories = useMemo(
     () =>
-      [1, 9].map((i) =>
-        Array.from(
-          new Set(products.map((d) => String(d[i] || "")).filter(Boolean)),
-        ).sort((a, b) => a.localeCompare(b, "ru")),
+      Array.from(new Set(products.map((d) => d[9] || "").filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b, "ru"),
       ),
     [products],
   );
@@ -300,37 +284,14 @@ function Grid({
     const arr = products.filter(
       (d) =>
         (!q || [d[0], d[1], d[4], d[6]].join(" ").toLowerCase().includes(q)) &&
-        (!brand || d[1] === brand) &&
         (!category || d[9] === category) &&
-        (!stock || Number(d[5]) > 0) &&
-        (!quick || (d[11] || 0) & quick) &&
         (!liked || fav.includes(d[4])),
     );
-    const i = order?.discount ? 3 : 2;
-    return arr.sort((a, b) =>
-      sort === 3
-        ? a[0].localeCompare(b[0], "ru")
-        : sort === 1
-          ? (a[i] || Infinity) - (b[i] || Infinity)
-          : sort === 2
-            ? b[i] - a[i]
-            : (b[10] || 0) - (a[10] || 0),
-    );
-  }, [
-    products,
-    search,
-    brand,
-    category,
-    stock,
-    quick,
-    sort,
-    liked,
-    fav,
-    order?.discount,
-  ]);
+    return arr.sort((a, b) => (b[10] || 0) - (a[10] || 0));
+  }, [products, search, category, liked, fav]);
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [search, brand, category, stock, quick, sort, liked]);
+  }, [search, category, liked]);
   const open = (v: string) => {
     F("");
     P(v);
@@ -356,15 +317,8 @@ function Grid({
       </Text>
     </Pressable>
   );
-  const choices =
-    panel === "Бренд"
-      ? ["Все бренды", ...brands]
-      : panel === "Категории"
-        ? ["Все категории", ...categories]
-        : panel === "Сортировка"
-          ? sorts
-          : ["В наличии в Концепте", "Избранное", "Сбросить фильтры"];
-  const filtered = !!(brand || category || stock || quick || liked);
+  const choices = ["Все категории", "Избранное", ...categories];
+  const filtered = !!category || liked;
   return (
     <>
       <View style={s.row}>
@@ -411,46 +365,10 @@ function Grid({
         </View>
       </View>
       {scanButton}
-      <View style={s.row}>
-        <Text style={{ fontSize: 13, color: "#706678" }}>
-          {results.length.toLocaleString("ru-RU")} тов.
-        </Text>
-        <View style={{ flexShrink: 1 }}>
-          {chip((brand || "Бренд") + " ﹀", () => open("Бренд"), !!brand)}
-        </View>
-        <Pressable
-          accessibilityLabel="Фильтры"
-          onPress={() => open("Фильтры")}
-          style={[
-            s.chip,
-            {
-              paddingHorizontal: 9,
-              backgroundColor: stock || liked ? "#ead8ff" : "#fff",
-            },
-          ]}
-        >
-          <Ionicons name="options-outline" size={17} color="#251739" />
-        </Pressable>
-        <View style={{ flexShrink: 1 }}>
-          {chip(sorts[sort] + " ﹀", () => open("Сортировка"), !!sort)}
-        </View>
-      </View>
-      <View style={[s.row, { justifyContent: "flex-start", gap: 4 }]}>
-        {["Акции", "Новинки", "Снова в наличии"].map((t, i) => (
-          <View key={t} style={{ flexShrink: 1 }}>
-            {chip(t, () => Q(quick === 1 << i ? 0 : 1 << i), quick === 1 << i)}
-          </View>
-        ))}
-      </View>
       {filtered && (
         <Pressable onPress={clear}>
           <Text numberOfLines={1} style={{ color: purple }}>
-            {[
-              category,
-              stock && "В наличии",
-              liked && "Избранное",
-              "Сбросить ×",
-            ]
+            {[category, liked && "Избранное", "Сбросить ×"]
               .filter(Boolean)
               .join(" · ")}
           </Text>
@@ -701,22 +619,12 @@ function Grid({
                   <Pressable
                     style={{ paddingVertical: 13 }}
                     onPress={() => {
-                      if (panel === "Бренд") B(i ? item : "");
-                      else if (panel === "Категории") C(i ? item : "");
-                      else if (panel === "Сортировка") S(i);
-                      else if (i === 0) T(!stock);
-                      else if (i === 1) L(!liked);
-                      else reset();
+                      setCategory(i > 1 ? item : "");
+                      L(i === 1);
                       P("");
                     }}
                   >
-                    <Text style={{ fontSize: 16, color: purple }}>
-                      {item}
-                      {panel === "Фильтры" &&
-                      (i === 0 ? stock : i === 1 && liked)
-                        ? " ✓"
-                        : ""}
-                    </Text>
+                    <Text style={{ fontSize: 16, color: purple }}>{item}</Text>
                   </Pressable>
                 );
               }}
