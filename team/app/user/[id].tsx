@@ -22,11 +22,11 @@ export default function EditUser() {
       {loading && !data ? <Loading /> : !u ? <ErrorState text={error} onRetry={reload} /> : (
         <>
           <Text style={{ color: c.secondary, marginBottom: 10 }}>
-            С {date(u.createdAt)} · заказов назначено: {u.assignedOrdersCount}
+            {u.role === "concept" ? "Магазин · Только каталог и корзина" : `С ${date(u.createdAt)} · заказов назначено: ${u.assignedOrdersCount}`}
           </Text>
           <Card>
             <UserForm
-              isNew={false}
+              store={u.role === "concept"} isNew={false}
               busy={busy === "save"}
               groups={data?.groups ?? []}
               initial={{ name: u.name, login: u.login, password: "", role: (u.role === "admin" ? "admin" : "manager") as "admin" | "manager", oneCGroup: u.oneCGroup ?? "" }}
@@ -35,7 +35,7 @@ export default function EditUser() {
                 running.current = true;
                 setBusy("save");
                 try {
-                  await patch(`/api/admin/users/${id}`, { name: d.name, login: d.login, role: d.role, oneCGroup: d.oneCGroup || null, ...(d.password ? { password: d.password } : {}) });
+                  await patch(`/api/admin/users/${id}`, { name: d.name, login: d.login, ...(u.role === "concept" ? {} : {role: d.role, oneCGroup: d.oneCGroup || null}), ...(d.password ? { password: d.password } : {}) });
                   router.back();
                 } catch (e) {
                   Alert.alert("Не сохранено", e instanceof Error ? e.message : "Возможно, такой логин уже занят");
@@ -46,7 +46,7 @@ export default function EditUser() {
               }}
             />
           </Card>
-          {u.canDelete && !u.isSelf ? (
+          {u.role !== "concept" && u.canDelete && !u.isSelf ? (
             <ActionButton
               label="Удалить сотрудника"
               kind="danger"
