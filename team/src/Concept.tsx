@@ -124,17 +124,22 @@ async function clearLocal() {
 }
 export async function signIn(key: string) {
   const r = await request({ key, products: [], orders: [] });
-  const pending: Order[] = JSON.parse((await AsyncStorage.getItem("concept-unsent")) || "[]");
+  const pending: Order[] = JSON.parse(
+    (await AsyncStorage.getItem("concept-unsent")) || "[]",
+  );
   const data = {
     key,
     products: r.catalog?.products || [],
     time: r.catalog?.time,
     version: r.catalog?.version,
     storeName: r.storeName,
-    orders: [...pending,...r.orders.filter(o=>!pending.some(x=>x.id===o.id))],
+    orders: [
+      ...pending,
+      ...r.orders.filter((o) => !pending.some((x) => x.id === o.id)),
+    ],
   };
   await persistCatalog(data, true);
-  if(pending.length)await AsyncStorage.removeItem("concept-unsent");
+  if (pending.length) await AsyncStorage.removeItem("concept-unsent");
   return data;
 }
 function Barcode({ code }: { code: string }) {
@@ -209,12 +214,16 @@ function amount(d: Product, discount: boolean, qty = 1) {
   const price = d[discount ? 3 : 2];
   return price > 0 ? money(price * qty) : "Уточнить цену на кассе";
 }
-function summary(o: Order) {
-  const price = o.discount ? 3 : 2;
+function totals(o: Order, discount: boolean) {
+  const price = discount ? 3 : 2;
   const known = o.lines.filter((l) => l.d[price] > 0);
   const sum = known.reduce((a, l) => a + l.qty * l.d[price], 0);
-  if (known.length === o.lines.length) return "Итого " + money(sum);
-  if (!known.length) return "Итог уточнить на кассе";
+  return { sum, missing: o.lines.length - known.length };
+}
+function summary(o: Order) {
+  const { sum, missing } = totals(o, o.discount);
+  if (!missing) return "Итого " + money(sum);
+  if (missing === o.lines.length) return "Итог уточнить на кассе";
   return money(sum) + " + позиции без цены";
 }
 const purple = "#832aff";
@@ -719,7 +728,8 @@ export function Concept({
       if (!active.current) return;
       connected(true);
       if (
-        !r.catalog && r.storeName === ref.current.storeName &&
+        !r.catalog &&
+        r.storeName === ref.current.storeName &&
         !ref.current.orders.some((o) => o.dirty) &&
         JSON.stringify(r.orders) === JSON.stringify(ref.current.orders)
       )
@@ -765,9 +775,10 @@ export function Concept({
       connected(false);
       if (e instanceof Error && e.message === "Неверный пароль") {
         active.current = false;
-        await queue.catch(()=>{});
-        const unsent = ref.current.orders.filter(o=>o.dirty);
-        if(unsent.length) await AsyncStorage.setItem("concept-unsent", JSON.stringify(unsent));
+        await queue.catch(() => {});
+        const unsent = ref.current.orders.filter((o) => o.dirty);
+        if (unsent.length)
+          await AsyncStorage.setItem("concept-unsent", JSON.stringify(unsent));
         await clearLocal();
         exit();
       }
@@ -939,7 +950,7 @@ export function Concept({
         }}
       >
         <View style={s.row}>
-          <View style={{flex:1}}>
+          <View style={{ flex: 1 }}>
             <Text style={s.title}>
               {list ? "Каталог" : page === "orders" ? "Корзина" : "Заказ"}
             </Text>
@@ -1052,19 +1063,89 @@ export function Concept({
                           update({ ...order, name: v.replace(/[<>"&]/g, "") })
                         }
                       />
-                      <View
-                        style={[s.row, { justifyContent: "center", gap: 12 }]}
-                      >
-                        {button(
-                          "Розница",
-                          () => update({ ...order, discount: false }),
-                          !order.discount,
-                        )}
-                        {button(
-                          "По карте",
-                          () => update({ ...order, discount: true }),
-                          order.discount,
-                        )}
+                      <View style={[s.row, { gap: 10, alignItems: "stretch" }]}>
+                        {[false, true].map((discount) => {
+                          const selected = discount === order.discount;
+                          const { sum, missing } = totals(order, discount);
+                          const label = discount ? "По карте" : "Розница";
+                          const color = selected ? "#7022c5" : "#645673";
+                          const amountLabel =
+                            missing && missing === order.lines.length
+                              ? "Нет цены"
+                              : (Math.round(sum * 100) / 100)
+                                  .toLocaleString("ru-RU")
+                                  .replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1 ") +
+                                " ₽";
+                          return (
+                            <Pressable
+                              key={label}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected }}
+                              onPress={() => {
+                                if (!selected) update({ ...order, discount });
+                              }}
+                              style={{
+                                flex: 1,
+                                minHeight: 70,
+                                paddingVertical: 9,
+                                paddingHorizontal: 5,
+                                borderRadius: 17,
+                                justifyContent: "center",
+                                alignItems: "center",
+                                gap: 4,
+                                borderWidth: 2,
+                                borderColor: selected ? "#8b37ed" : "#e9dff9",
+                                backgroundColor: selected ? "#f0e5ff" : "#fff",
+                              }}
+                            >
+                              <View
+                                style={{
+                                  flexDirection: "row",
+                                  alignItems: "center",
+                                  gap: 4,
+                                }}
+                              >
+                                {selected && (
+                                  <Ionicons
+                                    name="checkmark"
+                                    size={18}
+                                    color={color}
+                                  />
+                                )}
+                                <Text
+                                  style={{
+                                    fontSize: 14,
+                                    color,
+                                    fontWeight: "500",
+                                  }}
+                                >
+                                  {label}
+                                </Text>
+                              </View>
+                              <Text
+                                style={{
+                                  fontWeight: "800",
+                                  fontSize: 20,
+                                  textAlign: "center",
+                                  color,
+                                }}
+                              >
+                                {amountLabel}
+                              </Text>
+                              {missing > 0 && missing < order.lines.length && (
+                                <Text
+                                  style={{
+                                    fontSize: 12,
+                                    textAlign: "center",
+                                    color: "#93491c",
+                                  }}
+                                >
+                                  Без цены · {missing} поз.
+                                </Text>
+                              )}
+                            </Pressable>
+                          );
+                        })}
                       </View>
                       {button(
                         "Поиск товара",
