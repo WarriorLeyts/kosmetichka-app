@@ -33,7 +33,16 @@ type Product = [
   string?,
   number?,
   number?,
+  string[]?,
 ];
+
+function matchesCode(product: Product, raw: string) {
+  const code = raw.trim();
+  const matches = (value: string) =>
+    value === code || (/^\d{12}$/.test(code) && value === "0" + code);
+  return matches(product[4]) || product[12]?.some(matches);
+}
+
 type Order = {
   number?: number;
   id: number;
@@ -415,7 +424,7 @@ function Grid({
     const q = search.trim().toLowerCase();
     const arr = products.filter(
       (d) =>
-        (!q || [d[0], d[1], d[4], d[6]].join(" ").toLowerCase().includes(q)) &&
+        (!q || [d[0], d[1], d[4], d[6], ...(d[12] ?? [])].join(" ").toLowerCase().includes(q)) &&
         (!category || d[9] === category) &&
         (!liked || fav.includes(d[4])),
     );
@@ -1600,9 +1609,15 @@ export function Concept({
             onClose={() => camera(false)}
             onCode={(v) => {
               camera(false);
-              const d = data.products.find(
-                (p) => p[4] === v || p[4] === "0" + v,
-              );
+              const matches = data.products.filter((p) => matchesCode(p, v));
+              if (matches.length > 1) {
+                resetGrid((k) => k + 1);
+                query(v);
+                if (page !== "catalog" || activeOrder) go("pick");
+                msg("У нескольких товаров одинаковый штрихкод. Выберите нужный.");
+                return;
+              }
+              const d = matches[0];
               if (!d) {
                 msg("Товар не найден");
                 return;
