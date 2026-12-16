@@ -82,5 +82,19 @@
       You need to enable JavaScript to run this app.
     </noscript>
     <div id="root"></div>
+    <script>
+      // Store sessions open on the login route and never start staff push.
+      window.addEventListener("DOMContentLoaded", () => {
+      if ("serviceWorker" in navigator) {
+        const base = document.querySelector('link[rel="manifest"]').href.split("assets/pwa/")[0];
+        navigator.serviceWorker.register(base + "sw.js", { scope: base, updateViaCache: "none" })
+          .then(() => navigator.serviceWorker.ready)
+          .then((reg) => {
+            const entry = document.querySelector('script[src*="/_expo/static/js/web/entry-"]');
+            if (entry) reg.active?.postMessage({ type: "team-shell", entry: entry.src });
+          }).catch(() => {});
+      }
+      });
+    </script>
   </body>
 </html>
