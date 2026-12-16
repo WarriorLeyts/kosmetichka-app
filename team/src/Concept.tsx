@@ -47,6 +47,7 @@ type Order = {
   number?: number;
   id: number;
   name: string;
+  customerPhone?: string;
   lines: { d: Product; qty: number }[];
   discount: boolean;
   status: "draft" | "hold" | "done";
@@ -229,6 +230,27 @@ export async function signIn(key: string) {
   if (pending.length) await AsyncStorage.removeItem("concept-unsent");
   return data;
 }
+function CustomerPhoneField({
+  value,
+  onChange,
+}: {
+  value?: string;
+  onChange: (phone: string) => void;
+}) {
+  return (
+    <TextInput
+      style={[s.field, { borderWidth: 1, borderColor: "#e9dcff" }]}
+      placeholder="Телефон клиента"
+      accessibilityLabel="Телефон клиента"
+      keyboardType="phone-pad"
+      autoComplete="off"
+      maxLength={32}
+      value={value ?? ""}
+      onChangeText={(text) => onChange(text.replace(/[^0-9+() -]/g, ""))}
+    />
+  );
+}
+
 function Barcode({ code }: { code: string }) {
   const left = [
     "0001101",
@@ -1042,11 +1064,13 @@ export function Concept({
   const ready = !!order?.name.trim() && !!order.lines.length;
   const [pending, pick] = useState<Product | null>(null),
     [seller, typeSeller] = useState(""),
+    [phone, typePhone] = useState(""),
     [scanKey, resetGrid] = useState(0);
   const add = (d: Product) => {
     if (!order || order.status !== "draft" || !order.name.trim()) {
       pick(d);
       typeSeller("");
+      typePhone("");
       return;
     }
     const line = order.lines.find((l) => l.d[4] === d[4]);
@@ -1178,6 +1202,9 @@ export function Concept({
                     <Text style={s.name}>
                       {orderLabel(o)} · {o.name}
                     </Text>
+                    {!!o.customerPhone && (
+                      <Text selectable>Телефон клиента · {o.customerPhone}</Text>
+                    )}
                     <OrderStatus order={o} />
                     <PaymentLabel order={o} />
                     <Text>
@@ -1214,6 +1241,12 @@ export function Concept({
                         value={order.name}
                         onChangeText={(v) =>
                           update({ ...order, name: v.replace(/[<>"&]/g, "") })
+                        }
+                      />
+                      <CustomerPhoneField
+                        value={order.customerPhone}
+                        onChange={(customerPhone) =>
+                          update({ ...order, customerPhone })
                         }
                       />
                       <View style={[s.row, { gap: 10, alignItems: "stretch" }]}>
@@ -1397,6 +1430,11 @@ export function Concept({
                   ) : (
                     <>
                       <Text>{order.name}</Text>
+                      {!!order.customerPhone && (
+                        <Text selectable>
+                          Телефон клиента · {order.customerPhone}
+                        </Text>
+                      )}
                       {order.lines.map((l) => (
                         <Text key={l.d[4]}>
                           {l.d[0]} × {l.qty} ·{" "}
@@ -1580,12 +1618,14 @@ export function Concept({
                   value={seller}
                   onChangeText={(v) => typeSeller(v.replace(/[<>"&]/g, ""))}
                 />
+                <CustomerPhoneField value={phone} onChange={typePhone} />
                 {button(
                   "Добавить в заказ",
                   () => {
                     update({
                       id: randomId(),
                       name: seller.trim(),
+                      customerPhone: phone.trim(),
                       lines: [{ d: pending.slice(0, 5) as Product, qty: 1 }],
                       discount: false,
                       status: "draft",
