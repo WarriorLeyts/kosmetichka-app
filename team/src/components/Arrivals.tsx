@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useIsFocused } from "@react-navigation/native";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { ProductLabels } from "./ProductLabels";
@@ -15,6 +17,9 @@ type ArrivalItem = { productId: number; name: string; imageUrl: string | null; s
  * (приходы) or to the shop (перемещения на Мегу) and is in stock; where it came; «Новинка».
  */
 export function Arrivals() {
+  const focused = useIsFocused();
+  const [offset, setOffset] = useState(0);
+  const [width, setWidth] = useState(0);
   const c = useIOS();
   const { data } = useLoad(() => get<{ days: number; items: ArrivalItem[] }>("/api/team/arrivals"), [], { refocus: true });
   if (!data?.items.length) return null;
@@ -25,11 +30,18 @@ export function Arrivals() {
         Новые поступления · {data.items.length}
         {fresh ? ` · новинок ${fresh}` : ""}
       </SectionTitle>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}>
-        {data.items.map((it) => (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}
+        onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        onScroll={e => setOffset(Math.max(0, e.nativeEvent.contentOffset.x))}
+        scrollEventThrottle={64}>
+        {data.items.map((it, i) => {
+          // A horizontal ScrollView mounts the entire feed, including offscreen photos.
+          const visible = focused && width > 0 && i * 180 < offset + width && i * 180 + 170 > offset;
+          const uri = visible && it.imageUrl ? it.imageUrl.replace(/(\/api\/1c\/[^?#]+)$/, "$1?w=320") : null;
+          return (
           <Card key={it.productId} style={styles.card} onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(it.productId) } })}>
             <View style={styles.imgBox}>
-              {it.imageUrl ? <Image source={{ uri: it.imageUrl }} style={styles.img} contentFit="contain" /> : null}
+              {uri ? <Image source={{ uri }} style={styles.img} contentFit="contain" priority="low" /> : null}
               <ProductLabels labels={[it.isNew ? "new" : "back"]} reserveFavorite={false} />
             </View>
             <Text style={[styles.name, { color: c.label }]} numberOfLines={2}>
@@ -39,7 +51,8 @@ export function Arrivals() {
               {it.places.join(" + ")} · {date(it.arrivedAt)}
             </Text>
           </Card>
-        ))}
+          );
+        })}
       </ScrollView>
     </>
   );

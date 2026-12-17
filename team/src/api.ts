@@ -48,7 +48,7 @@ const TIMEOUT_MESSAGE = "Сервер не ответил за 15 секунд. 
  * fetch + read the body; GET only gets the timeout — a sent order / message / upload must never be
  * cut off half-way (it may already be saved on the server). The caller's own signal still works.
  */
-async function fetchText(url: string, init: RequestInit): Promise<{ res: Response; text: string }> {
+async function fetchText(url: string, init: RequestInit, timeout = READ_TIMEOUT_MS): Promise<{ res: Response; text: string }> {
   const read = !init.method || init.method === "GET";
   if (!read) {
     const res = await fetch(url, init);
@@ -59,7 +59,7 @@ async function fetchText(url: string, init: RequestInit): Promise<{ res: Respons
   const timer = setTimeout(() => {
     timedOut = true;
     ctl.abort();
-  }, READ_TIMEOUT_MS);
+  }, timeout);
   const outer = init.signal;
   const onOuter = () => ctl.abort();
   if (outer) {
@@ -78,7 +78,7 @@ async function fetchText(url: string, init: RequestInit): Promise<{ res: Respons
   }
 }
 
-export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, init: RequestInit = {}, timeout = READ_TIMEOUT_MS): Promise<T> {
   // a change on the server → reads after it never reuse one started before it
   if (init.method && init.method !== "GET") inFlight.clear();
   let res: Response;
@@ -93,7 +93,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
         ...(init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
         ...(init.headers || {}),
       },
-    }));
+    }, timeout));
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError("Нет связи с сервером. Проверьте интернет.", 0);
@@ -146,7 +146,17 @@ export function forgetReads() {
 export const get = <T,>(path: string): Promise<T> => {
   const known = inFlight.get(path);
   if (known) return known as Promise<T>;
-  const p = request<T>(path).finally(() => inFlight.delete(path));
+  // Give the orders list one fresh connection attempt within the same 15s budget.
+  const orders = path.split("?")[0] === "/api/team/orders";
+  const started = Date.now();
+  const p: Promise<T> = request<T>(path, {}, orders ? 8000 : READ_TIMEOUT_MS).catch((err) => {
+    const remaining = READ_TIMEOUT_MS - (Date.now() - started);
+    if (!orders || inFlight.get(path) !== p || remaining < 1000 ||
+        !(err instanceof ApiError) || err.status !== 0) throw err;
+    return request<T>(path, { cache: "no-store" }, remaining);
+  }).finally(() => {
+    if (inFlight.get(path) === p) inFlight.delete(path);
+  });
   inFlight.set(path, p);
   return p;
 };
