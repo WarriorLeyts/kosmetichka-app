@@ -1,13 +1,14 @@
 import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImageManipulator from "expo-image-manipulator";
 import { Screen } from "@/components/Screen";
-import { ActionButton, Card, ErrorState, KV, Loading, SectionTitle, VIOLET } from "@/components/kit";
-import { PRICE_TYPES } from "@/products";
+import { ActionButton, Card, ErrorState, Loading, SectionTitle, VIOLET } from "@/components/kit";
+import { TeamMark } from "@/components/TeamHeader";
+import { useTabCatalog } from "@/catalog";
 import { money } from "@/format";
 import { StockLine } from "@/components/StockLine";
 import { afterSheet, pickFile } from "@/components/chat/Attach";
@@ -18,10 +19,69 @@ import { del, formFile, get, put, request } from "@/api";
 import { useIOS } from "@/ios";
 import { onBrowserOnline } from "@/browserOnline";
 
-type Product = { categoryCMega?: string | null; id: number; name: string; barcode: string | null; article: string | null; guid: string; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[]; barcodes?: { barcode: string; unitName: string | null }[]; images: { id: number; path: string }[]; prices?: { priceType: string; price: number }[] };
+type Product = {
+  brand?: { name: string; guid: string; _count?: { products: number } } | null;
+  promoPrices?: Record<string, number | null>;
+  description?: string | null;
+  shortDescription?: string | null;
+  usage?: string | null;
+  features?: string | null;
+  composition?: string | null;
+  country?: string | null;
+  skinType?: string | null;
+  specs?: unknown;
+  categoryCMega?: string | null; id: number; name: string; barcode: string | null; article: string | null; guid: string; stock?: number | null; stockByWarehouse?: { name: string; qty: number }[]; barcodes?: { barcode: string; unitName: string | null }[]; images: { id: number; path: string }[]; prices?: { priceType: string; price: number }[] };
 type Variants = { enabled: boolean; variants: { id: number; imageId: number; imageUrl: string; name: string; sortOrder: number; available: boolean }[]; images: { id: number; path: string; url: string }[] };
 
-const PRICE_NAMES: Record<string, string> = { franchise: "Франшиза", retail: "Розница", discount: "Скидка по карте", wholesale: "Опт", big_wholesale: "Крупный опт" };
+const TIERS = [
+  ["retail", "Розница"], ["discount", "Скидка по карте"],
+  ["wholesale", "Опт"], ["big_wholesale", "Крупный опт"],
+] as const;
+
+function PricePanel({ product }: { product: Product }) {
+  const dark = useIOS().blurTint === "dark";
+  const line = dark ? "#574364" : "#E8D6F4";
+  return (
+    <View style={{ backgroundColor: dark ? "#302034" : "#FEF2F9", borderRadius: 19, paddingHorizontal: 10 }}>
+      {[0, 2].map(start => (
+        <View key={start} style={{ flexDirection: "row", paddingVertical: 11, borderTopColor: line, borderTopWidth: start ? 1 : 0 }}>
+          {TIERS.slice(start, start + 2).map(([type, label], index) => {
+            const price = product.prices?.find(row => row.priceType === type)?.price;
+            const promo = product.promoPrices?.[type];
+            const value = promo || price;
+            const color = index ? (dark ? "#C199FF" : "#8130E3") : (dark ? "#FF84BF" : "#D61672");
+            return (
+              <View key={type} style={{ flex: 1, alignItems: "center", justifyContent: "center", borderLeftColor: line, borderLeftWidth: index }}>
+                <Text style={{ color, fontSize: 13.5, fontWeight: "500", textAlign: "center" }}>{label}</Text>
+                <Text adjustsFontSizeToFit numberOfLines={1} style={{ color, fontSize: 22, fontWeight: "800", marginTop: 2 }}>
+                  {value && value > 0 ? money(value) : "—"}
+                </Text>
+                {promo && price && promo < price ? <Text style={{ color, fontSize: 12, textDecorationLine: "line-through" }}>{money(price)}</Text> : null}
+              </View>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Details({ product: p }: { product: Product }) {
+  const c = useIOS();
+  const specs = Array.isArray(p.specs) ? p.specs.filter(x => typeof x?.name === "string" && x.value != null).map(x => x.name + " · " + String(x.value)) : [];
+  const sections = [
+    ["О продукте", [p.shortDescription, p.description].filter(Boolean).join("\n\n")],
+    ["Особенности", p.features], ["Способ применения", p.usage], ["Состав", p.composition],
+    ["Характеристики", [p.skinType && "Тип кожи / волос · " + p.skinType, p.country && "Страна · " + p.country, ...specs].filter(Boolean).join("\n")],
+  ].filter(([, body]) => body?.trim());
+  if (!sections.length) return null;
+  return <Card>{sections.map(([title, body], i) => (
+    <View key={title} style={{ marginTop: i ? 14 : 0 }}>
+      <Text style={{ color: c.label, fontWeight: "700", fontSize: 18 }}>{title}</Text>
+      <Text selectable style={{ color: c.label, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{body}</Text>
+    </View>
+  ))}</Card>;
+}
 
 /** Товар: data from 1C, photo (replace / delete — as the site), variant names per photo. */
 export default function ProductScreen() {
@@ -84,6 +144,17 @@ export default function ProductScreen() {
   }, [variantImages, variants, variantsEnabled]);
 
   const p = data?.product;
+  const [slide, setSlide] = useState(0);
+  useEffect(() => setSlide(0), [variantImages]);
+  const photos = data?.images ?? [];
+  const current = Math.min(slide, Math.max(0, photos.length - 1));
+  const image = photos[current];
+  const volume = [...(p?.name ?? "").matchAll(/(\d+(?:[.,]\d+)?)\s?(мл|ml|гр|г|g|кг|л|шт)(?![a-zа-яё])/gi)].pop();
+  const codes = [...new Set([p?.barcode, ...(p?.barcodes ?? []).map(b => b.barcode)].filter(Boolean))].map(code => {
+    const unit = p?.barcodes?.find(b => b.barcode === code)?.unitName;
+    return unit ? `${code} (${unit})` : code;
+  });
+  const dark = c.blurTint === "dark";
 
   const upload = async (how: string) => {
     setSheet(false);
@@ -141,60 +212,62 @@ export default function ProductScreen() {
   };
 
   return (
-    <Screen title="Товар" onRefresh={reload}>
+    <Screen onRefresh={reload}>
+      <View style={{ minHeight: 52, justifyContent: "center", alignItems: "center" }}>
+        <TeamMark size={17} />
+        <Pressable accessibilityLabel="Назад" accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace("/products")} style={{ position: "absolute", left: -9, padding: 8 }}>
+          <Ionicons name="chevron-back" size={26} color={VIOLET} />
+        </Pressable>
+      </View>
       {loading && !data ? <Loading /> : !p ? <ErrorState text={error || "Товар не найден"} onRetry={reload} /> : (
         <>
-          <Card>
-            <Text style={{ color: c.label, fontSize: 18, fontWeight: "700", lineHeight: 24 }}>{p.name}</Text>
-            <View style={{ height: 6 }} />
-            <CategoryCMegaBadge value={p.categoryCMega} />
-            <StockLine stock={p.stock ?? null} big byWarehouse={p.stockByWarehouse} />
-            <KV k="Артикул" v={p.article} />
-            <KV k="Штрихкод" v={p.barcode} />
-            {/* every barcode of the product in 1С (the exchange carries one) */}
-            {(p.barcodes ?? []).filter((b) => b.barcode !== p.barcode).length ? (
-              <KV
-                k={`Ещё штрихкоды (${(p.barcodes ?? []).filter((b) => b.barcode !== p.barcode).length})`}
-                v={(p.barcodes ?? [])
-                  .filter((b) => b.barcode !== p.barcode)
-                  .map((b) => (b.unitName ? `${b.barcode} (${b.unitName})` : b.barcode))
-                  .join("\n")}
-              />
-            ) : null}
-            <KV k="Код 1С" v={p.guid} />
-          </Card>
-
-          {p.prices?.length ? (
-            <>
-              <SectionTitle>Цены</SectionTitle>
-              <Card>
-                {/* read only: prices come from 1C */}
-                {PRICE_TYPES.map((t) => {
-                  const v = p.prices!.find((x) => (x.priceType === t || t === "franchise" && x.priceType === "франшиза"))?.price;
-                  return <KV key={t} k={PRICE_NAMES[t]} v={v && v > 0 ? money(v) : "—"} />;
-                })}
-                {([['promo_retail', 'Акция: розница'], ['promo_discount', 'Акция: по карте'], ['promo_wholesale', 'Акция: опт'], ['promo_big_wholesale', 'Акция: крупный опт']] as const).map(([type, label]) => {
-                  const value = p.prices?.find(row => row.priceType === type)?.price;
-                  return value && value > 0 ? <KV key={type} k={label} v={money(value)} /> : null;
-                })}
-                <Text style={{ color: c.secondary, fontSize: 12.5, marginTop: 6 }}>Цены приходят из 1С</Text>
-              </Card>
-            </>
-          ) : null}
-
-          <SectionTitle>Фото</SectionTitle>
-          <Card>
-            {data.images.length ? (
-              <View style={styles.photos}>
-                {data.images.map((img) => (
-                  <Pressable key={img.id} onPress={() => openUrl(img.url)} style={styles.photoBox}>
-                    <Image source={{ uri: img.url }} style={styles.photo} contentFit="contain" />
-                  </Pressable>
-                ))}
+          <View style={[styles.hero, !image && { aspectRatio: 2 }]}>
+            {image ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Открыть фото" style={StyleSheet.absoluteFill} onPress={() => openUrl(image.url)}>
+                <Image source={{ uri: image.url.replace(/(\/api\/1c\/[^?#]+)$/, "$1?w=800") }} style={styles.photo} contentFit="contain" />
+              </Pressable>
+            ) : <><Ionicons name="image-outline" size={42} color="#ADA5BB" /><Text style={{ color: "#736982" }}>Без фото</Text></>}
+            {photos.length > 1 && <>
+              {([-1, 1] as const).map(d => (
+                <Pressable key={d} accessibilityRole="button" accessibilityLabel={d < 0 ? "Предыдущее фото" : "Следующее фото"}
+                  style={[styles.arrow, d < 0 ? { left: 5 } : { right: 5 }]} onPress={() => setSlide((current + d + photos.length) % photos.length)}>
+                  <Ionicons name={d < 0 ? "chevron-back" : "chevron-forward"} color={VIOLET} size={23} />
+                </Pressable>
+              ))}
+              <Text style={styles.counter}>{current + 1} из {photos.length}</Text>
+            </>}
+          </View>
+          {p.brand?.guid && p.brand.name ? (
+            <Pressable style={[styles.brand, { backgroundColor: c.cell }]} accessibilityRole="button" onPress={() => {
+              useTabCatalog.getState().reset();
+              useTabCatalog.getState().set({ brandGuids: [p.brand!.guid] });
+              router.navigate("/products");
+            }}>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: c.label, fontSize: 16, fontWeight: "700" }}>{p.brand.name.toUpperCase()}</Text>
+                <Text style={{ color: c.secondary, fontSize: 13, marginTop: 2 }}>Все товары бренда{p.brand._count ? " · " + p.brand._count.products : ""}</Text>
               </View>
-            ) : (
-              <Text style={{ color: c.secondary, marginBottom: 10 }}>Фото нет</Text>
-            )}
+              <Ionicons name="chevron-forward" size={20} color={VIOLET} />
+            </Pressable>
+          ) : null}
+          <Text selectable accessibilityRole="header" style={{ color: c.label, fontWeight: "700", fontSize: 22, lineHeight: 28, marginTop: 13 }}>{p.name}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginVertical: 10 }}>
+            {volume ? <Text style={[styles.badge, { color: dark ? "#D5B6FF" : "#5331A9", backgroundColor: dark ? "#38294D" : "#EFEAFF" }]}>{volume[1]} {volume[2].toLowerCase()}</Text> : null}
+            {p.stock != null ? <Text style={[styles.badge, { fontWeight: "600", color: p.stock > 0 ? "#08743D" : "#B32C38", backgroundColor: p.stock > 0 ? "#E3F7EA" : "#FFE8EC" }]}>
+              {p.stock > 0 ? "●  " + p.stock + " шт." : "Нет в наличии"}
+            </Text> : null}
+            <CategoryCMegaBadge value={p.categoryCMega} />
+          </View>
+          <PricePanel product={p} />
+          {p.stockByWarehouse?.length ? <StockLine stock={p.stock} byWarehouse={p.stockByWarehouse} pillsOnly /> : null}
+          <View style={{ marginVertical: 12, gap: 4 }}>
+            {p.article ? <Text selectable style={{ color: c.secondary, fontSize: 14 }}>Арт. {p.article}</Text> : null}
+            {codes.length ? <Text selectable style={{ color: c.secondary, lineHeight: 19, fontSize: 14 }}>Штрихкоды: {codes.join(", ")}</Text> : null}
+            <Text selectable style={{ color: c.secondary, fontSize: 13 }}>Код 1С: {p.guid}</Text>
+          </View>
+          <Details product={p} />
+          <SectionTitle>Управление фото</SectionTitle>
+          <Card>
             <View style={{ flexDirection: "row", gap: 8, marginTop: 6 }}>
               <ActionButton label={data.images.length ? "Заменить фото" : "Добавить фото"} icon="camera-outline" loading={busy === "photo"} onPress={() => setSheet(true)} />
               {data.images.length ? <ActionButton label="Удалить" kind="danger" loading={busy === "del"} onPress={removePhotos} /> : null}
@@ -244,9 +317,12 @@ export default function ProductScreen() {
 }
 
 const styles = StyleSheet.create({
-  photos: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  photoBox: { width: 140, height: 140, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  photo: { width: "92%", height: "92%" },
+  hero: { width: "88%", maxWidth: 488, aspectRatio: 1, borderRadius: 24, overflow: "hidden", backgroundColor: "#fff", alignSelf: "center", alignItems: "center", justifyContent: "center" },
+  photo: { width: "96%", height: "96%", margin: "2%" },
+  arrow: { position: "absolute", width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "#f6f1ffed" },
+  counter: { position: "absolute", bottom: 8, backgroundColor: "#f6f1ffed", paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, color: "#5C398A", fontSize: 13 },
+  brand: { flexDirection: "row", alignItems: "center", borderRadius: 17, paddingHorizontal: 14, paddingVertical: 10, marginTop: 5 },
+  badge: { fontSize: 14, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5, overflow: "hidden" },
   variant: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 },
   vImg: { width: 56, height: 56, borderRadius: 10, backgroundColor: "#fff" },
   vInput: { flex: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
