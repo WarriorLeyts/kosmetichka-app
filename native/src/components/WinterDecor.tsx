@@ -129,7 +129,7 @@ export function WinterFrame({ active = true, safeTop = true }: { active?: boolea
   const desktop = useDesktop();
   return <View testID="winter-frame" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[StyleSheet.absoluteFill, { top: safeTop ? insets.top : 0, zIndex: 50, overflow: "hidden" }, Platform.OS === "web" && { position: "fixed" as never }]}>
-    <WinterSides />
+    {Platform.OS !== "web" && <WinterSides />}
     <WinterHeader active={active} compact={desktop} />
   </View>;
 }
