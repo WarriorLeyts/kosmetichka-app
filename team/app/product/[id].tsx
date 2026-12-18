@@ -7,6 +7,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImageManipulator from "expo-image-manipulator";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, ErrorState, Loading, SectionTitle, VIOLET } from "@/components/kit";
+import { Description } from "@/components/Description";
 import { TeamMark } from "@/components/TeamHeader";
 import { useTabCatalog } from "@/catalog";
 import { money } from "@/format";
@@ -67,7 +68,6 @@ function PricePanel({ product }: { product: Product }) {
 }
 
 function Details({ product: p }: { product: Product }) {
-  const c = useIOS();
   const specs = Array.isArray(p.specs) ? p.specs.filter(x => typeof x?.name === "string" && x.value != null).map(x => x.name + " · " + String(x.value)) : [];
   const sections = [
     ["О продукте", [p.shortDescription, p.description].filter(Boolean).join("\n\n")],
@@ -75,12 +75,10 @@ function Details({ product: p }: { product: Product }) {
     ["Характеристики", [p.skinType && "Тип кожи / волос · " + p.skinType, p.country && "Страна · " + p.country, ...specs].filter(Boolean).join("\n")],
   ].filter(([, body]) => body?.trim());
   if (!sections.length) return null;
-  return <Card>{sections.map(([title, body], i) => (
-    <View key={title} style={{ marginTop: i ? 14 : 0 }}>
-      <Text style={{ color: c.label, fontWeight: "700", fontSize: 18 }}>{title}</Text>
-      <Text selectable style={{ color: c.label, fontSize: 15, lineHeight: 22, marginTop: 6 }}>{body}</Text>
-    </View>
-  ))}</Card>;
+  const text = sections.map(([title, body]) =>
+    body?.trim().startsWith("**") ? body : `**${title}**\n${body}`
+  ).join("\n\n");
+  return <Description text={text} />;
 }
 
 /** Товар: data from 1C, photo (replace / delete — as the site), variant names per photo. */
