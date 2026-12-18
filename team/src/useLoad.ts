@@ -1,3 +1,4 @@
+import { useResume, useReadRecovery } from "./useReadRecovery";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -28,8 +29,10 @@ export function useLoad<T>(
   const run = useCallback(fn, deps);
 
   const loadedAt = useRef(0);
+  const recover = useReadRecovery();
   const reload = useCallback(async () => {
     const my = ++seq.current;
+    recover.record();
     try {
       const d = await run();
       if (my === seq.current) {
@@ -38,11 +41,15 @@ export function useLoad<T>(
         setError("");
       }
     } catch (e) {
-      if (my === seq.current) setError(e instanceof Error ? e.message : "Ошибка загрузки");
+      if (my === seq.current) {
+        recover.record(e);
+        setError(e instanceof Error ? e.message : "Ошибка загрузки");
+      }
     } finally {
       if (my === seq.current) setLoading(false);
     }
-  }, [run]);
+  }, [run, recover]);
+  useResume(recover, reload, !!opts.paused);
 
   useEffect(() => {
     setLoading(true);

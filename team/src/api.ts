@@ -42,7 +42,7 @@ export function lastWriteAt() {
 
 /** a read the server hasn't answered in this time is dropped: the screen shows the error with «Повторить» */
 const READ_TIMEOUT_MS = 15_000;
-const TIMEOUT_MESSAGE = "Сервер не ответил за 15 секунд. Проверьте интернет и нажмите «Повторить».";
+const TIMEOUT_MESSAGE = "Не удалось загрузить данные за 15 секунд. Проверьте связь и нажмите «Повторить».";
 
 /**
  * fetch + read the body; GET only gets the timeout — a sent order / message / upload must never be
@@ -55,9 +55,10 @@ async function fetchText(url: string, init: RequestInit, timeout = READ_TIMEOUT_
     return { res, text: await res.text() };
   }
   const ctl = new AbortController();
-  let timedOut = false;
+  let expire!: (error: Error) => void;
+  const deadline = new Promise<never>((_, reject) => { expire = reject; });
   const timer = setTimeout(() => {
-    timedOut = true;
+    expire(new ApiError(TIMEOUT_MESSAGE, 0));
     ctl.abort();
   }, timeout);
   const outer = init.signal;
@@ -67,11 +68,9 @@ async function fetchText(url: string, init: RequestInit, timeout = READ_TIMEOUT_
     else outer.addEventListener("abort", onOuter);
   }
   try {
-    const res = await fetch(url, { ...init, signal: ctl.signal });
-    return { res, text: await res.text() };
-  } catch (e) {
-    if (timedOut) throw new ApiError(TIMEOUT_MESSAGE, 0);
-    throw e;
+    // Some WebKit requests stay pending even after abort, including body reads.
+    const response = fetch(url, { ...init, signal: ctl.signal }).then(async res => ({ res, text: await res.text() }));
+    return await Promise.race([response, deadline]);
   } finally {
     clearTimeout(timer);
     outer?.removeEventListener("abort", onOuter);
@@ -146,13 +145,13 @@ export function forgetReads() {
 export const get = <T,>(path: string): Promise<T> => {
   const known = inFlight.get(path);
   if (known) return known as Promise<T>;
-  // Give the orders list one fresh connection attempt within the same 15s budget.
-  const orders = path.split("?")[0] === "/api/team/orders";
+  // Retry interrupted first-screen GETs once within the same 15s budget.
+  const quickRead = /^\/api\/team\/(me|dashboard|arrivals|orders|customers|picker\/orders)(\?|$)/.test(path);
   const started = Date.now();
-  const p: Promise<T> = request<T>(path, {}, orders ? 8000 : READ_TIMEOUT_MS).catch((err) => {
+  const p: Promise<T> = request<T>(path, {}, quickRead ? 8000 : READ_TIMEOUT_MS).catch((err) => {
     const remaining = READ_TIMEOUT_MS - (Date.now() - started);
-    if (!orders || inFlight.get(path) !== p || remaining < 1000 ||
-        !(err instanceof ApiError) || err.status !== 0) throw err;
+    if (!quickRead || inFlight.get(path) !== p || remaining < 1000 ||
+        !(err instanceof ApiError) || ![0, 502, 503, 504].includes(err.status)) throw err;
     return request<T>(path, { cache: "no-store" }, remaining);
   }).finally(() => {
     if (inFlight.get(path) === p) inFlight.delete(path);

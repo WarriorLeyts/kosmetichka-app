@@ -1,3 +1,4 @@
+import { useResume, useReadRecovery } from "./useReadRecovery";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -22,8 +23,10 @@ export function usePaged<T>(
   const fp = useCallback(fetchPage, deps);
 
   const loadedAt = useRef(0);
+  const recover = useReadRecovery();
   const reload = useCallback(async () => {
     const my = ++seq.current;
+    recover.record();
     setError("");
     try {
       const r = await fp(0);
@@ -32,11 +35,15 @@ export function usePaged<T>(
       setItems(r.items);
       setHasMore(r.hasMore);
     } catch (e) {
-      if (my === seq.current) setError(e instanceof Error ? e.message : "Ошибка загрузки");
+      if (my === seq.current) {
+        recover.record(e);
+        setError(e instanceof Error ? e.message : "Ошибка загрузки");
+      }
     } finally {
       if (my === seq.current) setLoading(false);
     }
-  }, [fp]);
+  }, [fp, recover]);
+  useResume(recover, reload);
 
   useEffect(() => {
     setLoading(true);
@@ -77,6 +84,9 @@ export function usePaged<T>(
     try {
       const r = await fp(0);
       if (my !== seq.current) return;
+      recover.record();
+      setError("");
+      loadedAt.current = Date.now();
       const key = (x: T) => (x as { id?: number }).id;
       const fresh = new Map(r.items.map((x) => [key(x), x]));
       setItems((prev) => {
@@ -86,7 +96,7 @@ export function usePaged<T>(
     } catch {
       /* keep the list */
     }
-  }, [fp]);
+  }, [fp, recover]);
 
   // back on the list after changing something (a customer, a product, an order): the rows shown are stale
   const first = useRef(true);
