@@ -1,3 +1,4 @@
+import { ProductLabels } from "@/components/ProductLabels";
 import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
@@ -249,6 +250,7 @@ export default function ProductScreen() {
             </Pressable>
           ) : null}
           <Text selectable accessibilityRole="header" style={{ color: c.label, fontWeight: "700", fontSize: 22, lineHeight: 28, marginTop: 13 }}>{p.name}</Text>
+          <ProductLabels inline promotion={TIERS.some(([type]) => (p.promoPrices?.[type] ?? 0) > 0)} />
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, marginVertical: 10 }}>
             {volume ? <Text style={[styles.badge, { color: dark ? "#D5B6FF" : "#5331A9", backgroundColor: dark ? "#38294D" : "#EFEAFF" }]}>{volume[1]} {volume[2].toLowerCase()}</Text> : null}
             {p.stock != null ? <Text style={[styles.badge, { fontWeight: "600", color: p.stock > 0 ? "#08743D" : "#B32C38", backgroundColor: p.stock > 0 ? "#E3F7EA" : "#FFE8EC" }]}>
