@@ -22,18 +22,18 @@ export default function Login() {
     event.preventDefault();
     if (busy.current) return;
     const fields = new FormData(event.currentTarget);
-    const phone = String(fields.get("phone") ?? "").trim();
+    const identifier = String(fields.get("identifier") ?? "").trim();
     const password = String(fields.get("password") ?? "");
-    if (!phone || !password) {
-      setError(!phone ? "Введите номер телефона" : "Введите пароль");
-      event.currentTarget.querySelector<HTMLInputElement>(phone ? "[name=password]" : "[name=phone]")?.focus();
+    if (!identifier || !password) {
+      setError(!identifier ? "Введите телефон или электронную почту" : "Введите пароль");
+      event.currentTarget.querySelector<HTMLInputElement>(identifier ? "[name=password]" : "[name=identifier]")?.focus();
       return;
     }
     busy.current = true;
     setLoading(true);
     setError("");
     try {
-      await login(phone, password);
+      await login(identifier, password);
       leave();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка входа");
@@ -47,8 +47,8 @@ export default function Login() {
     <AuthShell back={leave}>
       <form onSubmit={submit} aria-label="Вход" onInput={() => setError("")}>
         <div className="login-field">
-          <Ionicons name="phone-portrait-outline" size={19} color={dark ? "#fff" : "#665376"} />
-          <input name="phone" type="tel" autoComplete="username" placeholder="Номер телефона" aria-label="Номер телефона" />
+          <Ionicons name="person-outline" size={19} color={dark ? "#fff" : "#665376"} />
+          <input name="identifier" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" placeholder="Телефон или эл. почта" aria-label="Телефон или электронная почта" />
         </div>
         <div className="login-field">
           <Ionicons name="lock-closed-outline" size={20} color={dark ? "#fff" : "#665376"} />
