@@ -8,8 +8,8 @@ import { AssortmentBadge } from "./AssortmentBadge";
 import { retailPricePromotion } from "../retailPricePromotion";
 import { RetailPriceComparison } from "./RetailPriceComparison";
 import { wholesalePriceComparison } from "../wholesalePricePanels";
-import { memo, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { memo, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,7 +21,7 @@ import { priceRows } from "./Price";
 import { WholesalePriceComparison } from "./WholesalePriceComparison";
 import { VIOLET_PINK } from "./TabBar";
 import { tap } from "./ui";
-import { useReduceMotion } from "../useReduceMotion";
+import { CardPressable } from "./CardPressable";
 import type { PriceType } from "../pricing";
 import type { Customer, Product } from "../types";
 import { FavHeart } from "./FavHeart";
@@ -47,8 +47,6 @@ type Props = {
   /** variants are being checked */
   picking?: boolean;
   onPickStep?: (p: Product, dir: 1 | -1) => void;
-  /** false («Избранное»): no «− n +» of the cart quantity — the card only adds to the cart / shows «В корзине · N шт.» */
-  cartStepper?: boolean;
   /** Home carousels size each card to its contents rather than stretching the prices apart. */
   strip?: boolean;
   /** Home showcase only: uniform compact cards; catalogue and order pickers keep their layouts. */
@@ -66,7 +64,7 @@ const STOCK = {
 };
 
 /** Product card for the iOS-style catalog grid (fixed-height blocks keep rows aligned). */
-function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, cartStepper = true, strip = false, homeCardHeight }: Props) {
+function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, strip = false, homeCardHeight }: Props) {
   const campaign = useCampaign();
   const bundleOffer = perfumeBundleActive(campaign) && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === product.id);
   const inBundles = useCartStore(s => s.items.filter(i => i.id === product.id && i.giftBundleId).reduce((sum, i) => sum + i.quantity, 0));
@@ -76,8 +74,6 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
   const dark = c.blurTint === "dark";
   const img = imageUrl(product.images?.[0]?.path, 480);
   const { photo, fly } = useCartFlight(img);
-  const reduce = useReduceMotion();
-  const heart = useRef(new Animated.Value(1)).current;
   const stock = stockLabel(product.stock);
   const st0 = STOCK[stock.tone];
   const st = { ...st0, fg: dark ? st0.fgDark : st0.fg };
@@ -113,24 +109,18 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
         )}
         {/* «Новинка» / «Хит» / «Снова в наличии» */}
         <ProductLabels promotion={promoted} labels={homeCardHeight ? promoted ? [] : product.labels?.filter(label => label !== "back").slice(0, 1) : product.labels} />
-        <Pressable
+        <CardPressable iconOnly
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel={isFavorite ? "Убрать из избранного" : "В избранное"}
           onPress={() => {
             tap();
-            if (!reduce) {
-              heart.setValue(0.7);
-              Animated.spring(heart, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
-            }
             onFavorite(product);
           }}
-          style={styles.fav}
+          style={({ pressed }) => [styles.fav, pressed && { opacity: 0.74 }]}
         >
-          <Animated.View style={{ transform: [{ scale: heart }] }}>
-            <FavHeart size={23 * k} active={isFavorite} color="#7925D6" /* on the white photo tile in both themes */ />
-          </Animated.View>
-        </Pressable>
+          <FavHeart size={23 * k} active={isFavorite} color="#7925D6" /* on the white photo tile in both themes */ />
+        </CardPressable>
       </View>
 
       {product.assortmentEnabled ? <AssortmentBadge product={product} compact={!!homeCardHeight} /> : <Text numberOfLines={1} style={[styles.brand, { color: c.secondary }]}>
@@ -189,28 +179,10 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
         <RestockButton productId={product.id} />
       ) : pickMode && picked > 0 ? (
         <PickRow product={product} qty={picked} out={out} dark={dark} label={c.label} onStep={onPickStep} />
-      ) : !pickMode && !product.assortmentEnabled && inCart > 0 && !out && cartStepper ? (
-        <QtyRow fly={fly} product={product} qty={inCart} dark={dark} label={c.label} />
       ) : !pickMode && !product.assortmentEnabled && inCart > 0 && !out ? (
-        // «Избранное»: the cart quantity is changed in the cart, not here
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`В корзине ${inCart} шт., перейти в корзину`}
-          onPress={() => {
-            tap();
-            router.navigate("/cart");
-          }}
-          style={({ pressed }) => [{ opacity: pressed ? 0.88 : 1 }]}
-        >
-          <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.button, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}>
-            <Ionicons name="cart" size={18 * k} color="#fff" />
-            <Text numberOfLines={1} style={styles.buttonText}>
-              В корзине · {inCart} шт.
-            </Text>
-          </LinearGradient>
-        </Pressable>
+        <QtyRow fly={fly} product={product} qty={inCart} dark={dark} label={c.label} />
       ) : (
-        <Pressable
+        <CardPressable
           disabled={(!questionMode && out) || picking}
           accessibilityRole="button"
           accessibilityLabel={questionMode ? `Задать вопрос: ${product.name}` : out ? "Нет в наличии" : pickMode ? `Добавить ${product.name}` : product.assortmentEnabled ? "Выбрать виды" : "Добавить в корзину"}
@@ -236,13 +208,13 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
               {questionMode ? "Задать вопрос" : out ? "Нет в наличии" : pickMode ? "Добавить" : product.assortmentEnabled ? "Выбрать виды" : "В корзину"}
             </Text>
           </LinearGradient>
-        </Pressable>
+        </CardPressable>
       )}
     </Pressable>
   );
 }
 
-/** «− n +» and «В корзине», as on the site: change the quantity right in the card. */
+/** Give the quantity controls all remaining width next to the cart shortcut. */
 function QtyRow({ product, qty, dark, label, fly }: { fly: () => void; product: Product; qty: number; dark: boolean; label: string }) {
   const key = String(product.id);
   const min = Math.max(1, product.minOrderQty ?? 1);
@@ -262,8 +234,7 @@ function QtyRow({ product, qty, dark, label, fly }: { fly: () => void; product: 
       onMinus={() => set(qty - 1)}
       onPlus={() => increaseCart(product.id, () => set(qty + 1), fly)}
       side={{
-        label: "В корзине",
-        icon: "cart",
+        icon: "cart-outline",
         a11y: "В корзине, перейти в корзину",
         onPress: () => {
           tap();
@@ -298,14 +269,15 @@ function PickRow({ product, qty, out, dark, label, onStep }: { product: Product;
   );
 }
 
-type Side = { label: string; icon: keyof typeof Ionicons.glyphMap; a11y: string; onPress?: () => void };
+type Side = { label?: string; icon: keyof typeof Ionicons.glyphMap; a11y: string; onPress?: () => void };
 
 function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }: { qty: number; dark: boolean; label: string; atCap: boolean; minusLabel: string; onMinus: () => void; onPlus: () => void; side: Side }) {
   const k = useCardScale();
   const styles = k === 1 ? baseStyles : phoneStyles;
   const [w, setW] = useState(0);
-  // narrow cards (small phones): the side button keeps only its icon
-  const compact = w > 0 && w < 156 * k;
+  const compact = !side.label || w < 174;
+  const buttonSize = k === 1 ? 44 : 36;
+  const pressedStyle = { backgroundColor: dark ? "#50336e" : "#f1e6ff", borderRadius: 22 };
   return (
     <View style={styles.qtyRow} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       <View
@@ -314,35 +286,36 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
           dark ? { backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.16)" } : { backgroundColor: "#fff", borderColor: "rgba(31,41,55,0.14)" },
         ]}
       >
-        <Pressable
-          hitSlop={4}
+        <CardPressable iconOnly
+          hitSlop={{ top: 5, bottom: 5, left: 1, right: 1 }}
           accessibilityRole="button"
           accessibilityLabel={minusLabel}
           onPress={onMinus}
-          style={({ pressed }) => [styles.stepBtn, pressed && { opacity: 0.5 }]}
+          style={({ pressed }) => [styles.stepBtn, pressed && pressedStyle]}
         >
-          <Ionicons name="remove" size={18 * k} color={label} />
-        </Pressable>
+          <Ionicons name="remove" size={20} color={label} />
+        </CardPressable>
         <FitText minimumFontScale={0.7} style={[styles.qty, { color: label }]}>
           {qty}
         </FitText>
-        <Pressable
-          hitSlop={4}
+        <CardPressable iconOnly
+          hitSlop={{ top: 5, bottom: 5, left: 1, right: 1 }}
           disabled={atCap}
           accessibilityRole="button"
           accessibilityLabel="Увеличить количество"
           onPress={onPlus}
-          style={({ pressed }) => [styles.stepBtn, { opacity: atCap ? 0.3 : pressed ? 0.5 : 1 }]}
+          style={({ pressed }) => [styles.stepBtn, atCap ? { opacity: 0.3 } : pressed && pressedStyle]}
         >
-          <Ionicons name="add" size={18 * k} color={label} />
-        </Pressable>
+          <Ionicons name="add" size={20} color={label} />
+        </CardPressable>
       </View>
-      <Pressable
+      <CardPressable
+        hitSlop={{ top: 4, bottom: 4 }}
         disabled={!side.onPress}
         accessibilityRole={side.onPress ? "button" : "text"}
         accessibilityLabel={side.a11y}
         onPress={side.onPress}
-        style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.88 : 1 }]}
+        style={({ pressed }) => [{ width: compact ? buttonSize : 75, opacity: pressed ? 0.88 : 1 }]}
       >
         <LinearGradient
           colors={VIOLET_PINK}
@@ -351,14 +324,14 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
           style={[styles.button, styles.inCartBtn, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}
         >
           {compact ? (
-            <Ionicons name={side.icon} size={19 * k} color="#fff" />
+            <Ionicons name={side.icon} size={k === 1 ? 23 : 20} color="#fff" />
           ) : (
             <FitText minimumFontScale={0.9} style={[styles.buttonText, { fontSize: k === 1 ? 13 : 11 }]}>
               {side.label}
             </FitText>
           )}
         </LinearGradient>
-      </Pressable>
+      </CardPressable>
     </View>
   );
 }
@@ -398,8 +371,8 @@ const baseStyles = StyleSheet.create({
   button: { height: 44, borderRadius: 22, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 10 },
   buttonText: { color: "#fff", fontSize: 15, fontWeight: "600" },
   qtyRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 10 },
-  stepper: { flexDirection: "row", alignItems: "center", height: 44, borderRadius: 22, borderWidth: 1, paddingHorizontal: 1 },
-  stepBtn: { width: 26, height: 42, alignItems: "center", justifyContent: "center" },
+  stepper: { flex: 1, flexDirection: "row", alignItems: "center", height: 44, borderRadius: 22, borderWidth: 1 },
+  stepBtn: { flex: 1, height: 42, alignItems: "center", justifyContent: "center" },
   qty: { minWidth: 20, textAlign: "center", fontSize: 17, fontWeight: "800" },
   inCartBtn: { marginTop: 0, paddingHorizontal: 4 },
 });
