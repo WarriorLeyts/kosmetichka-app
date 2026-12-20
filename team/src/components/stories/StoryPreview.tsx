@@ -1,4 +1,5 @@
-import { Linking, Modal, Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Linking, Modal, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

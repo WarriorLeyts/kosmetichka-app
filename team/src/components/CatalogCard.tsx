@@ -1,6 +1,7 @@
 import { ProductLabels } from "./ProductLabels";
 import { memo, type ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -55,7 +56,7 @@ function CatalogCardBase({ product, priceType, onPress, actionLabel, onAction, b
       }}
       accessibilityRole="button"
       accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.card, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
+      style={[styles.card, { backgroundColor: c.cell }, dark && { boxShadow: undefined }]}
     >
       <View style={styles.photo}>
         {img ? (

@@ -1,5 +1,6 @@
 import { createContext, useContext, useRef, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { imageUrl } from "@/api";

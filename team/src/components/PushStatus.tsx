@@ -1,4 +1,5 @@
-import { Alert, Platform, Pressable, Text } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Alert, Platform, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Row } from "./iosui/List";
 import { useIOS } from "../ios";

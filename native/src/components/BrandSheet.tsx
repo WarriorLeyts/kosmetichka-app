@@ -1,12 +1,12 @@
 import { Skeleton } from "@/components/Skeleton";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable } from "@/components/Pressable";
 import {
   Animated,
   FlatList,
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -309,7 +309,6 @@ const BrandCard = memo(function BrandCard({
             : { backgroundColor: on ? "#F5EEFF" : "#FFFFFF", borderColor: on ? colors.brand : hovered ? "#D9C8F5" : "#ECE4F8" },
           on && { borderWidth: 1.5 },
           hovered && !on && { boxShadow: "0 6px 18px rgba(103,47,190,0.12)" },
-          st.pressed && { transform: [{ scale: 0.985 }] },
           web && ({ transitionProperty: "background-color, border-color, box-shadow, transform", transitionDuration: "160ms", cursor: "pointer" } as object),
         ];
       }}

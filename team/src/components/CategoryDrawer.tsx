@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Pressable } from "@/components/Pressable";
 import {
-  AccessibilityInfo, Animated, BackHandler, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View,
+  AccessibilityInfo, Animated, BackHandler, Easing, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -101,13 +102,10 @@ function longWordSize(name: string) {
   return longest >= 17 ? { fontSize: 13, lineHeight: 17 } : longest >= 14 ? { fontSize: 14, lineHeight: 18 } : null;
 }
 
-/** Light press feedback: scale to 0.98 and back. */
-function ScalePress({ onPress, style, children, label, reduce }: { onPress: () => void; style?: object; children: ReactNode; label: string; reduce: boolean }) {
-  const s = useRef(new Animated.Value(1)).current;
-  const to = (v: number) => (reduce ? s.setValue(1) : Animated.timing(s, { toValue: v, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: true }).start());
+function ScalePress({ onPress, style, children, label }: { onPress: () => void; style?: object; children: ReactNode; label: string }) {
   return (
-    <Pressable onPress={onPress} onPressIn={() => to(0.98)} onPressOut={() => to(1)} accessibilityRole="button" accessibilityLabel={label}>
-      <Animated.View style={[style, { transform: [{ scale: s }] }]}>{children}</Animated.View>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+      <View style={style}>{children}</View>
     </Pressable>
   );
 }
@@ -275,7 +273,7 @@ function CategoryDrawerBase({ open, onClose, categories, selected, onSelect }: P
           {/* level 1: emoji grid (kept mounted so its scroll position is restored on back) */}
           <Animated.View style={[StyleSheet.absoluteFill, gridStyle, { pointerEvents: stack.length ? "none" : "auto" }]}>
             <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
-              <ScalePress onPress={() => select(null)} label="Все товары" reduce={reduce}>
+              <ScalePress onPress={() => select(null)} label="Все товары">
                 <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.all}>
                   <Image source={ICONS.all} style={styles.allIcon} contentFit="contain" />
                   <Text style={styles.allText}>Все товары</Text>
@@ -292,7 +290,6 @@ function CategoryDrawerBase({ open, onClose, categories, selected, onSelect }: P
                       <ScalePress
                         onPress={() => (kids ? push(cat.guid) : select(cat.guid))}
                         label={cat.name}
-                        reduce={reduce}
                         style={[styles.tile, { backgroundColor: active ? (dark ? "rgba(232,44,135,0.16)" : "#FDF0F8") : tileBg, borderColor: active ? VIOLET : "transparent" }, shadow]}
                       >
                         {icon ? (
@@ -351,7 +348,7 @@ function SubCard({
     Animated.timing(a, { toValue: active ? 1 : 0, duration: reduce ? 0 : 220, useNativeDriver: false }).start();
   }, [active, a, reduce]);
   return (
-    <ScalePress onPress={onPress} label={label} reduce={reduce}>
+    <ScalePress onPress={onPress} label={label}>
       <Animated.View
         style={[
           styles.subCard,

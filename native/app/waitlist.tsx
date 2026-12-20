@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Animated, FlatList, LayoutAnimation, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, Alert, Animated, FlatList, LayoutAnimation, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
@@ -58,7 +59,7 @@ function WaitCard({ item, index, onRemoved }: { item: Row; index: number; onRemo
         onPress={() => router.push(`/product/${item.id}`)}
         accessibilityRole="button"
         accessibilityLabel={item.name}
-        style={({ pressed }) => [styles.card, { backgroundColor: c.cell }, !dark && styles.shadow, pressed && { transform: [{ scale: 0.985 }] }]}
+        style={[styles.card, { backgroundColor: c.cell }, !dark && styles.shadow]}
       >
         <View style={[styles.photo, { backgroundColor: dark ? "#fff" : "#F7F1FA" }]}>
           {img ? <Image source={{ uri: img }} style={{ width: "90%", height: "90%" }} contentFit="contain" /> : <Ionicons name="image-outline" size={26} color="#AEAEB2" />}

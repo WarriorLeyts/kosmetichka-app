@@ -1,7 +1,8 @@
 import { ProductLabels } from "@/components/ProductLabels";
 import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, Alert, AppState, StyleSheet, Text, TextInput, View, Switch } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { Ionicons } from "@expo/vector-icons";

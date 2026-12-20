@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api, type OrderReview } from "@/api";
 import { useAuth } from "@/store/auth";

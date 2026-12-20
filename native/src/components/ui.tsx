@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, StyleSheet, Text, TextInput, TextInputProps, View, ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -56,7 +57,7 @@ export function Button({ title, onPress, loading, disabled, icon, variant = "pri
         tap();
         onPress();
       }}
-      style={({ pressed }) => [{ opacity: inactive ? 0.55 : pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}
+      style={({ pressed }) => [{ opacity: inactive ? 0.55 : pressed ? 0.85 : 1 }, style]}
     >
       {variant === "primary" ? (
         <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.md }}>

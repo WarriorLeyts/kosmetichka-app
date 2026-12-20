@@ -1,4 +1,5 @@
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, Alert, Image, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { tap } from "@/components/ui";

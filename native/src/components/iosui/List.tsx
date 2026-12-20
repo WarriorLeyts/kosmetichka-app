@@ -1,5 +1,6 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { iosText, useIOS } from "../../ios";
 import { tap } from "../ui";

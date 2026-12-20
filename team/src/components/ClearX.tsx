@@ -1,4 +1,4 @@
-import { Pressable } from "react-native";
+import { Pressable } from "@/components/Pressable";
 import { Ionicons } from "@expo/vector-icons";
 import { tap } from "./ui";
 

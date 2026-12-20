@@ -1,4 +1,5 @@
-import { Linking, Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Linking, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SHOP_ADDRESS, SHOP_MAP_URL } from "@/shop";
 import { useIOS } from "@/ios";

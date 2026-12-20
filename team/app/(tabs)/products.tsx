@@ -1,4 +1,5 @@
-import { Pressable, Text } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text } from "react-native";
 import { useAuth } from "@/store/auth";
 import { BrandVisibilitySheet } from "@/components/BrandVisibilitySheet";
 import { useCallback, useEffect, useState } from "react";

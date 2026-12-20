@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -28,7 +29,7 @@ export function HomeCategories({ categories, onOpen, title = "Категории
           const icon = categoryIcon(cat);
           return <View key={cat.guid} style={[styles.cell, desktop && { width: "16.666666%" }]}>
             <Pressable testID={`home-category-${cat.guid}`} onPress={() => { tap(); onOpen(cat.guid); }} accessibilityRole="button" accessibilityLabel={cat.name}
-              style={({ pressed }) => [styles.card, { backgroundColor: c.cell, borderColor: dark ? "#523761" : "#EEE4F7", transform: [{ scale: pressed ? 0.98 : 1 }] }, narrow && { paddingHorizontal: 3 }]}>
+              style={[styles.card, { backgroundColor: c.cell, borderColor: dark ? "#523761" : "#EEE4F7" }, narrow && { paddingHorizontal: 3 }]}>
               <View style={styles.pic}>
                 <View style={[styles.halo, { backgroundColor: dark ? "#3C2551" : "#F3EAFB" }]} />
                 {icon ? <Image source={icon} style={styles.img} contentFit="contain" /> : <Ionicons name="sparkles-outline" size={36} color={dark ? "#D7B8FF" : "#8B2BE0"} />}

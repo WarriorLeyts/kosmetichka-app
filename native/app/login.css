@@ -23,7 +23,10 @@
   appearance: none; background: transparent; padding: 0; border: 0; color: var(--link); cursor: pointer;
   font: inherit; min-height: 44px; min-width: 44px; touch-action: manipulation;
 }
-.customer-login button:active { opacity: .7; }
+@media (prefers-reduced-motion: no-preference) {
+  .customer-login button { transition: scale 290ms cubic-bezier(.2,.8,.25,1.35); }
+  .customer-login button:enabled:active { scale: .93; transition: scale 90ms ease-out; }
+}
 .customer-login .login-back { position: absolute; top: calc(var(--top) + 18px); left: 15px; border-radius: 50%; background: #fffd; }
 .customer-login[data-dark=true] .login-back { background: #ffffff17; }
 .auth-sky { position: relative; flex: 1 0 0px; width: calc(100% + 34px); min-height: calc(var(--top) + 62px); }

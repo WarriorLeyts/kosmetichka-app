@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, View } from "react-native";
 import { colors } from "../theme";
 
 /** «Я не робот» could not be loaded: the reason and a way to try again. */

@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from "react";
 import { voiceTime } from "./types";
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, View } from "react-native";
 import { VoicePreview } from "./VoicePreview";
 
 export function VoicePlayer({ uri, duration = 0, color = "#222", compact = false }: { uri: string; duration?: number; color?: string; compact?: boolean }) {

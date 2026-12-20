@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, FlatList, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { get, put } from "@/api";
 import { useIOS, iosText } from "@/ios";

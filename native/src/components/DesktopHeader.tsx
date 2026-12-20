@@ -1,6 +1,7 @@
 import { HeaderCart } from "./iosui/BrandHeader";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import { router, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Wordmark } from "@/components/Wordmark";

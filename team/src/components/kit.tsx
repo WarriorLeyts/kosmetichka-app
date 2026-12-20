@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View, type ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useIOS } from "../ios";
 import { statusColors, STATUS_LABELS } from "../orderStatus";
@@ -20,7 +21,7 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
         tap();
         onPress();
       }}
-      style={({ pressed }) => [...base, pressed && { opacity: 0.85, transform: [{ scale: 0.99 }] }]}
+      style={({ pressed }) => [...base, pressed && { opacity: 0.85 }]}
     >
       {children}
     </Pressable>

@@ -1,3 +1,4 @@
+import { Pressable } from "@/components/Pressable";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -82,14 +83,16 @@ export default function StatsScreen() {
           <Card>
             {s.topCustomers.length === 0 ? <Text style={{ color: c.secondary }}>Нет данных</Text> : null}
             {s.topCustomers.map((x, i) => (
-              <Text key={x.customerId} onPress={() => router.push({ pathname: "/customer/[id]", params: { id: String(x.customerId) } })} style={[styles.line, { color: c.label }]}>
-                <Text style={{ color: VIOLET, fontWeight: "700" }}>{i + 1}. </Text>
-                {x.displayName}
-                <Text style={{ color: c.secondary }}>
-                  {"  "}
-                  {x.ordersCount} зак. · {money(x.totalSpent)}
+              <Pressable accessibilityRole="button" key={x.customerId} onPress={() => router.push({ pathname: "/customer/[id]", params: { id: String(x.customerId) } })}>
+                <Text style={[styles.line, { color: c.label }]}>
+                  <Text style={{ color: VIOLET, fontWeight: "700" }}>{i + 1}. </Text>
+                  {x.displayName}
+                  <Text style={{ color: c.secondary }}>
+                    {"  "}
+                    {x.ordersCount} зак. · {money(x.totalSpent)}
+                  </Text>
                 </Text>
-              </Text>
+              </Pressable>
             ))}
           </Card>
 

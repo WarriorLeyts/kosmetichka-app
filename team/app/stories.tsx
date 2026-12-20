@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Alert, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, Chips, Empty, ErrorState, Loading } from "@/components/kit";

@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactElement } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { FlatList, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
 

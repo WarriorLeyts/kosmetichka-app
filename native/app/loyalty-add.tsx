@@ -1,3 +1,4 @@
+import { Pressable } from "@/components/Pressable";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -126,17 +127,12 @@ export default function LoyaltyAdd() {
                   onSubmitEditing={confirm}
                 />
                 <GradientButton title="Привязать карту" loading={loading} onPress={confirm} style={{ marginBottom: 8 }} />
-                <Text
-                  onPress={() => {
-                    if (loading) return;
-                    setSentTo(undefined);
-                    setError("");
-                  }}
-                  style={[styles.link, { color: colors.brand }]}
-                  accessibilityRole="button"
-                >
-                  Изменить номер или отправить код ещё раз
-                </Text>
+                <Pressable disabled={loading} accessibilityRole="button" onPress={() => {
+                  setSentTo(undefined);
+                  setError("");
+                }}>
+                  <Text style={[styles.link, { color: colors.brand }]}>Изменить номер или отправить код ещё раз</Text>
+                </Pressable>
               </>
             )}
           </View>

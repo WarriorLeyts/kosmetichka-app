@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, Platform, StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { iosText, useIOS } from "@/ios";
 import { tap } from "@/components/ui";

@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ScrollView, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { api, imageUrl } from "@/api";
 import { useIOS } from "@/ios";

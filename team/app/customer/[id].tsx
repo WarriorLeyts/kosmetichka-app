@@ -1,7 +1,8 @@
 import { CustomerAngiopharmAccess } from "@/components/OrderAngiopharmAccess";
 import { ProofPhoto } from "@/components/ProofPhoto";
 import { useRef, useState } from "react";
-import { Alert, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Alert, Linking, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import { router, useLocalSearchParams } from "expo-router";

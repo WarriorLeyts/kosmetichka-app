@@ -9,7 +9,8 @@ import { getPricingCampaign } from "@/campaignRuntime";
 import { useAutomaticGiftCard } from "@/useAutomaticGiftCard";
 import { scaleStyles, useCardScale, withFonts } from "@/cardScale";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
@@ -812,7 +813,7 @@ function GradientButton({
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ busy: !!loading, disabled: !!disabled }}
-      style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed || loading ? 0.9 : 1, transform: [{ scale: pressed && !off ? 0.99 : 1 }] }, style]}
+      style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed || loading ? 0.9 : 1 }, style]}
     >
       <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
         {loading ? <ActivityIndicator color="#fff" /> : icon ? <Ionicons name={icon} size={22} color="#fff" /> : null}

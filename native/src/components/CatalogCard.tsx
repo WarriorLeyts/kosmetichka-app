@@ -9,7 +9,8 @@ import { retailPricePromotion } from "../retailPricePromotion";
 import { RetailPriceComparison } from "./RetailPriceComparison";
 import { wholesalePriceComparison } from "../wholesalePricePanels";
 import { memo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,7 +22,6 @@ import { priceRows } from "./Price";
 import { WholesalePriceComparison } from "./WholesalePriceComparison";
 import { VIOLET_PINK } from "./TabBar";
 import { tap } from "./ui";
-import { CardPressable } from "./CardPressable";
 import type { PriceType } from "../pricing";
 import type { Customer, Product } from "../types";
 import { FavHeart } from "./FavHeart";
@@ -99,7 +99,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       }}
       accessibilityRole="button"
       accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.card, homeCardHeight ? { height: homeCardHeight } : null, !strip && { flex: 1 }, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
+      style={[styles.card, homeCardHeight ? { height: homeCardHeight } : null, !strip && { flex: 1 }, { backgroundColor: c.cell }, dark && { boxShadow: undefined }]}
     >
       <View ref={photo} collapsable={false} style={styles.photo}>
         {product.assortmentEnabled && product.variants?.length ? <AssortmentPhoto product={product} /> : img ? (
@@ -109,7 +109,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
         )}
         {/* «Новинка» / «Хит» / «Снова в наличии» */}
         <ProductLabels promotion={promoted} labels={homeCardHeight ? promoted ? [] : product.labels?.filter(label => label !== "back").slice(0, 1) : product.labels} />
-        <CardPressable iconOnly
+        <Pressable
           hitSlop={10}
           accessibilityRole="button"
           accessibilityLabel={isFavorite ? "Убрать из избранного" : "В избранное"}
@@ -120,7 +120,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
           style={({ pressed }) => [styles.fav, pressed && { opacity: 0.74 }]}
         >
           <FavHeart size={23 * k} active={isFavorite} color="#7925D6" /* on the white photo tile in both themes */ />
-        </CardPressable>
+        </Pressable>
       </View>
 
       {product.assortmentEnabled ? <AssortmentBadge product={product} compact={!!homeCardHeight} /> : <Text numberOfLines={1} style={[styles.brand, { color: c.secondary }]}>
@@ -182,7 +182,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       ) : !pickMode && !product.assortmentEnabled && inCart > 0 && !out ? (
         <QtyRow fly={fly} product={product} qty={inCart} dark={dark} label={c.label} />
       ) : (
-        <CardPressable
+        <Pressable
           disabled={(!questionMode && out) || picking}
           accessibilityRole="button"
           accessibilityLabel={questionMode ? `Задать вопрос: ${product.name}` : out ? "Нет в наличии" : pickMode ? `Добавить ${product.name}` : product.assortmentEnabled ? "Выбрать виды" : "Добавить в корзину"}
@@ -208,7 +208,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
               {questionMode ? "Задать вопрос" : out ? "Нет в наличии" : pickMode ? "Добавить" : product.assortmentEnabled ? "Выбрать виды" : "В корзину"}
             </Text>
           </LinearGradient>
-        </CardPressable>
+        </Pressable>
       )}
     </Pressable>
   );
@@ -286,7 +286,7 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
           dark ? { backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(255,255,255,0.16)" } : { backgroundColor: "#fff", borderColor: "rgba(31,41,55,0.14)" },
         ]}
       >
-        <CardPressable iconOnly
+        <Pressable
           hitSlop={{ top: 5, bottom: 5, left: 1, right: 1 }}
           accessibilityRole="button"
           accessibilityLabel={minusLabel}
@@ -294,11 +294,11 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
           style={({ pressed }) => [styles.stepBtn, pressed && pressedStyle]}
         >
           <Ionicons name="remove" size={20} color={label} />
-        </CardPressable>
+        </Pressable>
         <FitText minimumFontScale={0.7} style={[styles.qty, { color: label }]}>
           {qty}
         </FitText>
-        <CardPressable iconOnly
+        <Pressable
           hitSlop={{ top: 5, bottom: 5, left: 1, right: 1 }}
           disabled={atCap}
           accessibilityRole="button"
@@ -307,9 +307,9 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
           style={({ pressed }) => [styles.stepBtn, atCap ? { opacity: 0.3 } : pressed && pressedStyle]}
         >
           <Ionicons name="add" size={20} color={label} />
-        </CardPressable>
+        </Pressable>
       </View>
-      <CardPressable
+      <Pressable
         hitSlop={{ top: 4, bottom: 4 }}
         disabled={!side.onPress}
         accessibilityRole={side.onPress ? "button" : "text"}
@@ -331,7 +331,7 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
             </FitText>
           )}
         </LinearGradient>
-      </CardPressable>
+      </Pressable>
     </View>
   );
 }

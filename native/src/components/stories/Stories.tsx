@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AppState, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { AppState, Linking, Modal, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";

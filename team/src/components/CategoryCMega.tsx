@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, View } from "react-native";
 import { router } from "expo-router";
 import type { CategoryCConfig } from "@/types";
 import { useIOS } from "@/ios";

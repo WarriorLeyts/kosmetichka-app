@@ -7,7 +7,8 @@ import { CampaignBanner } from "@/components/home/CampaignBanner";
 import { snowCampaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Animated, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useDesktop } from "@/useDesktop";
@@ -102,7 +103,6 @@ export default function Home() {
             }}
             accessibilityRole="button"
             accessibilityLabel="Сканировать штрихкод"
-            style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.96 : 1 }] }]}
           >
             <LinearGradient colors={[BRAND_PINK, "#A93BF2"]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.9 }} style={styles.scan}>
               <Ionicons name="barcode-outline" size={26} color="#fff" />

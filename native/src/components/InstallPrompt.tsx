@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Sheet } from "@/components/iosui/Sheet";
 import { iosText, useIOS } from "@/ios";

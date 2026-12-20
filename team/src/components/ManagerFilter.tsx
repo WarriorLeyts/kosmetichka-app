@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Text, View } from "react-native";
 import { tap } from "@/components/ui";
 import { useIOS } from "@/ios";
 import { VIOLET } from "@/components/kit";

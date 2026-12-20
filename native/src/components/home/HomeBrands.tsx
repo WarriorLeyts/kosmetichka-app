@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { Animated, AppState, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Animated, AppState, Easing, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { HomePill } from "../HomePill";

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { themed } from "@/theme";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-native";
 import { useCameraPermissions } from "expo-camera";
 import { BarcodeCamera } from "@/components/BarcodeCamera";
 import { Linking } from "react-native";

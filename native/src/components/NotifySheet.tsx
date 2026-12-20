@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Linking, Platform, StyleSheet, Switch, Text, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { Sheet } from "@/components/iosui/Sheet";
 import { iosText, useIOS } from "@/ios";

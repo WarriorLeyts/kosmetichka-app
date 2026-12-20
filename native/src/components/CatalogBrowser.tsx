@@ -5,7 +5,8 @@ import { useCampaign } from "@/useCampaign";
 import { CardHintStrip } from "./CardHint";
 import { DESKTOP_WIDE, useDesktop } from "@/useDesktop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { AppState, FlatList, Platform, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -347,7 +348,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           onPress={() => { tap(); router.push(`/scanner${routeSuffix}`); }}
           accessibilityRole="button"
           accessibilityLabel="Сканировать штрихкод"
-          style={({ pressed }) => [styles.scannerButton, pressed && { transform: [{ scale: 0.96 }] }]}
+          style={[styles.scannerButton]}
         >
           <LinearGradient colors={[BRAND_PINK, "#A93BF2"]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.9 }} style={styles.scan}>
             <Ionicons name="barcode-outline" size={26} color="#fff" />

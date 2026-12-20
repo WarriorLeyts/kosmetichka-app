@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { router } from "expo-router";

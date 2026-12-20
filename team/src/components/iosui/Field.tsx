@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { Animated, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Animated, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useIOS } from "../../ios";
 import { useReduceMotion } from "../../useReduceMotion";

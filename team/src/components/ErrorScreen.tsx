@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** Fallback when a screen crashed (see ErrorBoundary in app/_layout.tsx). Plain colors: the theme may be the broken part. */

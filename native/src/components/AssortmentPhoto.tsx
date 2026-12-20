@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, AppState, ScrollView, Platform, Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { AccessibilityInfo, AppState, ScrollView, Platform, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
 import { SafeImage } from "./SafeImage";

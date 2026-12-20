@@ -4,8 +4,9 @@ import { PRODUCT_REQUEST_STATUSES } from "@/orderProductSelection";
 import { OrderAngiopharmCard } from "@/components/OrderAngiopharmCard";
 import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Pressable } from "@/components/Pressable";
 import {
-  ActivityIndicator, Alert, AppState, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Alert, AppState, Keyboard, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View,
   type NativeScrollEvent, type NativeSyntheticEvent,
   Share,
 } from "react-native";

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -82,7 +83,7 @@ export function PendingOrderNote({ orders, wide }: { orders: Active[]; wide?: bo
       onPress={() => router.push(`/order/${id}`)}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${sub}`}
-      style={({ pressed }) => [st.wrap, wide && { maxWidth: "100%", marginTop: 0 }, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={[st.wrap, wide && { maxWidth: "100%", marginTop: 0 }]}
     >
       <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.card}>
         <View style={st.head}>

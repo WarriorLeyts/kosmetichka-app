@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text } from "react-native";
 import { router } from "expo-router";
 import { promoLeft, useLivePromo } from "@/promo";
 import { useCatalog } from "@/store/catalog";

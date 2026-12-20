@@ -2,7 +2,8 @@ import { UI_SIZES, uiScale } from "@/uiScale";
 import { Skeleton } from "@/components/Skeleton";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
 import { useCallback, useState } from "react";
-import { Platform, Alert, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Platform, Alert, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -246,7 +247,7 @@ export default function Profile() {
             }}
             accessibilityRole="button"
             accessibilityLabel="Войти"
-            style={({ pressed }) => [{ marginTop: 22, opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] }]}
+            style={({ pressed }) => [{ marginTop: 22, opacity: pressed ? 0.9 : 1 }]}
           >
             <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.login}>
               <Ionicons name="log-in-outline" size={22} color="#fff" />

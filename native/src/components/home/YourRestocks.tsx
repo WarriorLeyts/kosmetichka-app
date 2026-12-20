@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { AppState, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { AppState, ScrollView, Text, View } from "react-native";
 import { useFocusEffect, router } from "expo-router";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";

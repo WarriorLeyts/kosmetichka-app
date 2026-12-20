@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
-import { Animated, AppState, Easing, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Animated, AppState, Easing, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -196,7 +197,7 @@ export function HomeScene({
             }}
             accessibilityRole="button"
             accessibilityLabel="Перейти в каталог"
-            style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+            style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }]}
           >
             <LinearGradient colors={brandGradients.scene} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
               <Text style={styles.ctaText}>Перейти в каталог</Text>

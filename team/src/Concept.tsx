@@ -1,10 +1,10 @@
 import { Skeleton } from "@/components/Skeleton";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable } from "@/components/Pressable";
 import {
   FlatList,
   Platform,
   Modal,
-  Pressable,
   Text,
   TextInput,
   View,
@@ -1147,9 +1147,9 @@ export function Concept({
           </Pressable>
         </View>
         {!!notice && (
-          <Text onPress={() => msg("")} style={{ color: "#ac2547" }}>
-            {notice}
-          </Text>
+          <Pressable accessibilityRole="button" onPress={() => msg("")}>
+            <Text style={{ color: "#ac2547" }}>{notice}</Text>
+          </Pressable>
         )}
         {list ? (
           <>

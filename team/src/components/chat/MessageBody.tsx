@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { StyleSheet, Text, View } from "react-native";
 import { OrderChangeCard } from "./OrderChangeCard";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";

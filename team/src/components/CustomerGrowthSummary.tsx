@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { useIOS } from "@/ios";
 import { useState } from "react";
 import { NewWholesalersSheet } from "./NewWholesalersSheet";

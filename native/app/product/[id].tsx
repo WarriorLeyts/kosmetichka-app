@@ -9,8 +9,9 @@ import { RetailPriceComparison } from "@/components/RetailPriceComparison";
 import { wholesalePriceComparison } from "@/wholesalePricePanels";
 import { useDesktop } from "@/useDesktop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pressable } from "@/components/Pressable";
 import {
-  AccessibilityInfo, ActivityIndicator, Alert, Animated, AppState, FlatList, ScrollView, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View,
+  AccessibilityInfo, ActivityIndicator, Alert, Animated, AppState, FlatList, ScrollView, Platform, StyleSheet, Text, useWindowDimensions, View,
 } from "react-native";
 import { Image } from "expo-image";
 import { useIsFocused } from "@react-navigation/native";

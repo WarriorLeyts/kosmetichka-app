@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { router } from "expo-router";
 import { Screen } from "@/components/Screen";

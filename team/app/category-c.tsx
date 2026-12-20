@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable } from "@/components/Pressable";
+import { Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
