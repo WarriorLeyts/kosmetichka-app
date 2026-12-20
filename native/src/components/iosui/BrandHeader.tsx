@@ -1,7 +1,8 @@
 import { useCartStore } from "@/store/cart";
 import { calculateCart } from "@/pricing";
 import { cardPricingCustomer } from "@/cardPurchase";
-import { money } from "@/format";
+import { LinearGradient } from "expo-linear-gradient";
+import { money, plural } from "@/format";
 import { useCampaign } from "@/useCampaign";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -23,8 +24,8 @@ function Count({ value }: { value: number }) {
 }
 
 // Reserve equal clearance on both sides, independent of the number of items.
-function cartLimit(width: number) {
-  return Math.min(140, Math.floor(width * 0.28));
+export function cartLimit(width: number) {
+  return Math.min(222, Math.max(Math.floor(width * 0.30), Math.floor((width - 132) / 2)));
 }
 
 export function HeaderCart() {
@@ -34,22 +35,31 @@ export function HeaderCart() {
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
   const sum = money(calculateCart(items, cardPricingCustomer(items, customer)).total);
   const selected = usePathname() === "/cart";
-  const dark = useIOS().blurTint === "dark";
-  const tint = selected ? "#fff" : dark ? "#e6ceff" : "#7a20ee";
   const { width } = useWindowDimensions();
-  const narrow = width < 365;
-  const priceWidth = cartLimit(width) - (narrow ? 43 : 49);
-  const fontSize = Math.min(narrow ? 13 : 15, priceWidth / (sum.replace(/\s/g, "").length * 0.7 + 0.62));
+  const limit = cartLimit(width);
+  const title = count + " " + plural(count, "товар", "товара", "товаров");
+  const full = limit >= 165;
+  const dense = limit < 128;
+  const priceLength = sum.replace(/\s/g, "").length;
+  const stacked = !full && 52 + (priceLength + String(count).length) * 8 > limit;
+  const fontSize = Math.min(full ? 15 : dense ? 13 : 14,
+    (limit - (stacked ? 36 : full ? 72 : 48)) /
+    ((priceLength + (stacked ? 0 : full ? title.length * 0.8 : String(count).length)) * 0.65 + 0.5));
   return <Pressable testID="header-cart" accessibilityRole="button"
     accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
     onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
-    style={[styles.button, styles.cart, { paddingHorizontal: narrow ? 6 : 8, backgroundColor: selected ? "#7925d6" : dark ? "#402655" : "#fff" }]}>
-    <View>
-      <Ionicons name="bag-handle-outline" size={narrow ? 20 : 22} color={tint} />
-      <Count value={count} />
-    </View>
-    <Text maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}
-      style={{ fontSize, fontWeight: "800", color: tint, maxWidth: priceWidth }}>{sum}</Text>
+    style={({ pressed }) => [styles.cart, { opacity: pressed ? 0.85 : 1 }]}>
+    <LinearGradient colors={["#9B39FF", "#6500E8"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+      style={[styles.fill, { maxWidth: limit, paddingHorizontal: full ? 12 : 7, gap: full ? 9 : 5 }]}>
+      <Ionicons name="bag-handle-outline" size={full ? 22 : 18} color="#fff" />
+      <View style={{ flexDirection: stacked ? "column" : "row", alignItems: "center", gap: stacked ? 1 : full ? 9 : 5 }}>
+        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize: stacked ? 11 : fontSize, fontWeight: "600" }}>
+          {full ? title : stacked ? count + " шт." : count}
+        </Text>
+        {!stacked && <View style={{ height: 17, width: 1, backgroundColor: "rgba(255,255,255,0.38)" }} />}
+        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize, fontWeight: "800" }}>{sum}</Text>
+      </View>
+    </LinearGradient>
   </Pressable>;
 }
 
@@ -99,7 +109,8 @@ export function BrandHeader({ title }: { title: string }) {
 const styles = StyleSheet.create({
   row: { alignItems: "center", justifyContent: "center", height: 66, paddingTop: 6 },
   button: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 24, boxShadow: "0 4px 14px rgba(114,44,221,0.12)" },
-  cart: { width: "auto", flexDirection: "row", gap: 11 },
+  cart: { borderRadius: 16, boxShadow: "0 4px 14px rgba(114,44,221,0.15)" },
+  fill: { flexDirection: "row", alignItems: "center", justifyContent: "center", height: 44, borderRadius: 16 },
   badge: { position: "absolute", right: -9, top: -7, minWidth: 18, height: 18, paddingHorizontal: 3, borderRadius: 10, backgroundColor: "#e92785", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#fff" },
   digits: { fontSize: 10, fontWeight: "800", color: "white" },
 });

@@ -1,4 +1,4 @@
-import { HeaderCart } from "@/components/iosui/BrandHeader";
+import { cartLimit, HeaderCart } from "@/components/iosui/BrandHeader";
 import { useDesktop } from "@/useDesktop";
 import { useCampaign } from "@/useCampaign";
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -108,7 +108,7 @@ export default function Favorites() {
         contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: 11, paddingBottom: insets.bottom + 24, flexGrow: 1, width: "100%", maxWidth: 1240, alignSelf: "center" }}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          <View style={{ paddingLeft: 5, paddingRight: desktop ? 5 : Math.min(width * 0.28, 140) + 6 }}>
+          <View style={{ paddingLeft: 5, paddingRight: desktop ? 5 : cartLimit(width) + 6 }}>
             <TitleBar title="Избранное" compact={width < 380} />
           </View>
         }

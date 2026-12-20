@@ -1,4 +1,4 @@
-import { useCampaign } from "@/useCampaign";
+import { HeaderCart } from "./iosui/BrandHeader";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router, usePathname } from "expo-router";
@@ -6,12 +6,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { Wordmark } from "@/components/Wordmark";
 import { useOrderUpdates } from "@/unread";
 import { useAuth } from "@/store/auth";
-import { useCartStore } from "@/store/cart";
 import { useNotifications } from "@/store/notifications";
 import { useCatalog } from "@/store/catalog";
-import { calculateCart } from "@/pricing";
-import { cardPricingCustomer } from "@/cardPurchase";
-import { money } from "@/format";
 import { useIOS } from "@/ios";
 import { colors, themed } from "@/theme";
 import { DESKTOP_WIDE } from "@/useDesktop";
@@ -59,18 +55,14 @@ function IconBtn({ icon, label, badge, onPress, active }: { icon: IconName; labe
  * search, notifications, cart with the sum, profile. Same colours as the app.
  */
 export function DesktopHeader() {
-  useCampaign();
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const path = usePathname();
   const customer = useAuth((s) => s.customer);
-  const cart = useCartStore((s) => s.items);
   const unread = useNotifications((s) => s.unread);
   const orderNews = useOrderUpdates(!!customer);
   const [q, setQ] = useState("");
 
-  const count = cart.reduce((n, i) => n + i.quantity, 0);
-  const total = calculateCart(cart, cardPricingCustomer(cart, customer)).total;
 
   const search = () => {
     const s = q.trim();
@@ -126,20 +118,7 @@ export function DesktopHeader() {
           {customer ? (
             <IconBtn icon="notifications-outline" label="Уведомления" badge={unread} active={path.startsWith("/notifications")} onPress={() => router.navigate("/notifications")} />
           ) : null}
-          <Pressable
-            onPress={() => router.navigate("/cart")}
-            accessibilityRole="button"
-            accessibilityLabel={`Корзина: ${count}`}
-            style={({ hovered }: Hover) => [styles.cart, { opacity: hovered ? 0.92 : 1 }]}
-          >
-            <Ionicons name="bag-outline" size={20} color="#fff" />
-            <Text style={styles.cartText}>{count > 0 ? money(total) : "Корзина"}</Text>
-            {count > 0 ? (
-              <View style={styles.cartCount}>
-                <Text style={styles.cartCountText}>{count > 99 ? "99+" : count}</Text>
-              </View>
-            ) : null}
-          </Pressable>
+          <HeaderCart />
           <IconBtn
             icon={customer ? "person-circle-outline" : "log-in-outline"}
             label={customer ? "Профиль" : "Войти"}
@@ -164,8 +143,4 @@ const styles = themed(() => ({
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   badge: { position: "absolute", top: 4, right: 2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: PINK, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   badgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
-  cart: { flexDirection: "row", alignItems: "center", gap: 8, height: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: colors.brand, marginHorizontal: 4 },
-  cartText: { color: "#fff", fontSize: 15, fontWeight: "600" },
-  cartCount: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 5 },
-  cartCountText: { color: colors.brand, fontSize: 13, fontWeight: "700" },
 }));

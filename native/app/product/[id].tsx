@@ -1,4 +1,4 @@
-import { HeaderCart } from "@/components/iosui/BrandHeader";
+import { cartLimit, HeaderCart } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { useCampaign } from "@/useCampaign";
 import { onBrowserOnline } from "@/browserOnline";
@@ -302,7 +302,7 @@ export default function ProductScreen() {
       )}
       <View style={{ flex: 1 }} />
       {W >= 360 && <Animated.View pointerEvents="none" style={[{ position: "absolute", top: insets.top, height: BAR, justifyContent: "center", left: 0, right: 0 }, !simple && anim.fadeEarly]}>
-        <Wordmark size={Math.max(9, Math.min(19, (W - 2 * (Math.min(W * 0.28, 140) + 18)) / 9.2))} winter={false} />
+        <Wordmark size={Math.max(9, Math.min(19, (W - 2 * (cartLimit(W) + 18)) / 9.2))} winter={false} />
       </Animated.View>}
       {!desktop && <HeaderCart />}
     </View>
