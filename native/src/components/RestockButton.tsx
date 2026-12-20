@@ -2,7 +2,7 @@ import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useAuth } from "../store/auth";
 import { useWaitlistStore } from "../store/waitlist";
 import { VIOLET_PINK } from "./TabBar";

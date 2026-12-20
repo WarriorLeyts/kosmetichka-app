@@ -1,6 +1,7 @@
 import { Pressable } from "@/components/Pressable";
 import { Alert, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, usePathname } from "expo-router";
+import { router } from "@/router";
+import { usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { TeamMark } from "./TeamHeader";
 import { useAuth, ROLE_LABEL, type Role } from "../store/auth";

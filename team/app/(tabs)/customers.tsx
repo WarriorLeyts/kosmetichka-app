@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { ListScreen } from "@/components/ListScreen";
 import { ActionButton, Card, Empty, ErrorState, Loading, SearchField } from "@/components/kit";
 import { usePaged } from "@/usePaged";

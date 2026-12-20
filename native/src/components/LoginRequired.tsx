@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Empty } from "./ui";
 
 export function LoginRequired({ text }: { text: string }) {

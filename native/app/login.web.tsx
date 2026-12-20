@@ -1,5 +1,6 @@
+import { NavButton } from "@/components/auth/NavButton.web";
 import { useRef, useState, type FormEvent } from "react";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { AuthShell } from "@/components/auth/AuthShell.web";
 import { useAuth } from "@/store/auth";
@@ -59,9 +60,9 @@ export default function Login() {
         </div>
         {error && <div role="alert">{error}</div>}
         <button type="submit" disabled={loading}>{loading ? "Входим…" : "Войти"}</button>
-        <button type="button" onClick={() => router.push("/forgot")}>Забыли пароль?</button>
+        <NavButton type="button" onClick={() => router.push("/forgot")}>Забыли пароль?</NavButton>
       </form>
-      <div className="login-register">Нет аккаунта? <button type="button" onClick={() => router.push("/register")}>Зарегистрироваться</button></div>
+      <div className="login-register">Нет аккаунта? <NavButton type="button" onClick={() => router.push("/register")}>Зарегистрироваться</NavButton></div>
     </AuthShell>
   );
 }

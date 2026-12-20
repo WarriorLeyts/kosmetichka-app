@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { FitText } from "@/components/FitText";
 import { CategoryCMegaHomeLink } from "@/components/CategoryCMega";
 import { Screen } from "@/components/Screen";

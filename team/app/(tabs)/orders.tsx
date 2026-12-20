@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Alert, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "@/router";
+import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { ListScreen } from "@/components/ListScreen";
 import { ActionButton, Card, Empty, ErrorState, Loading, SearchField, StatusPill, VIOLET } from "@/components/kit";

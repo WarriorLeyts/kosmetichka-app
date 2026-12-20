@@ -5,7 +5,7 @@ import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "
 import { Pressable } from "@/components/Pressable";
 import { Animated, FlatList, LayoutAnimation, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";

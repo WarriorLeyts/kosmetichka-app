@@ -1,5 +1,6 @@
 import { View } from "react-native";
-import { router, Stack } from "expo-router";
+import { router } from "@/router";
+import { Stack } from "expo-router";
 import { Empty } from "@/components/ui";
 import { colors } from "@/theme";
 

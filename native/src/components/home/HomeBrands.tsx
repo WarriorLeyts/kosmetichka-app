@@ -5,7 +5,7 @@ import { Animated, AppState, Easing, Platform, ScrollView, StyleSheet, Text, Vie
 import { useIsFocused } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { HomePill } from "../HomePill";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { api } from "@/api";
 import { brandLogo } from "@/brandLogos";
 import { useIOS } from "@/ios";

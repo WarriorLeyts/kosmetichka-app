@@ -1,6 +1,6 @@
 import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { Card, Empty, ErrorState, Loading, VIOLET } from "@/components/kit";

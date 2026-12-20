@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { Screen } from "@/components/Screen";

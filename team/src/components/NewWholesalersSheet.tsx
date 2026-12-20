@@ -4,7 +4,7 @@ import { Pressable } from "@/components/Pressable";
 import { FlatList, Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { get } from "@/api";
 import { useIOS } from "@/ios";
 import { money, plural } from "@/format";

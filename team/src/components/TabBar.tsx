@@ -1,3 +1,4 @@
+import { navigateAfterPress } from "@/pressNavigation";
 import { useEffect, useRef, useState } from "react";
 import { disabled } from "../debugFlags";
 import { Pressable } from "@/components/Pressable";
@@ -114,7 +115,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const onPress = () => {
             tap();
             const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
+            if (!focused && !e.defaultPrevented) navigateAfterPress(() => navigation.navigate(route.name));
           };
           // active look fades in as the capsule arrives
           const on = pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });

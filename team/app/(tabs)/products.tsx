@@ -3,7 +3,7 @@ import { Text } from "react-native";
 import { useAuth } from "@/store/auth";
 import { BrandVisibilitySheet } from "@/components/BrandVisibilitySheet";
 import { useCallback, useEffect, useState } from "react";
-import { router } from "expo-router";
+import { router } from "@/router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Catalog } from "@/components/Catalog";
 import { TeamHeader } from "@/components/TeamHeader";

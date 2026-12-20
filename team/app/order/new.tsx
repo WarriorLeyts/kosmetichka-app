@@ -4,7 +4,7 @@ import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ProductImage as Image } from "@/components/ProductImage";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, ErrorState } from "@/components/kit";
 import { ProductPicker, type Picked } from "@/components/ProductPicker";

@@ -3,7 +3,7 @@ import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { api } from "@/api";
 import { brandLogo } from "@/brandLogos";
 import { useCatalog } from "@/store/catalog";

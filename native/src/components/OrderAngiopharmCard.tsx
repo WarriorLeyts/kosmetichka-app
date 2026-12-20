@@ -1,7 +1,7 @@
 import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useIOS } from "@/ios";
 import { LinearGradient } from "expo-linear-gradient";
 import { angiopharmOrderRoute } from "@/orderProductSelection";

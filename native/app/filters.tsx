@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "@/router";
+import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors, radius, themed, useTheme } from "@/theme";

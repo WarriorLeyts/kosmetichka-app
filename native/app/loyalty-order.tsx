@@ -1,7 +1,7 @@
 import { LoyaltyActions } from "@/components/LoyaltyActions";
 import { useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { api } from "@/api";
 import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";

@@ -1,7 +1,8 @@
 import { removeProofFile } from "@/proofs/storage";
 import { useState } from "react";
 import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "@/router";
+import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api";
 import { useAuth } from "@/store/auth";

@@ -6,7 +6,7 @@ import { Pressable } from "@/components/Pressable";
 import { Linking, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { api, imageUrl, type SiteBlock } from "@/api";
 import { useLivePromo } from "@/promo";

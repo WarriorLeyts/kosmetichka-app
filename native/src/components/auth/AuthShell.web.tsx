@@ -1,5 +1,6 @@
+import { NavButton } from "@/components/auth/NavButton.web";
 import { useEffect, useRef, type ReactNode } from "react";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useIsFocused } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { Wordmark } from "@/components/Wordmark";
@@ -78,9 +79,9 @@ export function AuthShell({ children, back = backToLogin, variant = "login" }: {
     <div className="customer-login" data-dark={dark} data-screen={variant}>
       <div className="login-content">
         <div className="auth-sky"><Waves dark={dark} /></div>
-        <button type="button" className="login-back" aria-label="Назад" onClick={back}>
+        <NavButton type="button" className="login-back" aria-label="Назад" onClick={back}>
           <Ionicons name="chevron-back" size={21} color={dark ? "#fff" : "#281330"} />
-        </button>
+        </NavButton>
         <div className="login-body">
           <Wordmark size={24} light={dark} winter={false} />
           {children}

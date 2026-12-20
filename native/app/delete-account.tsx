@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Stack, router } from "expo-router";
+import { router } from "@/router";
+import { Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api";
 import { useAuth } from "@/store/auth";

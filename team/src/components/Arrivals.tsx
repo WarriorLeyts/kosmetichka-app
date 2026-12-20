@@ -4,7 +4,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { ProductLabels } from "./ProductLabels";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Card, SectionTitle } from "./kit";
 import { useLoad } from "../useLoad";
 import { get } from "../api";

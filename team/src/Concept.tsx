@@ -1,3 +1,4 @@
+import { navigateAfterPress } from "@/pressNavigation";
 import { Skeleton } from "@/components/Skeleton";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -1004,9 +1005,11 @@ export function Concept({
     });
   }
   function navigate(p: string) {
-    query("");
-    at(0);
-    go(p);
+    navigateAfterPress(() => {
+      query("");
+      at(0);
+      go(p);
+    });
   }
   const button = (t: string, f: () => void, main = false, disabled = false) => (
     <Pressable

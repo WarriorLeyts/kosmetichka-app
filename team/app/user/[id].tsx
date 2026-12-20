@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Alert, Text } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "@/router";
+import { useLocalSearchParams } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, ErrorState, Loading } from "@/components/kit";
 import { UserForm } from "@/components/UserForm";

@@ -1,5 +1,5 @@
 import { Alert, Linking, Platform } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Screen } from "@/components/Screen";
 import { Row, Section } from "@/components/iosui/List";
 import { ROLE_LABEL, useAuth } from "@/store/auth";

@@ -2,7 +2,7 @@ import { loadProofDraft, saveProofDraft } from "@/proofs/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Alert, Animated, Platform, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { RegistrationFrame } from "@/components/auth/RegistrationFrame";
 import * as Haptics from "expo-haptics";

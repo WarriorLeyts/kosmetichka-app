@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { api } from "@/api";

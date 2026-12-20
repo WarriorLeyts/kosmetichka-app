@@ -5,7 +5,8 @@ import { ActivityIndicator, Platform, StyleSheet, Text, View } from "react-nativ
 import { useCameraPermissions } from "expo-camera";
 import { BarcodeCamera } from "@/components/BarcodeCamera";
 import { Linking } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "@/router";
+import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";

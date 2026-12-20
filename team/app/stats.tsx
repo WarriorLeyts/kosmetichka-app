@@ -1,7 +1,7 @@
 import { Pressable } from "@/components/Pressable";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Screen } from "@/components/Screen";
 import { Card, Chips, ErrorState, Loading, SectionTitle, VIOLET } from "@/components/kit";
 import { useLoad } from "@/useLoad";

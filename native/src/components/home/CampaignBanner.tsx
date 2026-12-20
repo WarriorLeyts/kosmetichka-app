@@ -6,7 +6,7 @@ import { Pressable } from "@/components/Pressable";
 import { Text, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { pricingCampaignActive } from "@/pricing";
 import { useCatalog } from "@/store/catalog";
 import { FitText } from "@/components/FitText";

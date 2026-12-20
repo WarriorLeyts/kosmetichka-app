@@ -3,7 +3,7 @@ import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useAuth } from "../store/auth";
 import { useIOS } from "../ios";
 import { tap } from "./ui";

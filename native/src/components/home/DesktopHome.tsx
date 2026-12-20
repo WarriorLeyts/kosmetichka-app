@@ -12,7 +12,7 @@ import { Pressable } from "@/components/Pressable";
 import { ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { useIOS } from "@/ios";
 import { tap } from "@/components/ui";

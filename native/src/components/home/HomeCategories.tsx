@@ -2,7 +2,7 @@ import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { categoryIcon } from "../CategoryDrawer";
 import { useIOS } from "../../ios";
 import { tap } from "../ui";

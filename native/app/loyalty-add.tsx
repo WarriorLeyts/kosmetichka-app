@@ -2,7 +2,7 @@ import { Pressable } from "@/components/Pressable";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api";

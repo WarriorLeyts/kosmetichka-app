@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Animated, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, Stack } from "expo-router";
+import { router } from "@/router";
+import { Stack } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api";

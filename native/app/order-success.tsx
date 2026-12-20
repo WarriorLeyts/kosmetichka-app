@@ -1,7 +1,8 @@
 import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { Pressable } from "@/components/Pressable";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
-import { router, useLocalSearchParams } from "expo-router";
+import { router } from "@/router";
+import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useIOS } from "@/ios";

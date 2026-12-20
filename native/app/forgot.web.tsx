@@ -1,5 +1,6 @@
+import { NavButton } from "@/components/auth/NavButton.web";
 import { useRef, useState, type FormEvent } from "react";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/api";
 import { useTheme } from "@/theme";
@@ -55,7 +56,7 @@ export default function Forgot() {
           </>
         )}
       </form>
-      <div className="login-register"><button type="button" onClick={() => router.dismissTo("/login")}>Вернуться ко входу</button></div>
+      <div className="login-register"><NavButton type="button" onClick={() => router.dismissTo("/login")}>Вернуться ко входу</NavButton></div>
     </AuthShell>
   );
 }

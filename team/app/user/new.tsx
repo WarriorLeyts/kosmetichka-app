@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Screen } from "@/components/Screen";
 import { Card } from "@/components/kit";
 import { UserForm } from "@/components/UserForm";

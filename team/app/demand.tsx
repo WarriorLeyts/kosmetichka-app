@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, Chips, Empty, ErrorState, Loading } from "@/components/kit";
 import { ProductPicker, type Picked } from "@/components/ProductPicker";

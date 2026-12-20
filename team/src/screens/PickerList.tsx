@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, Empty, ErrorState, Loading } from "@/components/kit";

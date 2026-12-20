@@ -3,7 +3,7 @@ import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, ErrorState, Loading, SearchField } from "@/components/kit";
 import { CategoryCMegaBadge } from "@/components/CategoryCMega";

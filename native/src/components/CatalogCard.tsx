@@ -12,7 +12,7 @@ import { memo, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { imageUrl } from "../api";
 import { seedProduct } from "../productSeed";

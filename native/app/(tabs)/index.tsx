@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router } from "expo-router";
+import { router } from "@/router";
 import { useDesktop } from "@/useDesktop";
 import { BRAND_PINK, BRAND_VIOLET } from "@/components/Wordmark";
 import { Ionicons } from "@expo/vector-icons";
