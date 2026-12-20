@@ -213,7 +213,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
             colors={out && !questionMode ? ["#AEAEB2", "#AEAEB2"] : VIOLET_PINK}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
-            style={styles.button}
+            style={[styles.button, !out && { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}
           >
             {picking ? (
               <ActivityIndicator color="#fff" />
@@ -337,7 +337,7 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
           colors={VIOLET_PINK}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
-          style={[styles.button, styles.inCartBtn]}
+          style={[styles.button, styles.inCartBtn, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}
         >
           {compact ? (
             <Ionicons name={side.icon} size={k === 1 ? 23 : 20} color="#fff" />
@@ -359,7 +359,7 @@ const baseStyles = StyleSheet.create({
     margin: 5,
     padding: 10,
     borderRadius: 22,
-
+    boxShadow: "0 4px 16px rgba(31,41,55,0.07)",
   },
   photo: { height: 168, borderRadius: 16, overflow: "hidden", backgroundColor: "#ffffff", alignItems: "center", justifyContent: "center", marginBottom: 8 },
   image: { width: "92%", height: "92%" },
