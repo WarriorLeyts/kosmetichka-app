@@ -223,26 +223,20 @@ export default function Orders() {
   }, [customerId]);
 
   useEffect(() => {
-    // a loop that mounts this screen again and again is reported (see src/stormWatch.ts)
     stormWatch("orders-mount", () => ({ customerId, status, pushTick: useNotifications.getState().pushTick, mode: useTheme.getState().mode }));
-    if (customerId) load(1, "replace");
-  }, [customerId, load]);
+  }, [customerId, status]);
 
-  // coming back to the tab: refresh (new orders, unread messages)
+  // Preparing the tab must not fetch private orders until the first visit.
   const loadRef = useRef(load);
   loadRef.current = load;
   const hasData = useRef(false);
   hasData.current = !!data;
-  const firstFocus = useRef(true);
-  useFocusEffect(
-    useCallback(() => {
-      if (firstFocus.current) {
-        firstFocus.current = false;
-        return;
-      }
-      if (customerId && hasData.current) loadRef.current(1, "refresh");
-    }, [customerId])
-  );
+  const previous = useRef<{ customerId: typeof customerId; status: typeof status } | null>(null);
+  useFocusEffect(useCallback(() => {
+    const same = previous.current?.customerId === customerId && previous.current.status === status;
+    previous.current = { customerId, status };
+    if (customerId) load(1, same && hasData.current ? "refresh" : "replace");
+  }, [customerId, status, load]));
 
   // an order changed (live hint or a push): statuses / manager messages in the list at once
   const pushTick = useNotifications((st) => st.pushTick);

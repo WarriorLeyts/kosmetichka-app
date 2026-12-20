@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { increaseCart, useCartFlight } from "@/components/CartFlight";
 import { HeaderCart, shopWordmarkSize } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
@@ -91,6 +92,8 @@ export default function ProductScreen() {
   const isFav = useFavorites((s) => s.items.some((x) => String(x.id) === id));
   const toggleFav = useFavorites((s) => s.toggle);
   const favorites = useFavorites((s) => s.items);
+  const favoriteIds = useMemo(() => new Set(favorites.map(f => f.id)), [favorites]);
+  const quantities = useMemo(() => new Map(cart.map(x => [x.cartKey, x.quantity])), [cart]);
   const waitIds = useWaitlistStore((s) => s.ids);
   const addToCart = useAddToCart();
 
@@ -117,7 +120,7 @@ export default function ProductScreen() {
   // driver), so anything pinned by following the scroll shakes. There: the simple header outside the
   // scroll (fades in, never moves) and no photo-to-thumbnail flight — as with «reduce motion».
   const simple = reduceMotion || Platform.OS === "web";
-  const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollY = useAnimatedValue(0);
   const scrollRef = useRef<ScrollView>(null);
   const padY = useRef(0);
   const picked = useRef(false);
@@ -329,7 +332,7 @@ export default function ProductScreen() {
   const st = { ...st0, fg: dark ? st0.fgDark : st0.fg };
   const out = stock.tone === "out";
   const key = String(product.id);
-  const inCart = cart.find((x) => x.cartKey === key)?.quantity ?? 0;
+  const inCart = quantities.get(key) ?? 0;
   const min = Math.max(1, product.minOrderQty ?? 1);
   const codes = barcodeList(product.barcode, product.barcodes);
   const maxQty = typeof product.stock === "number" && product.stock > 0 ? product.stock : Infinity;
@@ -545,8 +548,8 @@ export default function ProductScreen() {
                     product={item}
                     customer={customer}
                     activePrice={active}
-                    inCart={cart.find((x) => x.cartKey === String(item.id))?.quantity ?? 0}
-                    isFavorite={favorites.some((f) => f.id === item.id)}
+                    inCart={quantities.get(String(item.id)) ?? 0}
+                    isFavorite={favoriteIds.has(item.id)}
                     onAdd={addToCart}
                     onFavorite={toggleFav}
                   />

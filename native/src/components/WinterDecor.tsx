@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { useEffect, useState } from "react";
 import { Animated, AppState, Easing, Platform, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,7 +31,7 @@ export function useWinterMotion(enabled = true) {
 }
 
 function useSnowCycle(running: boolean) {
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useAnimatedValue(0);
   useEffect(() => {
     if (!running) return;
     progress.setValue(0);

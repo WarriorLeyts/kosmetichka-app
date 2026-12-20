@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { useEffect, useRef, useState } from "react";
 import { disabled } from "@/debugFlags";
 import { Pressable } from "@/components/Pressable";
@@ -28,7 +29,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ login?: string; password?: string }>({});
   const [error, setError] = useState("");
-  const errAnim = useRef(new Animated.Value(0)).current;
+  const errAnim = useAnimatedValue(0);
   const busy = useRef(false);
   const passRef = useRef<TextInput>(null);
   // debug builds only (EXPO_PUBLIC_DISABLE contains "trace")

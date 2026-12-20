@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { YourRestocks } from "@/components/home/YourRestocks";
@@ -6,7 +7,7 @@ import { HomeBrands } from "@/components/home/HomeBrands";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
 import { snowCampaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -47,7 +48,7 @@ export default function Home() {
   // the newest order in work: a bright card with all its stages under the search
   const activeOrders = useActiveOrders(!!customer);
   const [headerH, setHeaderH] = useState(0); // the scene fills exactly the screen below the header
-  const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollY = useAnimatedValue(0);
   const [sceneTop, setSceneTop] = useState<number | null>(null);
   // главная из админ-панели (admin.kosmetichka-opt.ru); null — ещё не публиковали: прежняя главная
   const siteBlocks = useSiteHome();

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -37,7 +38,7 @@ export default function Info() {
   const dark = c.blurTint === "dark";
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const appear = useRef(new Animated.Value(0)).current;
+  const appear = useAnimatedValue(0);
   // requisites and the pages' menu as edited in the admin panel (Страницы)
   const [requisites, setRequisites] = useState<[string, string][]>(REQUISITES);
   const [links, setLinks] = useState<Link[]>(LINKS);

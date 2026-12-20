@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Image } from "expo-image";
@@ -71,18 +72,18 @@ function Scene({ onEnd }: { onEnd: () => void }) {
   const cx = W / 2;
   const cy = H * 0.44;
 
-  const frame = useRef(new Animated.Value(0)).current;
-  const breath = useRef(new Animated.Value(0)).current;
-  const glow = useRef(new Animated.Value(0)).current;
+  const frame = useAnimatedValue(0);
+  const breath = useAnimatedValue(0);
+  const glow = useAnimatedValue(0);
   const letters = useRef(WORD.map(() => new Animated.Value(0))).current;
-  const wordOut = useRef(new Animated.Value(1)).current;
-  const bg = useRef(new Animated.Value(1)).current;
+  const wordOut = useAnimatedValue(1);
+  const bg = useAnimatedValue(1);
   // the system splash is one flat colour: start from exactly that colour and let the gradient emerge
-  const flat = useRef(new Animated.Value(1)).current;
+  const flat = useAnimatedValue(1);
   const root = useRef<View>(null);
-  const fly = useRef(new Animated.Value(0)).current;
-  const red = useRef(new Animated.Value(0)).current;
-  const flyOn = useRef(new Animated.Value(0)).current;
+  const fly = useAnimatedValue(0);
+  const red = useAnimatedValue(0);
+  const flyOn = useAnimatedValue(0);
   const [target, setTarget] = useState<{ dx: number; dy: number; s: number } | null>(null);
 
   useEffect(() => {

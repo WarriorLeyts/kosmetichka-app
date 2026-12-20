@@ -1,7 +1,8 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { cartLimit, HeaderCart } from "@/components/iosui/BrandHeader";
 import { useDesktop } from "@/useDesktop";
 import { useCampaign } from "@/useCampaign";
-import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, FlatList, LayoutAnimation, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -24,7 +25,7 @@ import { FavHeart } from "@/components/FavHeart";
 /** Card wrapper that fades out before the product leaves the list. */
 const Removable = memo(function Removable({ leaving, onGone, children }: { leaving: boolean; onGone: () => void; children: ReactNode }) {
   const reduce = useReduceMotion();
-  const v = useRef(new Animated.Value(1)).current;
+  const v = useAnimatedValue(1);
   useEffect(() => {
     if (!leaving) return;
     if (reduce) {

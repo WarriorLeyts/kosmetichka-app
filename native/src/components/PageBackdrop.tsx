@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../theme";
@@ -9,7 +10,7 @@ import { WinterFrame } from "./WinterDecor";
  * light theme — white with a soft pink glow on the left and lavender on the right;
  * dark theme — deep plum with a pink glow on the left and violet on the right (the dark header mockup).
  */
-export function PageBackdrop() {
+export const PageBackdrop = memo(function PageBackdrop() {
   const dark = useTheme((s) => s.mode) === "dark";
   if (dark)
     return (
@@ -41,7 +42,7 @@ export function PageBackdrop() {
       />
     </View>
   );
-}
+});
 
 /** Wraps each screen of a navigator so the backdrop sits under the screen's content. */
 export function PageLayout({ children, winterModal = false }: { children: React.ReactNode; winterModal?: boolean }) {

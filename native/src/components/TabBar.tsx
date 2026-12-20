@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { navigateAfterPress } from "@/pressNavigation";
 import { memo, useEffect, useRef } from "react";
 import { disabled } from "../debugFlags";
@@ -44,42 +45,60 @@ export function useTabBarSpace() {
 }
 
 /** Floating translucent bottom bar; the violet capsule slides smoothly to the selected tab. */
+export function PrepareTabs({ state, navigation }: BottomTabBarProps) {
+  const signedIn = useAuth((s) => !!s.customer);
+  // Prepare one tab per idle period. Never delay a real tap to wait for this.
+  const prepared = useRef(new Set<string>());
+  const active = state.routes[state.index]?.name;
+  useEffect(() => {
+    prepared.current.add(active);
+    const connection = Platform.OS === "web" && typeof navigator !== "undefined"
+      ? (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+      : undefined;
+    const skipCatalog = connection?.saveData || connection?.effectiveType?.includes("2g");
+    let idle: number | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      const next = [...(skipCatalog ? [] : ["catalog"]), ...(signedIn ? ["profile", "orders"] : [])]
+        .find(name => !prepared.current.has(name) && state.routes.some(r => r.name === name));
+      if (!next) return;
+      timer = setTimeout(() => {
+        const prepare = () => {
+          if (!navigation.isFocused() || (typeof document !== "undefined" && document.hidden)) return;
+          prepared.current.add(next);
+          navigation.preload(next);
+          schedule();
+        };
+        // Safari versions without requestIdleCallback still get staggered preparation.
+        if (typeof requestIdleCallback === "function") idle = requestIdleCallback(prepare);
+        else prepare();
+      }, 750);
+    };
+    schedule();
+    return () => {
+      clearTimeout(timer);
+      if (idle !== undefined) cancelIdleCallback(idle);
+    };
+  }, [navigation, signedIn, active, state.routes]);
+  return null;
+}
+
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const signedIn = useAuth((s) => !!s.customer);
-  // Prepare the menu once during idle time. Data requests still require focus.
-  const prepared = useRef(false);
-  useEffect(() => {
-    if (prepared.current || !signedIn || typeof requestIdleCallback !== "function") return;
-    if (state.routes[state.index]?.name === "profile") {
-      prepared.current = true;
-      return;
-    }
-    let idle: number | undefined;
-    const timer = setTimeout(() => {
-      idle = requestIdleCallback(() => {
-        prepared.current = true;
-        navigation.preload("profile");
-      });
-    }, 900);
-    return () => {
-      clearTimeout(timer);
-      if (idle !== undefined) cancelIdleCallback(idle);
-    };
-  }, [navigation, signedIn, state.index, state.routes]);
   // orders with a new manager message or a changed stage
   const orderNews = useOrderUpdates(signedIn);
   const routes = state.routes.filter((r) => TABS[r.name]);
   const activeIdx = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
-  const pos = useRef(new Animated.Value(Math.max(0, activeIdx))).current;
+  const pos = useAnimatedValue(Math.max(0, activeIdx));
   // bar width from the screen size (measuring it with onLayout + state looped the layout on RN 0.88 and froze taps)
   const { width: screenW } = useWindowDimensions();
   const barW = screenW - 20; // wrap: left 10, right 10
   const reduce = useReduceMotion();
   const moving = useWinterMotion();
-  const glint = useRef(new Animated.Value(0)).current;
+  const glint = useAnimatedValue(0);
 
   useEffect(() => {
     if (!moving) { glint.stopAnimation(); glint.setValue(0); }

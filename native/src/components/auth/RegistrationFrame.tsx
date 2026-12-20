@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { useEffect, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,7 +19,7 @@ function TypeCard({ t, selected, onPress }: { t: FrameProps["types"][number]; se
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const reduce = useReduceMotion();
-  const a = useRef(new Animated.Value(selected ? 1 : 0)).current;
+  const a = useAnimatedValue(selected ? 1 : 0);
   useEffect(() => {
     Animated.timing(a, { toValue: selected ? 1 : 0, duration: reduce ? 0 : 200, useNativeDriver: false }).start();
   }, [selected, a, reduce]);

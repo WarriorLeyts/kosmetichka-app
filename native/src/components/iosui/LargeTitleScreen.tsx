@@ -1,4 +1,5 @@
-import { useRef, type ReactNode } from "react";
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { type ReactNode } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import { BlurView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,7 +13,7 @@ import { useTabBarSpace } from "../TabBar";
 export function LargeTitleScreen({ title, left, children }: { title: string; left?: ReactNode; children: ReactNode }) {
   const c = useIOS();
   const insets = useSafeAreaInsets();
-  const y = useRef(new Animated.Value(0)).current;
+  const y = useAnimatedValue(0);
   const barH = insets.top + 44;
   const bottomSpace = useTabBarSpace();
 

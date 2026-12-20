@@ -8,7 +8,7 @@ import { cardPricingCustomer, cardProductPrice, cardRegistrationError, cardPromo
 import { getPricingCampaign } from "@/campaignRuntime";
 import { useAutomaticGiftCard } from "@/useAutomaticGiftCard";
 import { scaleStyles, useCardScale, withFonts } from "@/cardScale";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Switch, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { Image } from "expo-image";
@@ -110,13 +110,13 @@ export default function Cart() {
   }, [customer?.address]);
   const storedItems = useCartStore((s) => s.items);
   const giftCard = useAutomaticGiftCard();
-  const items = storedItems.map(i => i.cardRegistration ? cardProductPrice(i, i.cardRegistration.free || giftCard.offer.eligible ? 0 : CARD_PRICE) : i);
+  const items = useMemo(() => storedItems.map(i => i.cardRegistration ? cardProductPrice(i, i.cardRegistration.free || giftCard.offer.eligible ? 0 : CARD_PRICE) : i), [storedItems, giftCard.offer.eligible]);
 
   // prices in the cart are the ones seen when the product was added; refresh them for the signed-in
   // customer (a product added before signing in has only the retail price — the order would then be
   // priced differently by the site than the cart shows)
   const priceKey = `${customer?.id ?? 0}:${customer?.priceType ?? ""}`;
-  const productIdsKey = [...new Set(items.map(i => i.id))].sort((a, b) => a - b).join(",");
+  const productIdsKey = useMemo(() => [...new Set(items.map(i => i.id))].sort((a, b) => a - b).join(","), [items]);
   useFocusEffect(useCallback(() => {
     if (!productIdsKey) return;
     let alive = true;
@@ -167,7 +167,7 @@ export default function Cart() {
   const [calc, setCalc] = useState<CheckoutCalc | null>(null);
   const [calcBusy, setCalcBusy] = useState(false);
   const calcSeq = useRef(0);
-  const cartKey = JSON.stringify(items.map((i) => [i.id, i.quantity, i.variantId ?? null, i.variantName ?? null, i.variantIssue ?? null, i.cardRegistration ?? null, i.giftBundleId ?? null, i.giftRole ?? null]));
+  const cartKey = useMemo(() => JSON.stringify(items.map((i) => [i.id, i.quantity, i.variantId ?? null, i.variantName ?? null, i.variantIssue ?? null, i.cardRegistration ?? null, i.giftBundleId ?? null, i.giftRole ?? null])), [items]);
   useEffect(() => { setError(""); setProblemProductId(null); }, [cartKey]);
   const firstVariantProblem = items.find(i => i.variantIssue || i.assortmentEnabled && i.variantId == null && !i.variantName);
   const fixProductId = problemProductId ?? firstVariantProblem?.id;

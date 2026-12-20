@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -107,7 +108,7 @@ function BrandRow({ brands, index, width, running, reduced, onOpen, onFocus }: {
   brands: Brand[]; index: number; width: number; running: boolean; reduced: boolean;
   onOpen: (guid: string) => void; onFocus: (focused: boolean) => void;
 }) {
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useAnimatedValue(0);
   const distance = brands.length * (TILE_WIDTH + TILE_GAP);
   // Wide screens need enough repeated groups to fill the row even at the loop seam.
   const copies = Math.max(2, Math.ceil(width / distance) + 1);

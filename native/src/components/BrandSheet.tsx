@@ -1,5 +1,6 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { Skeleton } from "@/components/Skeleton";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import {
   Animated,
@@ -61,7 +62,7 @@ export function BrandSheet({ open, onClose, store, collection }: { open: boolean
   // the brands chosen when the window opened go first (no jumping while ticking)
   const [firstAtOpen, setFirstAtOpen] = useState<string[]>([]);
   const [visible, setVisible] = useState(open);
-  const anim = useRef(new Animated.Value(0)).current;
+  const anim = useAnimatedValue(0);
 
   // in and out
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { useCallback, useEffect, useRef } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, AppState, Easing, StyleSheet, Text, View, useWindowDimensions } from "react-native";
@@ -66,7 +67,7 @@ export function HomeScene({
   const viewH = Math.max(420, H - topInset - bottomSpace);
 
   // progress of the «video»: 0 = flat box, ~0.5 = products dropping in, 1 = closed box
-  const p = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  const p = useAnimatedValue(reduce ? 1 : 0);
   const anim = useRef<Animated.CompositeAnimation | null>(null);
 
   const play = useCallback(() => {

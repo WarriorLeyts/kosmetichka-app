@@ -1,5 +1,6 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { LoyaltyActions } from "./LoyaltyActions";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -71,7 +72,7 @@ export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width:
   const [revealed, setRevealed] = useState(false);
   const [open, setOpen] = useState(false);
   const [reduce, setReduce] = useState(false);
-  const p = useRef(new Animated.Value(0)).current;
+  const p = useAnimatedValue(0);
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});

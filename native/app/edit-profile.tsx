@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -59,7 +60,7 @@ export default function EditProfile() {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [msg, setMsg] = useState<{ tone: "error" | "success"; text: string } | null>(null);
-  const msgAnim = useRef(new Animated.Value(0)).current;
+  const msgAnim = useAnimatedValue(0);
   const savingRef = useRef(false);
   // a new phone is confirmed with an SMS code sent to it (the phone is also a login)
   const [origPhone, setOrigPhone] = useState("");

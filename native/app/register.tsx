@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { loadProofDraft, saveProofDraft } from "@/proofs/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -34,7 +35,7 @@ type Errors = Partial<Record<"name" | "address" | "email" | "password" | "phone"
 /** Fades/slides its children in when mounted (dependent fields, hints). */
 function Appear({ children }: { children: ReactNode }) {
   const reduce = useReduceMotion();
-  const v = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  const v = useAnimatedValue(reduce ? 1 : 0);
   useEffect(() => {
     Animated.timing(v, { toValue: 1, duration: reduce ? 0 : 220, useNativeDriver: true }).start();
   }, [v, reduce]);

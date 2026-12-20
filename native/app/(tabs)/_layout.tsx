@@ -1,11 +1,10 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useCartStore } from "@/store/cart";
 import { colors } from "@/theme";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HeaderCart } from "@/components/iosui/BrandHeader";
-import { TabBar } from "@/components/TabBar";
+import { PrepareTabs, TabBar } from "@/components/TabBar";
 import { disabled } from "@/debugFlags";
 import { PageLayout } from "@/components/PageBackdrop";
 import { useDesktop } from "@/useDesktop";
@@ -20,7 +19,6 @@ function icon(active: IconName, inactive: IconName) {
 }
 
 export default function TabsLayout() {
-  const count = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
 
   const desktop = useDesktop();
   const insets = useSafeAreaInsets();
@@ -29,7 +27,12 @@ export default function TabsLayout() {
     <View style={{ flex: 1, paddingTop: desktop ? 0 : insets.top }}>
     <Tabs
       screenLayout={disabled("layout") ? undefined : ({ children }) => <PageLayout>{children}</PageLayout>}
-      tabBar={disabled("tabbar") ? undefined : desktop ? () => null : (props) => <TabBar {...props} />}
+      tabBar={disabled("tabbar") ? undefined : (props) => (
+        <>
+          <PrepareTabs {...props} />
+          {!desktop && <TabBar {...props} />}
+        </>
+      )}
       screenOptions={{
         tabBarActiveTintColor: colors.pink,
         tabBarInactiveTintColor: colors.faint,
@@ -51,8 +54,6 @@ export default function TabsLayout() {
           title: "Корзина",
           headerShown: false,
           tabBarIcon: icon("bag", "bag-outline"),
-          tabBarBadge: count > 0 ? (count > 99 ? "99+" : count) : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.pink, fontSize: 10, fontWeight: "800" },
         }}
       />
       <Tabs.Screen name="orders" options={{ title: "Заказы", headerShown: false, tabBarIcon: icon("receipt", "receipt-outline") }} />

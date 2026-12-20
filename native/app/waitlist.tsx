@@ -1,5 +1,6 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { Skeleton } from "@/components/Skeleton";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, Alert, Animated, FlatList, LayoutAnimation, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -29,7 +30,7 @@ function WaitCard({ item, index, onRemoved }: { item: Row; index: number; onRemo
   const dark = c.blurTint === "dark";
   const reduce = useReduceMotion();
   const removeFromList = useWaitlistStore((s) => s.remove);
-  const v = useRef(new Animated.Value(reduce ? 1 : 0)).current;
+  const v = useAnimatedValue(reduce ? 1 : 0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {

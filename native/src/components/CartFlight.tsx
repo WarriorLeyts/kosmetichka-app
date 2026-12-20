@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useNavigation, usePathname } from "expo-router";
@@ -40,7 +41,7 @@ export function useCartFlight(uri?: string | null) {
 export function useCartTarget() {
   const host = useContext(Flights);
   const bag = useRef<View>(null);
-  const scale = useRef(new Animated.Value(1)).current;
+  const scale = useAnimatedValue(1);
   useLayoutEffect(() => {
     const target = { bag, scale };
     host.targets.add(target);
@@ -94,8 +95,8 @@ function Layer() {
 
 function FlyingPhoto({ flight, finish }: { flight: Flight; finish: (key: number) => void }) {
   const { x, y, size, uri, dx, dy, target, key } = flight;
-  const t = useRef(new Animated.Value(0)).current;
-  const burst = useRef(new Animated.Value(0)).current;
+  const t = useAnimatedValue(0);
+  const burst = useAnimatedValue(0);
   useEffect(() => {
     const motion = Animated.timing(t, { toValue: 1, duration: 840, easing: Easing.linear, useNativeDriver: true, isInteraction: false });
     motion.start(({ finished }) => {

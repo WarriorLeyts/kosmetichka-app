@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { useRef, useState } from "react";
 import { Animated, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "@/router";
@@ -26,7 +27,7 @@ export default function Forgot() {
   const [done, setDone] = useState(false);
   const [fieldError, setFieldError] = useState("");
   const [error, setError] = useState("");
-  const msg = useRef(new Animated.Value(0)).current;
+  const msg = useAnimatedValue(0);
   const busy = useRef(false);
 
   const appear = () => {

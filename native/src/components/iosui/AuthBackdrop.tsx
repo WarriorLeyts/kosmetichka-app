@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { useIOS } from "../../ios";
 
 /** Soft pink blob in the top-right corner (as on the login mockups). */
-export function AuthBackdrop() {
+export const AuthBackdrop = memo(function AuthBackdrop() {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   return (
@@ -11,7 +12,7 @@ export function AuthBackdrop() {
       {dark ? <View style={styles.blobViolet} /> : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   blob: { position: "absolute", top: -120, right: -110, width: 300, height: 300, borderRadius: 150, backgroundColor: "rgba(232,44,135,0.06)" },

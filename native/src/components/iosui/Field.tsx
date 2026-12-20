@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { forwardRef, useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -14,8 +15,8 @@ export const IOSField = forwardRef<TextInput, Props>(function IOSField({ label, 
   const dark = c.blurTint === "dark";
   const reduce = useReduceMotion();
   const [shown, setShown] = useState(false);
-  const focus = useRef(new Animated.Value(0)).current;
-  const err = useRef(new Animated.Value(error ? 1 : 0)).current;
+  const focus = useAnimatedValue(0);
+  const err = useAnimatedValue(error ? 1 : 0);
 
   useEffect(() => {
     Animated.timing(err, { toValue: error ? 1 : 0, duration: reduce ? 0 : 180, useNativeDriver: false }).start();

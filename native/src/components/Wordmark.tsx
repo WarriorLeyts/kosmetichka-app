@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { useIOS } from "../ios";
@@ -15,7 +15,7 @@ const LOGO_RED = "#E8202A";
  * The word is ONE text, so every letter has exactly the same size; the logo is placed over «И»
  * by measuring the width of «КОСМЕТ» and «И» with invisible copies of the same text.
  */
-export function Wordmark({ size = 19, light, style, anchor, winter = true }: { size?: number; light?: boolean; style?: ViewStyle; anchor?: boolean; winter?: boolean }) {
+export const Wordmark = memo(function Wordmark({ size = 19, light, style, anchor, winter = true }: { size?: number; light?: boolean; style?: ViewStyle; anchor?: boolean; winter?: boolean }) {
   const logoRef = useRef<View>(null);
   const c = useIOS();
   const dark = c.blurTint === "dark";
@@ -67,7 +67,7 @@ export function Wordmark({ size = 19, light, style, anchor, winter = true }: { s
       ) : null}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: "center" },

@@ -1,3 +1,4 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
 import { CartFlights } from "@/components/CartFlight";
 import { loadProofDraft } from "@/proofs/storage";
 import { AssortmentPicker } from "@/components/AssortmentPicker";
@@ -243,7 +244,7 @@ function AppRoot() {
 function ThemeFade({ mode }: { mode: string }) {
   const reduce = useReduceMotion();
   const prev = useRef({ mode, bg: colors.bg });
-  const op = useRef(new Animated.Value(0)).current;
+  const op = useAnimatedValue(0);
   // the layer exists only while it fades; it can never stay on screen
   const [fade, setFade] = useState<string | null>(null);
   // layout effect: the old-colour layer is in place before the re-mounted screens are painted

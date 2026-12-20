@@ -1,3 +1,4 @@
+import { useNavigation } from "expo-router";
 import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
@@ -162,6 +163,9 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   }, [showAllBrands, pick, collection]);
   // far down the list: a round «наверх» button takes the customer back to the search at once
   const [toTop, setToTop] = useState(false);
+  const navigation = useNavigation();
+  const firstVisit = useRef(!navigation.isFocused());
+  const loadedAt = useRef(0);
   const reqId = useRef(0);
   const abort = useRef<AbortController | null>(null);
   const listRef = useRef<FlatList<Product>>(null);
@@ -203,6 +207,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
         // a site without the type filter yet returns everything — narrow by the main fragment instead
         if (type && !r.nameAnyApplied && !q.search && id === reqId.current) r = await api.catalog({ ...q, nameAny: undefined, search: type.q[0] }, ctl?.signal);
         if (id !== reqId.current) return;
+        if (nextPage === 1) loadedAt.current = Date.now();
         // warm the image cache for the cards that are about to scroll in
         Image.prefetch(r.products.map((p) => imageUrl(p.images?.[0]?.path, 480)).filter((u): u is string => !!u), "disk").catch(() => {});
         setProducts((prev) => (mode === "append" ? [...prev, ...r.products.filter((p) => !prev.some((x) => x.id === p.id))] : r.products));
@@ -233,6 +238,18 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
     load(1, "replace");
   }, [f.version, needMeta, load, pricingPolicyKey]);
+
+  // A preloaded list can age before the customer opens it. Revalidate it
+  // on first focus, without cancelling a first page still in flight.
+  useEffect(() => {
+    if (!firstVisit.current) return;
+    return navigation.addListener("focus", () => {
+      firstVisit.current = false;
+      if (!needMeta && !loading && !refreshing && (error || Date.now() - loadedAt.current > 30000)) {
+        void load(1, products.length ? "refresh" : "replace");
+      }
+    });
+  }, [navigation, needMeta, loading, refreshing, error, load, products.length]);
 
   // A manager can enable an assortment while this catalogue remains open.
   // Refresh the cards when returning to the app/tab so the old plain card is replaced.
@@ -529,7 +546,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           onEndReachedThreshold={1.2}
           onEndReached={() => {
             // not during a refresh (after login): the next page would cancel the list being reloaded
-            if (!loading && !refreshing && !busy && hasMore && products.length > 0) load(page + 1, "append");
+            if (navigation.isFocused() && !loading && !refreshing && !busy && hasMore && products.length > 0) load(page + 1, "append");
           }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, "refresh")} tintColor={colors.brand} />}
           ListEmptyComponent={

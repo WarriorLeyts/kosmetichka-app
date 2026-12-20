@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { memo, Fragment, type ReactNode } from "react";
 import { bar, Box, Frame, grid } from "./SkeletonParts";
 
 export type SkeletonProps = {
@@ -98,6 +98,6 @@ function layout({ kind, columns = 2, more }: SkeletonProps): ReactNode {
   }
 }
 
-export function Skeleton(props: SkeletonProps) {
+export const Skeleton = memo(function Skeleton(props: SkeletonProps) {
   return <Frame kind={props.kind} inset={props.inset}>{layout(props)}</Frame>;
-}
+});
