@@ -40,7 +40,10 @@
 }
 .login-field + .login-field { margin-top: 12px; }
 .customer-login[data-dark=true] .login-field { background: #1a053849; border-color: #ffffff26; }
-.login-field:focus-within { outline: 2px solid #b479ff; outline-offset: 2px; }
+.customer-login .login-field:has(> input:focus) { color: var(--link); }
+@media (forced-colors: active) {
+  .login-field:focus-within { outline: 2px solid Highlight; }
+}
 .login-field input { outline: none; background: transparent; border: 0; padding: 0; height: 100%; flex: 1; min-width: 0; font: 16px Arial, sans-serif; color: var(--field); }
 .login-field input::placeholder { color: inherit; opacity: 1; font-size: 15px; }
 .login-field button { margin-right: -12px; }
