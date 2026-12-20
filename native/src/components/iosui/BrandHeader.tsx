@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { money } from "@/format";
 import { useCampaign } from "@/useCampaign";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, type TextStyle, useWindowDimensions, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { orderStatus } from "../../unread";
@@ -51,6 +51,10 @@ export function HeaderCart() {
   const icon = small ? 15 : tight ? 17 : wide ? 22 : 19;
   const available = limit - 2 * padding - 3 * gap - icon - 1;
   const fontSize = Math.min(wide ? 15 : 14, available / (length * 0.68 + 0.65));
+  const numberStyle = {
+    color: "#fff", fontSize, fontWeight: "400", lineHeight: 20,
+    includeFontPadding: false, fontVariant: ["tabular-nums"],
+  } satisfies TextStyle;
   return <Pressable testID="header-cart" accessibilityRole="button"
     accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
     onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
@@ -58,9 +62,9 @@ export function HeaderCart() {
     <LinearGradient colors={["#9B39FF", "#6500E8"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
       style={[styles.fill, { maxWidth: limit, paddingHorizontal: padding, gap }]}>
       <Ionicons name="bag-handle-outline" size={icon} color="#fff" />
-      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize, fontWeight: "600" }}>{count}</Text>
+      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={numberStyle}>{count}</Text>
       <View style={{ height: 17, width: 1, backgroundColor: "rgba(255,255,255,0.38)" }} />
-      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize, fontWeight: "800" }}>{sum}</Text>
+      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={numberStyle}>{sum}</Text>
     </LinearGradient>
   </Pressable>;
 }
