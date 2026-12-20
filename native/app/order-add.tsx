@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -178,7 +179,7 @@ export default function OrderAddScreen() {
 
   if (collection && (context.loading || context.error)) return <View style={{ flex: 1, padding: 20, gap: 16, backgroundColor: c.bg }}>
     <TitleBar title="Ангиофарм" onBack={() => router.replace(Number.isSafeInteger(orderId) ? `/order/${orderId}` : "/orders")} />
-    {context.loading ? <ActivityIndicator color={colors.brand} /> : <><Text accessibilityRole="alert" style={{ color: c.label, fontSize: 16, lineHeight: 24 }}>{context.error}</Text><Button title="Мои заказы" onPress={() => router.replace("/orders")} /></>}
+    {context.loading ? <Skeleton kind="summary" /> : <><Text accessibilityRole="alert" style={{ color: c.label, fontSize: 16, lineHeight: 24 }}>{context.error}</Text><Button title="Мои заказы" onPress={() => router.replace("/orders")} /></>}
   </View>;
   return (
     <View testID={collection ? "angiopharm-order-picker" : undefined} style={{ flex: 1 }}>

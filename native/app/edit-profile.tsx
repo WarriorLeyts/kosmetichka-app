@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -104,7 +105,7 @@ export default function EditProfile() {
     return (
       <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingHorizontal: 16 }}>
         <TitleBar title="Мои данные" />
-        {loadError ? <ErrorView message={loadError} onRetry={load} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
+        {loadError ? <ErrorView message={loadError} onRetry={load} /> : <Skeleton kind="form" inset />}
       </View>
     );
   }

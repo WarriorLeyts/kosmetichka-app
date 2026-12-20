@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -112,7 +113,7 @@ export function RoleSheet({ open, onClose }: { open: boolean; onClose: () => voi
     <Sheet open={open} onClose={onClose} title="Тип цен">
       {!info ? (
         <View style={{ height: 150, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 }}>
-          {error ? <Text style={[iosText.body, { color: c.secondary, textAlign: "center" }]}>{error}</Text> : <ActivityIndicator color={colors.brand} />}
+          {error ? <Text style={[iosText.body, { color: c.secondary, textAlign: "center" }]}>{error}</Text> : <Skeleton kind="roles" />}
         </View>
       ) : (
         <>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Image } from "expo-image";
+import { ProductImage as Image } from "@/components/ProductImage";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Screen } from "@/components/Screen";
@@ -36,7 +36,7 @@ export default function CategoryC() {
     </View>
     {data?.config?.visible === false ? <Text style={{ color: c.secondary, marginBottom: 12 }}>Раздел скрыт администратором.</Text> : null}
     <SearchField value={query} onChange={value => { setQuery(value); setVisibleCount(40); }} placeholder="Название, бренд или штрихкод" />
-    {loading && !data ? <Loading /> : error ? <ErrorState text={error} onRetry={reload} /> : <>
+    {loading && !data ? <Loading kind="category" /> : error ? <ErrorState text={error} onRetry={reload} /> : <>
       <Text style={{ color: c.secondary, fontSize: 12, marginBottom: 12 }}>Найдено: {items.length}</Text>
       {items.slice(0, visibleCount).map(p => <Card key={p.id} onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(p.id) } })}>
         <View style={{ flexDirection: "row", gap: 12 }}>

@@ -42,7 +42,7 @@ function DashboardScreen() {
   return (
     <Screen tab title="Сводка" onRefresh={reload}>
       <DashboardPeriodControl value={period} onChange={setPeriod} />
-      {loading && !data ? <Loading /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.period === period ? (
+      {loading && !data ? <Loading kind="dashboard" /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.period === period ? (
         <>
           <View style={styles.grid}>
             <Tile label="Заказов" value={String(data.summary.ordersCount)} />
@@ -95,7 +95,7 @@ function DashboardScreen() {
             </Card>
           ))}
         </>
-      ) : error ? <ErrorState text={error} onRetry={reload} /> : <Loading />}
+      ) : error ? <ErrorState text={error} onRetry={reload} /> : <Loading kind="dashboard" />}
     </Screen>
   );
 }

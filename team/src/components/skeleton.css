@@ -1,0 +1,40 @@
+.ks-loading {
+  --surface: #ffffffeb;
+  --base: #eae4f2;
+  --shine: #ffffffed;
+  --accent: #e0d1f6;
+  width: 100%; min-width: 0; box-sizing: border-box;
+  pointer-events: none; overflow: hidden; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ks-loading[data-dark=true] {
+  --surface: #301f41;
+  --base: #49365e;
+  --shine: #80649b;
+  --accent: #624585;
+}
+.ks-loading .ks-block {
+  display: block; position: relative; overflow: hidden; flex: none;
+  background: var(--base); border-radius: 9px;
+}
+.ks-loading .ks-block::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(105deg,transparent 23%,var(--shine) 50%,transparent 77%);
+  animation: ks-to-right 1.55s linear infinite;
+}
+@keyframes ks-to-right {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ks-loading .ks-block::after { animation: none; display: none; }
+}
+.ks-loading .ks-card {
+  background: var(--surface); padding: 14px; border-radius: 20px;
+  min-width: 0; display: flex; flex-direction: column; gap: 12px;
+}
+.ks-loading .ks-grid { display: grid; gap: 10px; }
+.ks-loading .ks-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.ks-loading .ks-lines { flex: 1; min-width: 0; display: grid; gap: 9px; }
+.ks-loading .ks-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 180px; gap: 10px; overflow: hidden; }
+@media (min-width:1024px) { .ks-loading .ks-strip { grid-auto-columns: 210px; } }

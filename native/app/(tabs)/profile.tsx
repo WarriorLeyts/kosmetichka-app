@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
 import { useCallback, useState } from "react";
 import { Platform, Alert, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -56,6 +57,7 @@ export default function Profile() {
   const cardW = Math.min(Math.min(screenW, 600) - 32 - 28, 420);
   // MAXMA card by phone: refreshed when the tab opens (the site caches it for a minute)
   const [card, setCard] = useState<LoyaltyCard | null>(null);
+  const [checkedCardFor, setCheckedCardFor] = useState<number>();
   // «Добавить карту» only once the site's MAXMA connection is set up
 
   const customerId = customer?.id;
@@ -70,6 +72,7 @@ export default function Profile() {
     useCallback(() => {
       if (!customerId) {
         setCard(null);
+        setCheckedCardFor(undefined);
 
         return;
       }
@@ -84,7 +87,7 @@ export default function Profile() {
         })
         .catch(() => {
           /* keep what is shown; no card on a failed first load */
-        });
+        }).finally(() => { if (alive) setCheckedCardFor(customerId); });
       void loadCard();
       const timer = setInterval(() => {
         void useAuth.getState().reloadCustomer();
@@ -159,7 +162,9 @@ export default function Profile() {
 
         {/* loyalty card from MAXMA (by phone); customers without a card see nothing.
             Wholesale prices give no bonuses, so a wholesale customer sees no card (it shows after a switch to retail). */}
-        {!(RETAIL_ENABLED || SITE_RETAIL_DISCOUNT) || wholesale ? null : customer && card ? (
+        {!(RETAIL_ENABLED || SITE_RETAIL_DISCOUNT) || wholesale ? null : Platform.OS === "web" && customer && customer.id !== checkedCardFor ? (
+          <Skeleton kind="loyalty" inset webOnly />
+        ) : customer && card ? (
           <LoyaltyCardPanel
             card={card}
             width={cardW}
@@ -169,6 +174,7 @@ export default function Profile() {
                 try {
                   await api.loyaltyUnlink();
                   setCard(null);
+        setCheckedCardFor(undefined);
                   if (current) applyCardState(current.id, { hasCard: false, cardLinked: false, cardType: null });
                   await useAuth.getState().reloadCustomer();
                 } catch (e) { Alert.alert("Не получилось", e instanceof Error ? e.message : ""); }

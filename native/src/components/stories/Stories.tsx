@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { AppState, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -80,7 +81,7 @@ function StorySlide({ story, count, index, onClose, onNext, onPrevious, onLink }
         {error ? <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 }}><Text style={{ color: "#fff", textAlign: "center" }}>Не удалось загрузить {story.kind === "video" ? "видео" : "фото"}</Text><Pressable accessibilityRole="button" onPress={() => { setError(false); setReady(false); setAttempt(a => a + 1); }}><Text style={{ color: "#e3caff", fontWeight: "700", padding: 12 }}>Повторить</Text></Pressable>{story.kind === "video" ? <Pressable onPress={() => { setPaused(true); void Linking.openURL(storyMediaUrl(story.mediaUrl)!).catch(() => {}); }}><Text style={{ color: "#e3caff", padding: 12 }}>Открыть видео отдельно</Text></Pressable> : null}</View>
           : story.kind === "img" ? <Image key={attempt} source={{ uri: storyMediaUrl(story.mediaUrl)! }} contentFit="contain" style={{ width: "100%", height: "100%" }} onLoad={() => setReady(true)} onError={() => setError(true)} />
             : <StoryVideo key={attempt} uri={storyMediaUrl(story.mediaUrl)!} paused={paused || background} onReady={() => setReady(true)} onProgress={setProgress} onEnd={onNext} onError={() => setError(true)} />}
-        {!ready && !error ? <ActivityIndicator style={{ position: "absolute", top: "48%", alignSelf: "center" }} color="#fff" /> : null}
+        {!ready && !error ? <View pointerEvents="none" style={{position:"absolute", inset:0, justifyContent:"center"}}><Skeleton kind="photo" /></View> : null}
         {index > 0 ? <Pressable accessibilityRole="button" accessibilityLabel="Предыдущая сторис" onPress={onPrevious} style={{ position: "absolute", left: 2, top: "45%", padding: 12, borderRadius: 24, backgroundColor: "#14092288" }}><Ionicons name="chevron-back" color="#fff" size={22} /></Pressable> : null}
         <Pressable accessibilityRole="button" accessibilityLabel="Следующая сторис" onPress={onNext} style={{ position: "absolute", right: 2, top: "45%", padding: 12, borderRadius: 24, backgroundColor: "#14092288" }}><Ionicons name="chevron-forward" color="#fff" size={22} /></Pressable>
       </View>

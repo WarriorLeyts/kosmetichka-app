@@ -1,6 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Animated,
   FlatList,
   KeyboardAvoidingView,
@@ -172,9 +172,7 @@ export function BrandSheet({ open, onClose, store, collection }: { open: boolean
 
   const body =
     brands === null && !error ? (
-      <View style={styles.state}>
-        <ActivityIndicator color={colors.brand} />
-      </View>
+      <Skeleton kind="brands" />
     ) : error ? (
       <View style={styles.state}>
         <Ionicons name="cloud-offline-outline" size={30} color={c.secondary} />

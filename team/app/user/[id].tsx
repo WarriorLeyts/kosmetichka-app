@@ -19,7 +19,7 @@ export default function EditUser() {
   const u = data?.user;
   return (
     <Screen title={u?.name ?? "Сотрудник"}>
-      {loading && !data ? <Loading /> : !u ? <ErrorState text={error} onRetry={reload} /> : (
+      {loading && !data ? <Loading kind="form" /> : !u ? <ErrorState text={error} onRetry={reload} /> : (
         <>
           <Text style={{ color: c.secondary, marginBottom: 10 }}>
             {u.role === "concept" ? "Магазин · Только каталог и корзина" : `С ${date(u.createdAt)} · заказов назначено: ${u.assignedOrdersCount}`}

@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -53,7 +54,7 @@ export default function PerfumeOffer() {
       <Text style={{ color: c.secondary, fontSize: 16, lineHeight: 23 }}>Zielinski & Rozen · 30 мл. Один флакон за 999 ₽, ещё два — в подарок. Можно выбрать разные ароматы или повторить любимый.</Text>
       {packs > 1 ? <Text style={{ color: c.secondary }}>Наборов: {packs}. Выбранные ароматы сохранятся в каждом наборе.</Text> : null}
       {!active ? <Text style={{ color: "#DC2626" }}>Акция завершена.</Text> : null}
-      {loading ? <ActivityIndicator color="#9035ef" size="large" style={{ padding: 30 }} /> : PERFUME_BUNDLE_PRODUCTS.map(offer => {
+      {loading ? <Skeleton kind="bundle" /> : PERFUME_BUNDLE_PRODUCTS.map(offer => {
         const p = products.find(x => x.id === offer.id);
         const quantity = selected.filter(id => id === offer.id).length;
         const unavailable = !p || remaining(p) < (quantity + 1) * packs;

@@ -3,7 +3,7 @@ import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, TextInput, View, Switch } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Image } from "expo-image";
+import { ProductImage as Image } from "@/components/ProductImage";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImageManipulator from "expo-image-manipulator";
 import { Screen } from "@/components/Screen";
@@ -218,7 +218,7 @@ export default function ProductScreen() {
           <Ionicons name="chevron-back" size={26} color={VIOLET} />
         </Pressable>
       </View>
-      {loading && !data ? <Loading /> : !p ? <ErrorState text={error || "Товар не найден"} onRetry={reload} /> : (
+      {loading && !data ? <Loading kind="product" /> : !p ? <ErrorState text={error || "Товар не найден"} onRetry={reload} /> : (
         <>
           <View style={[styles.hero, !image && { aspectRatio: 2 }]}>
             {image ? (

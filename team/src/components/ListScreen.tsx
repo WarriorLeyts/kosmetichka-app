@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useState, type ReactElement, type ReactNode } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, View, type ListRenderItem } from "react-native";
+import { FlatList, RefreshControl, View, type ListRenderItem } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabBarSpace } from "./TabBar";
 import { TeamHeader } from "./TeamHeader";
@@ -11,9 +12,10 @@ const FILLER = Symbol("filler");
 
 /** long lists (orders, customers, products): header + search above, endless loading, pull-to-refresh */
 export function ListScreen<T>({
-  title, tab, data, renderItem, keyOf, header, onRefresh, onEnd, loadingMore, empty, right,
+  title, loadingKind, tab, data, renderItem, keyOf, header, onRefresh, onEnd, loadingMore, empty, right,
 }: {
   title: string;
+  loadingKind: "orders" | "customers";
   tab?: boolean;
   data: T[];
   renderItem: ListRenderItem<T>;
@@ -58,7 +60,7 @@ export function ListScreen<T>({
         </View>
       }
       ListEmptyComponent={empty}
-      ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color="#8b3dff" /> : null}
+      ListFooterComponent={loadingMore ? <Skeleton kind={loadingKind} columns={cols} more /> : null}
       refreshControl={
         onRefresh ? (
           <RefreshControl

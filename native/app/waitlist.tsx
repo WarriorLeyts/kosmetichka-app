@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Animated, FlatList, LayoutAnimation, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -138,7 +139,7 @@ export default function Waitlist() {
     return (
       <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingHorizontal: 16 }}>
         {header}
-        {error ? <ErrorView message={error} onRetry={load} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
+        {error ? <ErrorView message={error} onRetry={load} /> : <Skeleton kind="waitlist" inset />}
       </View>
     );
   }

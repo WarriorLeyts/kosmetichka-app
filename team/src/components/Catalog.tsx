@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, FlatList, Keyboard, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { FlatList, Keyboard, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
@@ -252,9 +253,13 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
       : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
-        <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
-          {loading && products.length === 0 ? "Загрузка…" : `${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
-        </Text>
+        {Platform.OS === "web" && (loading && products.length === 0) ? (
+          <View style={{ flex: 1, minWidth: 0 }}><Skeleton kind="count" /></View>
+        ) : (
+          <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
+            {loading && products.length === 0 ? "Загрузка…" : `${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
+          </Text>
+        )}
         <BrandButton brands={selectedBrands} count={f.brandGuids.length} onPress={() => setBrandOpen(true)} max={narrow ? 1 : 2} />
         <Pressable
           onPress={() => { tap(); setFiltersOpen(true); }}
@@ -373,7 +378,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, "refresh")} tintColor={VIOLET} colors={[VIOLET]} />}
           ListEmptyComponent={
             loading ? (
-              <ActivityIndicator style={{ marginTop: 60 }} color={VIOLET} size="large" />
+              <Skeleton kind="catalog" columns={columns} />
             ) : (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={42} color={c.secondary} />
@@ -387,7 +392,7 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
               </View>
             )
           }
-          ListFooterComponent={loading && products.length > 0 ? <ActivityIndicator style={{ margin: 24 }} color={VIOLET} /> : null}
+          ListFooterComponent={loading && products.length > 0 ? <Skeleton kind="catalog" columns={columns} more /> : null}
         />
       )}
 

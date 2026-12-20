@@ -30,7 +30,7 @@ export default function AppErrors() {
   }
   return (
     <Screen title="Ошибки приложений" onRefresh={reload}>
-      {loading && !data ? <Loading /> : !data ? <ErrorState text={error} onRetry={reload} /> : data.items.length === 0 ? (
+      {loading && !data ? <Loading kind="history" /> : !data ? <ErrorState text={error} onRetry={reload} /> : data.items.length === 0 ? (
         <Empty icon="checkmark-circle-outline" text="За 30 дней ошибок нет" />
       ) : (
         data.items.map((r) => (

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ListScreen } from "@/components/ListScreen";
 import { ActionButton, Card, Empty, ErrorState, Loading, SearchField } from "@/components/kit";
@@ -63,6 +63,7 @@ export default function Customers() {
   );
   return (
     <ListScreen
+      loadingKind="customers"
       tab
       title="Клиенты"
       data={list.items}
@@ -75,12 +76,12 @@ export default function Customers() {
           {admin ? <View style={{ marginBottom: 12 }}><ActionButton label="Создать клиента" icon="person-add-outline" onPress={() => router.push("/customer/new")} /></View> : null}
           <SearchField value={q} onChange={setQ} placeholder="Имя, компания, телефон, email" />
           <PeriodFilter value={period} onChange={setPeriod} count={counts?.all} />
-          <CustomerTiles counts={counts} status={status} setStatus={setStatus} type={type} setType={setType} desktop={desktop} showTypes={!retailAccount} showStatuses={!retailAccount} hideTypes={groupManager ? ["retail"] : []} />
+          <CustomerTiles pending={Platform.OS === "web" && list.loading && !counts} counts={counts} status={status} setStatus={setStatus} type={type} setType={setType} desktop={desktop} showTypes={!retailAccount} showStatuses={!retailAccount} hideTypes={groupManager ? ["retail"] : []} />
           {admin && optTab ? <ManagerFilter value={manager} onChange={setManager} counts={counts?.managers} /> : null}
           {total != null ? <Text style={{ color: c.secondary, fontSize: 13, marginBottom: 8, marginLeft: 4 }}>Найдено: {total}</Text> : null}
         </>
       }
-      empty={list.loading ? <Loading /> : list.error ? <ErrorState text={list.error} onRetry={list.reload} /> : <Empty icon="people-outline" text="Клиентов не найдено" />}
+      empty={list.loading ? <Loading kind="customers" columns={desktop ? 2 : 1} /> : list.error ? <ErrorState text={list.error} onRetry={list.reload} /> : <Empty icon="people-outline" text="Клиентов не найдено" />}
       renderItem={({ item: x }) => (
         <Card onPress={() => router.push({ pathname: "/customer/[id]", params: { id: String(x.id) } })}>
           <View style={styles.row}>

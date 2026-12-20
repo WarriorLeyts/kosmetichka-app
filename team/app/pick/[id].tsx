@@ -338,7 +338,7 @@ export default function Pick() {
     return r.messages.map((m) => ({ id: m.id, text: m.text, createdAt: m.createdAt, mine: m.isFromPicker, author: m.isFromPicker ? m.userName || "Менеджер" : "Клиент" }));
   }, [orderId]);
 
-  if (loading && !data) return <Screen title={`Сборка № ${orderId}`}><Loading /></Screen>;
+  if (loading && !data) return <Screen title={`Сборка № ${orderId}`}><Loading kind="pick" /></Screen>;
   if (!o) return <Screen title={`Сборка № ${orderId}`}><ErrorState text={error || "Заказ не найден"} onRetry={reload} /></Screen>;
 
   return (

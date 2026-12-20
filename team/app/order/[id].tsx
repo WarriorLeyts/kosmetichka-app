@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { PerfumeBundleEditor } from "@/components/PerfumeBundleEditor";
 import { OrderAngiopharmAccess } from "@/components/OrderAngiopharmAccess";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -372,7 +373,7 @@ export default function OrderScreen() {
     return e!.map((x, i) => (group && p.removed !== undefined ? x.giftBundleId === group : i === idx) ? { ...x, ...p } : x);
   });
 
-  if (loading && !data) return <Screen title={`Заказ № ${orderId}`}><Loading /></Screen>;
+  if (loading && !data) return <Screen title={`Заказ № ${orderId}`}><Loading kind="order" /></Screen>;
   if (!o) return <Screen title={`Заказ № ${orderId}`}><ErrorState text={error || "Заказ не найден"} onRetry={reload} /></Screen>;
   const cust = o.customer;
 
@@ -540,7 +541,7 @@ export default function OrderScreen() {
         {groups ? (
           <SheetOptions options={groups.map((g) => ({ value: g, label: g }))} value={cust.manager ?? ""} onSelect={chooseGroup} />
         ) : (
-          <ActivityIndicator style={{ margin: 24 }} />
+          <Skeleton kind="brands" />
         )}
       </Sheet>
 

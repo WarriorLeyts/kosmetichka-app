@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -132,7 +133,7 @@ export function ChatPanel({
   let lastDay = "";
   return (
     <View>
-      {msgs === null && !error ? <ActivityIndicator style={{ marginVertical: 18 }} color={VIOLET} /> : null}
+      {msgs === null && !error ? <Skeleton kind="chat" /> : null}
       {error && !msgs ? (
         <Pressable onPress={refresh} style={{ alignItems: "center", marginVertical: 14 }}>
           <Text style={{ color: c.secondary }}>Не удалось загрузить сообщения</Text>

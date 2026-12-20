@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { expandBundleRemovals } from "@/perfumeBundle";
 import { PRODUCT_REQUEST_STATUSES } from "@/orderProductSelection";
 import { OrderAngiopharmCard } from "@/components/OrderAngiopharmCard";
@@ -330,7 +331,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
     return (
       <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingHorizontal: 16 }}>
         <BackBar onBack={goBack} color={c.label} />
-        {error ? <ErrorView message={error} onRetry={() => loadOrder()} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
+        {error ? <ErrorView message={error} onRetry={() => loadOrder()} /> : <Skeleton kind="order" inset />}
       </View>
     );
   }
@@ -579,7 +580,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
   const chatList = (
     <>
             {chatLoading ? (
-              <ActivityIndicator style={{ marginVertical: 18 }} color={colors.brand} />
+              <Skeleton kind="chat" />
             ) : chatError && messages.length === 0 ? (
               <Pressable onPress={loadMessages} style={{ alignItems: "center", marginVertical: 14 }}>
                 <Text style={[iosText.subhead, { color: c.secondary }]}>Не удалось загрузить сообщения</Text>

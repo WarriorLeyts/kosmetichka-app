@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Image } from "expo-image";
+import { ProductImage as Image } from "@/components/ProductImage";
 import { router } from "expo-router";
 import { Screen } from "@/components/Screen";
 import { ActionButton, Card, Chips, Empty, ErrorState, Loading } from "@/components/kit";
@@ -42,7 +42,7 @@ function DemandList() {
       {linkError ? <Text accessibilityRole="alert" style={{ color: "#e63a59", marginTop: 10 }}>{linkError}</Text> : null}
       <View style={{ marginTop: 10 }}><ActionButton label="Отмена" kind="soft" disabled={busy} onPress={() => { setLinking(null); setPicked(null); setLinkError(""); }} /></View>
     </Card> : null}
-    {loading ? <Loading /> : error ? <ErrorState text={error} onRetry={reload} /> : !data?.items.length ? <Empty icon="clipboard-outline" text="Запросов пока нет" /> : data.items.map(g => <Card key={g.key}>
+    {loading ? <Loading kind="demand" /> : error ? <ErrorState text={error} onRetry={reload} /> : !data?.items.length ? <Empty icon="clipboard-outline" text="Запросов пока нет" /> : data.items.map(g => <Card key={g.key}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         {g.product?.images[0]?.path ? <Image source={{ uri: imageUrl(g.product.images[0].path)! }} style={{ width: 65, height: 75, backgroundColor: "#fff", borderRadius: 12 }} contentFit="contain" /> : null}
         <Text style={{ flex: 1, color: c.label, fontSize: 17, fontWeight: "600" }}>{g.name}</Text>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { ListScreen } from "@/components/ListScreen";
@@ -121,6 +121,7 @@ export default function Orders() {
   return (
     <View style={{ flex: 1 }}>
     <ListScreen
+      loadingKind="orders"
       tab
       title="Заказы"
       right={
@@ -146,11 +147,11 @@ export default function Orders() {
             <Text style={{ color: c.label, fontWeight: "600" }}>Из сводки · {({ today: "Сегодня", "7d": "7 дней", "30d": "30 дней", all: "Всё время" } as Record<string, string>)[summaryPeriod]}</Text>
             <Text style={{ color: VIOLET, fontSize: 12, marginTop: 4 }}>Изменить период</Text>
           </Pressable> : <OrderDateFilter day={day} period={period} today={metaSnapshot?.data.filters.businessToday} onChange={(nextDay, nextPeriod) => { setDay(nextDay); setPeriod(nextPeriod); stopSelecting(); }} />}
-          <StatusTiles counts={meta?.counts} status={status} onChange={setStatus} desktop={desktop} />
+          <StatusTiles pending={!meta && !list.error && Platform.OS === "web"} counts={meta?.counts} status={status} onChange={setStatus} desktop={desktop} />
           {meta ? <Text style={[styles.total, { color: c.secondary }]}>Найдено: {meta.totalCount}</Text> : null}
         </>
       }
-      empty={list.loading || (!meta && !list.error) ? <Loading /> : list.error ? <ErrorState text={list.error} onRetry={list.reload} /> : <Empty icon="document-text-outline" text="Заказов нет" />}
+      empty={list.loading || (!meta && !list.error) ? <Loading kind="orders" columns={desktop ? 2 : 1} /> : list.error ? <ErrorState text={list.error} onRetry={list.reload} /> : <Empty icon="document-text-outline" text="Заказов нет" />}
       renderItem={({ item: o }) => (
         <Card
           onPress={() => (selecting ? toggle(o.id) : router.push({ pathname: "/order/[id]", params: { id: String(o.id) } }))}

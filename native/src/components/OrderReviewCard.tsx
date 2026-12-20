@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { api, type OrderReview } from "@/api";
 import { useAuth } from "@/store/auth";
@@ -48,7 +49,7 @@ export function OrderReviewCard({ orderId, onSkip }: { orderId: number; onSkip?:
   };
   if (!customerId) return null;
   return <View style={{ backgroundColor: c.cell, borderRadius: 24, padding: 20, marginVertical: 20 }}>
-    {loadedFor !== key ? <ActivityIndicator accessibilityLabel="Загрузка отзыва" color={colors.brand} /> : saved ? <View accessibilityLiveRegion="polite" style={{ alignItems: "center", paddingVertical: 20 }}>
+    {loadedFor !== key ? <Skeleton kind="review" /> : saved ? <View accessibilityLiveRegion="polite" style={{ alignItems: "center", paddingVertical: 20 }}>
       <Ionicons name="heart-outline" size={38} color={colors.pink} />
       <Text style={{ color: c.label, fontSize: 24, fontWeight: "800", marginTop: 12, textAlign: "center" }}>Спасибо за отзыв!</Text>
       <Text style={{ color: c.secondary, textAlign: "center", marginTop: 8 }}>Вы помогаете нам делать сервис лучше.</Text>

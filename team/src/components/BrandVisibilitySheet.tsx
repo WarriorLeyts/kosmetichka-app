@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -43,7 +44,7 @@ export function BrandVisibilitySheet({ open, onClose }: { open: boolean; onClose
       <Text style={[iosText.footnote, { color: c.secondary }]}>Скрытый бренд не показывается клиентам на сайте и в приложении. Новые товары этого бренда из 1С тоже будут скрыты. Заказы сохраняются.</Text>
       <TextInput accessibilityLabel="Найти бренд" placeholder="Найти бренд" placeholderTextColor={c.secondary} value={query} onChangeText={setQuery} editable={!saving} style={[iosText.body, { backgroundColor: c.cell, color: c.label, borderRadius: 16, padding: 14 }]} />
       {error ? <View><Text accessibilityRole="alert" style={{ color: "#e82c87" }}>{error}</Text>{!brands.length && !loading ? <Pressable onPress={load}><Text style={{ color: "#8b3dff", padding: 10 }}>Повторить</Text></Pressable> : null}</View> : null}
-      {loading ? <ActivityIndicator style={{ flex: 1 }} /> : <FlatList data={shown} keyExtractor={b => b.id} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<Text style={{ color: c.secondary }}>Бренды не найдены</Text>} renderItem={({ item }) => <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginBottom: 8, borderRadius: 18, backgroundColor: c.cell }}>
+      {loading ? <Skeleton kind="brands" /> : <FlatList data={shown} keyExtractor={b => b.id} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} ListEmptyComponent={<Text style={{ color: c.secondary }}>Бренды не найдены</Text>} renderItem={({ item }) => <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14, marginBottom: 8, borderRadius: 18, backgroundColor: c.cell }}>
         <Ionicons name={item.hidden ? "eye-off-outline" : "eye-outline"} size={22} color={item.hidden ? "#e82c87" : "#8b3dff"} />
         <View style={{ flex: 1 }}><Text style={[iosText.headline, { color: c.label }]}>{item.name}</Text><Text style={[iosText.footnote, { color: c.secondary }]}>{item.count} товаров · {item.hidden ? "Скрыт от клиентов" : "Показывается"}</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel={`${item.hidden ? "Показать" : "Скрыть"} ${item.name}`} disabled={saving} onPress={() => { setSelected(item); setError(""); }} style={{ paddingVertical: 12, paddingHorizontal: 10, borderRadius: 14, backgroundColor: c.bg }}><Text style={{ color: "#8b3dff", fontWeight: "700" }}>{item.hidden ? "Показать" : "Скрыть"}</Text></Pressable>

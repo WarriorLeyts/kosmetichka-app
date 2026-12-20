@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
@@ -560,7 +561,7 @@ function Grid({
                 {chip("Сбросить поиск и фильтры", reset)}
               </>
             ) : loading ? (
-              <Text>Загружаем каталог…</Text>
+              <Skeleton kind="catalog" columns={2} />
             ) : (
               <>
                 <Text>

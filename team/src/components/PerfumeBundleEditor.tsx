@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { get, imageUrl, put } from "@/api";
 import { useIOS } from "@/ios";
@@ -29,7 +30,7 @@ export function PerfumeBundleEditor({ orderId, groupId, onClose, onChanged, onBu
     <View style={{ flex: 1, backgroundColor: "rgba(10,3,20,.55)", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <View accessibilityViewIsModal style={{ width: "100%", maxWidth: 560, maxHeight: "90%", backgroundColor: c.cell, borderRadius: 24, padding: 18, gap: 14 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Text style={{ flex: 1, color: c.label, fontSize: 21, fontWeight: "800" }}>Изменить ароматы</Text><Pressable accessibilityRole="button" accessibilityLabel="Закрыть выбор ароматов" disabled={saving} onPress={close} hitSlop={10}><Text style={{ color: c.secondary, fontSize: 26 }}>×</Text></Pressable></View>
-        {loading ? <ActivityIndicator color={VIOLET} /> : null}
+        {loading ? <Skeleton kind="bundle" /> : null}
         {offer ? <>
           <Text style={{ color: c.secondary }}>Выберите любые 3 флакона из 4 ароматов. Можно повторять. {offer.packs > 1 ? `Наборов: ${offer.packs}. Состав изменится у каждого.` : "Цена набора — 999 ₽."}</Text>
           <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: 12 }} keyboardShouldPersistTaps="handled">

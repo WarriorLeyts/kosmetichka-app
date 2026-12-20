@@ -116,7 +116,7 @@ export default function ExportScreen() {
 
   return (
     <Screen title="Выгрузка в 1С" onRefresh={reload}>
-      {loading && !data ? <Loading /> : !data ? <ErrorState text={error} onRetry={reload} /> : (
+      {loading && !data ? <Loading kind="export" /> : !data ? <ErrorState text={error} onRetry={reload} /> : (
         <>
           <Card>
             <Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>В очереди: {data.length}</Text>

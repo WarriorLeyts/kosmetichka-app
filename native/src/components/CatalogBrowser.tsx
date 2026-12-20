@@ -1,9 +1,10 @@
+import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
 import { CardHintStrip } from "./CardHint";
 import { DESKTOP_WIDE, useDesktop } from "@/useDesktop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, AppState, FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { AppState, FlatList, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -367,9 +368,13 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
       {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
-        <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
-          {busy ? (f.typing || f.search ? "Поиск…" : "Загрузка…") : `${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
-        </Text>
+        {Platform.OS === "web" && (busy) ? (
+          <View style={{ flex: 1, minWidth: 0 }}><Skeleton kind="count" /></View>
+        ) : (
+          <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
+            {busy ? (f.typing || f.search ? "Поиск…" : "Загрузка…") : `${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
+          </Text>
+        )}
         <BrandButton brands={selectedBrands} count={f.brandGuids.length} onPress={() => setBrandOpen(true)} max={narrow ? 1 : 2} />
         <Pressable
           onPress={() => { tap(); router.push(`/filters${routeSuffix}`); }}
@@ -532,7 +537,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, "refresh")} tintColor={colors.brand} />}
           ListEmptyComponent={
             busy || loading ? (
-              <ActivityIndicator style={{ marginTop: 60 }} color={colors.brand} size="large" />
+              <Skeleton kind="catalog" columns={columns} />
             ) : (
               <View><Empty
                 icon="search-outline"
@@ -543,7 +548,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
               />{!pick ? <Pressable accessibilityRole="button" onPress={() => router.push(`/request-product?search=${encodeURIComponent(f.search ?? "")}`)} style={{ alignSelf: "center", padding: 16 }}><Text style={{ color: colors.brand, fontWeight: "600" }}>Оставить пожелание о товаре</Text></Pressable> : null}</View>
             )
           }
-          ListFooterComponent={loading && !busy && products.length > 0 ? <ActivityIndicator style={{ margin: 24 }} color={colors.brand} /> : null}
+          ListFooterComponent={loading && !busy && products.length > 0 ? <Skeleton kind="catalog" columns={columns} more /> : null}
         />
         </View>
       )}

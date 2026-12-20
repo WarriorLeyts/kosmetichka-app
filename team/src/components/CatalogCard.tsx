@@ -1,7 +1,7 @@
 import { ProductLabels } from "./ProductLabels";
 import { memo, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
+import { ProductImage as Image } from "@/components/ProductImage";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { imageUrl } from "../api";

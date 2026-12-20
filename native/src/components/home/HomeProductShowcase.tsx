@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Platform, Text, View, useWindowDimensions } from "react-native";
+import { AppState, Platform, Text, View, useWindowDimensions } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { api } from "@/api";
 import { useAuth } from "@/store/auth";
@@ -76,7 +77,7 @@ export function HomeProductShowcase({ desktop, openCatalog }: { desktop: boolean
       <Text testID="home-product-heading" accessibilityRole="header" style={{ fontSize: 24, fontWeight: "700", color: c.label, flexShrink: 1 }}>{title}</Text>
       {openCatalog ? <HomePill testID="home-products-all" title="Все" accessibilityLabel={`Все товары: ${title}`} onPress={() => openCatalog({ quick: [tab] })} /> : null}
     </View>
-    {loading ? <View style={{ minHeight: 120, justifyContent: "center" }}><ActivityIndicator color="#8B3DFF" accessibilityLabel="Загрузка товаров" /></View> : data.error ? <View style={{ padding: 16, gap: 10, alignItems: "center" }}><Text style={{ color: c.secondary, textAlign: "center" }}>{data.error}</Text><HomePill title="Повторить" role="button" icon="refresh-outline" onPress={reload} /></View> : items.length ? (
+    {loading ? <Skeleton kind="strip" inset={!desktop} /> : data.error ? <View style={{ padding: 16, gap: 10, alignItems: "center" }}><Text style={{ color: c.secondary, textAlign: "center" }}>{data.error}</Text><HomePill title="Повторить" role="button" icon="refresh-outline" onPress={reload} /></View> : items.length ? (
       <ScrollStrip key={`${scope}:${tab}`} data={items} desktop={desktop} itemWidth={desktop ? 210 : 180} keyOf={p => String(p.id)} render={p => <CatalogCard strip homeCardHeight={tall ? 372 : 336} product={p} customer={customer} activePrice={activePrice}
         inCart={cart.find(x => x.cartKey === String(p.id))?.quantity ?? 0} isFavorite={favorites.some(f => f.id === p.id)} onAdd={addToCart} onFavorite={toggleFavorite} />} />
     ) : <Text testID="home-products-empty" style={{ color: c.secondary, textAlign: "center", padding: 24 }}>{tab === "promo" ? "Сейчас нет акционных товаров" : "Новых поступлений пока нет"}</Text>}

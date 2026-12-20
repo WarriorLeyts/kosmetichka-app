@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
 import { HomeBrands } from "@/components/home/HomeBrands";
@@ -170,8 +171,7 @@ export default function Home() {
         <HomeScene scrollY={scrollY} sectionTop={sceneTop} topInset={(headerH || insets.top + 200) + (desktop ? 72 : 0)} bottomSpace={bottomSpace} onCatalog={() => openCatalog({})} />
       </View>}
       <View style={desktop ? { width: "100%", maxWidth: 1240, alignSelf: "center", paddingHorizontal: 12 } : undefined}>
-      {/* until the admin-panel home arrives — nothing (not the built-in home flashing for a moment) */}
-      {siteBlocks === undefined ? null : siteBlocks ? (
+      {siteBlocks === undefined ? <Skeleton kind="home" inset webOnly /> : siteBlocks ? (
         <>
           {!customer && (
             <Pressable style={styles.loginBanner} onPress={() => router.push("/login")}>

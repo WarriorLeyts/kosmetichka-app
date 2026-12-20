@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
 import { useEffect, useRef, useState } from "react";
@@ -165,7 +166,7 @@ function ProductsRow({ b, openCatalog, desktop }: { b: Extract<SiteBlock, { type
   const pricingCampaign = useCampaign();
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const [items, setItems] = useState<Product[]>([]);
+  const [items, setItems] = useState<Product[] | null>(null);
   const customer = useAuth((s) => s.customer);
   const cart = useCartStore((s) => s.items);
   const favorites = useFavorites((s) => s.items);
@@ -188,11 +189,12 @@ function ProductsRow({ b, openCatalog, desktop }: { b: Extract<SiteBlock, { type
       : api
           .catalog({ page: 1, quick: q.quick, sort: q.sort, categoryGuids: q.categoryGuid ? [q.categoryGuid] : undefined, onlyStock: q.onlyStock })
           .then((r) => r.products);
-    load.then((list) => alive && setItems(list.slice(0, b.limit))).catch(() => {});
+    load.then((list) => alive && setItems(list.slice(0, b.limit))).catch(() => { if (alive) setItems([]); });
     return () => {
       alive = false;
     };
   }, [key, b.limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (items === null) return <Skeleton kind="strip" inset={!desktop} webOnly />;
   if (!items.length) return null;
   return (
     <View>

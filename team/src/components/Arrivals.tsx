@@ -1,7 +1,8 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useState } from "react";
 import { useIsFocused } from "@react-navigation/native";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Image } from "expo-image";
+import { ProductImage as Image } from "@/components/ProductImage";
 import { ProductLabels } from "./ProductLabels";
 import { router } from "expo-router";
 import { Card, SectionTitle } from "./kit";
@@ -21,7 +22,8 @@ export function Arrivals() {
   const [offset, setOffset] = useState(0);
   const [width, setWidth] = useState(0);
   const c = useIOS();
-  const { data } = useLoad(() => get<{ days: number; items: ArrivalItem[] }>("/api/team/arrivals"), [], { refocus: true });
+  const { data, loading } = useLoad(() => get<{ days: number; items: ArrivalItem[] }>("/api/team/arrivals"), [], { refocus: true });
+  if (loading && !data) return <Skeleton kind="strip" webOnly />;
   if (!data?.items.length) return null;
   const fresh = data.items.filter((i) => i.isNew).length;
   return (

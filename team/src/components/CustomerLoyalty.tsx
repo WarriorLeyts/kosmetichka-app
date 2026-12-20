@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { get, post } from "@/api";
 import { useLoad } from "@/useLoad";
@@ -61,7 +62,7 @@ function LoyaltyContent({ customerId }: { customerId: number }) {
   const reset = () => { setEditing(false); setPreview(null); setUnlinking(false); setQuery(""); setActionError(""); setHistory(false); };
   return <Card>
     <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}><Ionicons name="card-outline" size={24} color="#8b3dff" /><Text accessibilityRole="header" style={{ color: c.label, fontWeight: "800", fontSize: 20, flex: 1 }}>Карта и бонусы</Text><Text style={{ color: "#8b3dff", fontWeight: "700", fontSize: 12 }}>MAXMA</Text></View>
-    {loading && !data ? <ActivityIndicator color="#8b3dff" style={{ marginTop: 20 }} /> : error ? <><Text accessibilityRole="alert" style={{ color: c.secondary, marginTop: 12 }}>{error}</Text><ActionButton label="Повторить загрузку карты" kind="soft" onPress={reload} /></> : data ? <>
+    {loading && !data ? <Skeleton kind="loyalty" /> : error ? <><Text accessibilityRole="alert" style={{ color: c.secondary, marginTop: 12 }}>{error}</Text><ActionButton label="Повторить загрузку карты" kind="soft" onPress={reload} /></> : data ? <>
       {data.card ? <Profile card={data.card} /> : data.linkedNumber ? <Field label="Привязанный номер карты" value={data.linkedNumber} /> : <Text style={{ color: c.secondary, marginTop: 14 }}>Карта к аккаунту не привязана.</Text>}
       {data.warning ? <Text accessibilityRole="alert" style={{ color: c.secondary, marginTop: 12 }}>{data.warning}</Text> : null}
       {data.card && data.discount ? <Text style={{ color: "#16823e", marginTop: 12 }}>Скидочная карта · группа «Максма Скидка» в 1С</Text> : null}
@@ -105,7 +106,7 @@ function History({ base, number }: { base: string; number: string }) {
   const { data, error, loading, reload } = useLoad(() => get<{ items: HistoryItem[]; total: number; hasMore: boolean }>(`${base}/history?card=${encodeURIComponent(number)}&offset=${offset}`), [base, number, offset]);
   return <View style={{ marginTop: 20 }}>
     <Text style={{ color: c.label, fontSize: 17, fontWeight: "700" }}>История бонусов из MAXMA</Text>
-    {loading ? <ActivityIndicator color="#8b3dff" style={{ marginTop: 16 }} /> : error ? <><Text accessibilityRole="alert" style={{ color: c.secondary, marginTop: 10 }}>{error}</Text><ActionButton label="Повторить загрузку истории" kind="soft" onPress={reload} /></> : data ? <>
+    {loading ? <Skeleton kind="history" /> : error ? <><Text accessibilityRole="alert" style={{ color: c.secondary, marginTop: 10 }}>{error}</Text><ActionButton label="Повторить загрузку истории" kind="soft" onPress={reload} /></> : data ? <>
       <Text style={{ color: c.secondary, marginTop: 8 }}>{data.total ? `Всего операций: ${data.total}` : "Бонусных операций пока нет"}</Text>
       {data.items.map((e, i) => <View key={`${offset}:${i}`} style={{ borderTopWidth: 1, borderColor: c.separator, marginTop: 12, paddingTop: 12 }}>
         <View style={{ flexDirection: "row", gap: 10, alignItems: "flex-start" }}><Text style={{ color: c.label, fontWeight: "600", flex: 1 }}>{e.title}</Text><Text style={{ color: e.amount != null && e.amount >= 0 ? "#16823e" : "#d12959", fontWeight: "800" }}>{e.amount == null ? "—" : `${e.amount > 0 ? "+" : ""}${bonus(e.amount)}`}</Text></View>

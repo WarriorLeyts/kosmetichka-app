@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -210,6 +211,7 @@ const DOT: Record<string, string> = {
   exported: "#10B981",
   cancelled: "#EF4444",
 };
+const STATUS_FALLBACK: Record<string, string> = { pending: "Ожидание", assembly: "Сборка", consultation: "Проверка", no_contact: "Нет связи", cancelled: "Отменён" };
 const SHORT: Record<string, string> = { payment: "Оформлен", exported: "В 1С" };
 // «Оформлен» (payment) is not a tile: «Заказ собран» sends the order to 1С at once (owner, 2026-11-09)
 const TILES = ["pending", "assembly", "consultation", "no_contact", "exported", "cancelled"];
@@ -218,7 +220,7 @@ const TILES = ["pending", "assembly", "consultation", "no_contact", "exported", 
  * Summary tiles: «Все заказы» + one per stage, count and sum; a tap filters the list.
  * Phone: 3 in a row, «Все» across the top. Computer: 4 in a row, «Все» takes two. A short last row is stretched.
  */
-export function StatusTiles({ counts, status, onChange, desktop }: { counts: OrdersPage["counts"] | undefined; status: string; onChange: (s: string) => void; desktop: boolean }) {
+export function StatusTiles({ counts, status, onChange, desktop, pending }: { pending: boolean; counts: OrdersPage["counts"] | undefined; status: string; onChange: (s: string) => void; desktop: boolean }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const [w, setW] = useState(0);
@@ -248,11 +250,11 @@ export function StatusTiles({ counts, status, onChange, desktop }: { counts: Ord
           <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }} style={{ width: allWidth }}>
             {status === "" ? (
               <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.allTile, { borderWidth: 0, padding: small ? 11 : 15 }]}>
-                <AllContent counts={counts} small={small} on />
+                <AllContent pending={pending} counts={counts} small={small} on />
               </LinearGradient>
             ) : (
               <View style={[st.tile, small && st.tileSmall, st.allTile, tileBox(dark)]}>
-                <AllContent counts={counts} small={small} />
+                <AllContent pending={pending} counts={counts} small={small} />
               </View>
             )}
           </Pressable>
@@ -271,10 +273,10 @@ export function StatusTiles({ counts, status, onChange, desktop }: { counts: Ord
                 <View style={st.labelRow}>
                   <View style={[st.dot, { backgroundColor: DOT[s] }]} />
                   <Text style={[st.label, small && st.labelSmall, { color: on ? VIOLET : c.label }]} numberOfLines={1}>
-                    {(small && s === "consultation" ? "Проверка" : SHORT[s]) ?? x?.label ?? s}
+                    {(small && s === "consultation" ? "Проверка" : SHORT[s]) ?? x?.label ?? STATUS_FALLBACK[s] ?? s}
                   </Text>
                 </View>
-                <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{counts ? x?.count ?? 0 : "–"}</Text>
+                {pending ? <View style={{ marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{counts ? x?.count ?? 0 : "–"}</Text>}
                 <Text style={[st.sub, small && st.subSmall, { color: confirmed ? "#16A34A" : c.secondary }, confirmed && { fontWeight: "700" }]} numberOfLines={1}>
                   {confirmed ? `${counts!.confirmed} подтвердил` : counts ? money(x?.sum ?? 0) : " "}
                 </Text>
@@ -287,14 +289,14 @@ export function StatusTiles({ counts, status, onChange, desktop }: { counts: Ord
   );
 }
 
-function AllContent({ counts, small, on }: { counts: OrdersPage["counts"] | undefined; small: boolean; on?: boolean }) {
+function AllContent({ counts, small, on, pending }: { pending: boolean; counts: OrdersPage["counts"] | undefined; small: boolean; on?: boolean }) {
   const c = useIOS();
   const fg = on ? "#fff" : c.label;
   return (
     <>
       <Text style={[st.label, small && st.labelSmall, { color: fg }]}>Все заказы</Text>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 10 }}>
-        <Text style={[st.count, small && st.countSmall, { color: fg }]}>{counts ? counts.total : "–"}</Text>
+        {pending ? <View style={{ width: 140, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: fg }]}>{counts ? counts.total : "–"}</Text>}
         <Text style={[st.sub, small && st.subSmall, { color: on ? "rgba(255,255,255,0.88)" : c.secondary }]}>{counts ? money(counts.sum) : ""}</Text>
       </View>
     </>

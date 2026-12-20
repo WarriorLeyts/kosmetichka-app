@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -30,6 +31,7 @@ const TYPES = [
  */
 export function CustomerTiles({
   counts,
+  pending,
   status,
   setStatus,
   type,
@@ -39,6 +41,7 @@ export function CustomerTiles({
   hideTypes = [],
   showStatuses = true,
 }: {
+  pending: boolean;
   counts: CustomersPage["counts"] | undefined;
   status: string;
   setStatus: (s: string) => void;
@@ -75,7 +78,7 @@ export function CustomerTiles({
               {status === "" ? (
                 <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.gradTile, { padding: small ? 12 : 15 }]}>
                   <Text style={[st.label, small && st.labelSmall, { color: "#fff" }]}>Все клиенты</Text>
-                  <Text style={[st.count, small && st.countSmall, { color: "#fff" }]}>{n(counts?.all)}</Text>
+                  {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: "#fff" }]}>{n(counts?.all)}</Text>}
                   <Text style={[st.sub, small && st.subSmall, { color: "rgba(255,255,255,0.88)" }]} numberOfLines={1}>
                     {counts ? `+${counts.newWeek} за неделю` : " "}
                   </Text>
@@ -83,7 +86,7 @@ export function CustomerTiles({
               ) : (
                 <View style={[st.tile, small && st.tileSmall, box]}>
                   <Text style={[st.label, small && st.labelSmall, { color: c.label }]}>Все клиенты</Text>
-                  <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(counts?.all)}</Text>
+                  {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(counts?.all)}</Text>}
                   <Text style={[st.sub, small && st.subSmall, { color: c.secondary }]} numberOfLines={1}>
                     {counts ? `+${counts.newWeek} за неделю` : " "}
                   </Text>
@@ -114,7 +117,7 @@ export function CustomerTiles({
                       {t.label}
                     </Text>
                   </View>
-                  <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(value)}</Text>
+                  {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(value)}</Text>}
                   <Text
                     style={[st.sub, small && st.subSmall, { color: hot && t.value !== "pending" ? (dark ? "#D8B4FE" : "#7E22CE") : c.secondary }, hot && { fontWeight: "700" }]}
                     numberOfLines={1}

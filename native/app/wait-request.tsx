@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Redirect, router, Stack, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -58,7 +59,7 @@ function WaitForm({ id, customerId }: { id: string; customerId: number }) {
           <Button title={waiting ? "Сохранить количество" : "Добавить в лист ожидания"} onPress={save} loading={busy} icon="notifications-outline" />
           {waiting ? <Button title="Убрать из листа ожидания" variant="ghost" disabled={busy} onPress={async () => { if (lock.current) return; lock.current = true; setBusy(true); try { await useWaitlistStore.getState().remove(Number(id)); router.back(); } catch (e) { setError(e instanceof Error ? e.message : "Ошибка"); } finally { lock.current = false; setBusy(false); } }} /> : null}
         </>}
-      </View> : error ? <Text accessibilityRole="alert" style={{ color: c.label }}>{error}</Text> : <ActivityIndicator color="#8b3dff" />}
+      </View> : error ? <Text accessibilityRole="alert" style={{ color: c.label }}>{error}</Text> : <Skeleton kind="summary" />}
     </View>
   </ScrollView>;
 }

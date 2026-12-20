@@ -74,7 +74,7 @@ export default function Push() {
 
   return (
     <Screen title="Рассылки" onRefresh={reload}>
-      {loading && !data ? <Loading /> : !data ? <ErrorState text={error} onRetry={reload} /> : (
+      {loading && !data ? <Loading kind="form" /> : !data ? <ErrorState text={error} onRetry={reload} /> : (
         <>
           <Text style={{ color: c.secondary, marginBottom: 12, lineHeight: 20 }}>
             Получат только клиенты, включившие «Акции и новости»: сейчас {data.promo}. С приложением и push: {data.withApp}. Уведомления о заказах, чате и бонусах приходят всем автоматически.

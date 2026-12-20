@@ -68,9 +68,7 @@ export function Chips<T extends string>({ items, value, onChange }: { items: { v
   );
 }
 
-export function Loading() {
-  return <ActivityIndicator style={{ marginVertical: 40 }} color={VIOLET} size="large" />;
-}
+export { Skeleton as Loading } from "./Skeleton";
 
 export function ErrorState({ text, onRetry }: { text: string; onRetry?: () => void }) {
   const c = useIOS();

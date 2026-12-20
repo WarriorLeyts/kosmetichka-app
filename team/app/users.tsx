@@ -28,7 +28,7 @@ export default function Users() {
         <Ionicons name="add-circle" size={24} color={VIOLET} />
         <Text style={{ color: VIOLET, fontSize: 17, fontWeight: "600" }}>Добавить сотрудника</Text>
       </Pressable>
-      {loading && !data ? <Loading /> : !data ? <ErrorState text={error} onRetry={reload} /> : (
+      {loading && !data ? <Loading kind="users" /> : !data ? <ErrorState text={error} onRetry={reload} /> : (
         data.users.map((u) => (
           <Card key={u.id} onPress={() => router.push({ pathname: "/user/[id]", params: { id: String(u.id) } })}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>

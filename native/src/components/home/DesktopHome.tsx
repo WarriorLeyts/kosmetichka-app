@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
 import { HomeBrands } from "@/components/home/HomeBrands";
@@ -68,7 +69,7 @@ export function DesktopHome({
         <YourRestocks />
 
         {/* until the admin-panel home arrives — nothing (not the built-in banner flashing for a moment) */}
-        {blocks === undefined ? null : blocks ? (
+        {blocks === undefined ? <Skeleton kind="home" webOnly /> : blocks ? (
           <>
         {!customer ? (
           <Pressable style={[styles.login, { backgroundColor: c.cell }]} onPress={() => router.push("/login")}>

@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -66,9 +67,9 @@ export function NewWholesalersSheet({ period, asOf, onClose }: { period: Dashboa
         </View>
         <FlatList data={data?.customers ?? []} keyExtractor={item => String(item.id)} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 10 }}
           style={{ flex: 1 }} keyboardShouldPersistTaps="handled" initialNumToRender={10}
-          ListEmptyComponent={loading ? <ActivityIndicator style={styles.state} color={accent} accessibilityLabel="Загрузка клиентов" /> : error ? null : <Text style={[styles.state, { color: c.secondary }]}>{data?.totalCustomers === null ? "Учёт назначений ещё не запущен" : "Новых оптовиков за этот период пока нет"}</Text>}
+          ListEmptyComponent={loading ? <Skeleton kind="customers" columns={1} /> : error ? null : <Text style={[styles.state, { color: c.secondary }]}>{data?.totalCustomers === null ? "Учёт назначений ещё не запущен" : "Новых оптовиков за этот период пока нет"}</Text>}
           ListFooterComponent={<View style={{ gap: 8, paddingVertical: 8 }}>
-            {error ? <View accessibilityRole="alert"><Text style={{ color: c.secondary, textAlign: "center" }}>{error}</Text><SmallButton label="Повторить" onPress={() => retry(n => n + 1)} /></View> : loading && data ? <ActivityIndicator color={accent} /> : data?.hasMore ? <SmallButton label="Ещё клиенты" onPress={() => setPage(n => n + 1)} /> : null}
+            {error ? <View accessibilityRole="alert"><Text style={{ color: c.secondary, textAlign: "center" }}>{error}</Text><SmallButton label="Повторить" onPress={() => retry(n => n + 1)} /></View> : loading && data ? <Skeleton kind="customers" columns={1} more /> : data?.hasMore ? <SmallButton label="Ещё клиенты" onPress={() => setPage(n => n + 1)} /> : null}
           </View>}
           renderItem={({ item }) => {
             const open = expanded === item.id;
@@ -115,7 +116,7 @@ function CustomerOrders({ customerId, query, onOrder }: { customerId: number; qu
       <View style={{ flex: 1, minWidth: 0, gap: 4 }}><Text style={{ color: c.label, fontSize: 13, fontWeight: "700" }}>Заказ №{o.id}</Text><Text style={{ color: c.secondary, fontSize: 11 }}>{stamp(o.createdAt)} МСК</Text></View>
       <View style={{ alignItems: "flex-end", gap: 6 }}><Text style={{ color: c.label, fontSize: 15, fontWeight: "700" }}>{money(o.total)}</Text><StatusPill status={o.status} label={o.statusLabel} /></View>
     </Pressable>)}
-    {error ? <View accessibilityRole="alert"><Text style={{ color: c.secondary, textAlign: "center" }}>{error}</Text><SmallButton label="Повторить загрузку заказов" onPress={() => retry(n => n + 1)} /></View> : loading ? <ActivityIndicator color="#8B3DFF" accessibilityLabel="Загрузка заказов" /> : data?.hasMore ? <SmallButton label="Ещё заказы" onPress={() => setPage(n => n + 1)} /> : !data?.orders.length ? <Text style={{ color: c.secondary, fontSize: 12 }}>Нет заказов за выбранный период</Text> : null}
+    {error ? <View accessibilityRole="alert"><Text style={{ color: c.secondary, textAlign: "center" }}>{error}</Text><SmallButton label="Повторить загрузку заказов" onPress={() => retry(n => n + 1)} /></View> : loading ? <Skeleton kind="orders" columns={1} /> : data?.hasMore ? <SmallButton label="Ещё заказы" onPress={() => setPage(n => n + 1)} /> : !data?.orders.length ? <Text style={{ color: c.secondary, fontSize: 12 }}>Нет заказов за выбранный период</Text> : null}
   </View>;
 }
 function SmallButton({ label, onPress }: { label: string; onPress: () => void }) {

@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/api";
@@ -116,7 +117,7 @@ export default function NotificationsScreen() {
     return (
       <View style={{ flex: 1, paddingTop: insets.top, paddingHorizontal: 16 }}>
         {header}
-        {error ? <ErrorView message={error} onRetry={load} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
+        {error ? <ErrorView message={error} onRetry={load} /> : <Skeleton kind="alerts" inset />}
       </View>
     );
   }
@@ -141,7 +142,7 @@ export default function NotificationsScreen() {
         />
       }
       ListHeaderComponent={header}
-      ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.brand} style={{ marginTop: 8 }} /> : null}
+      ListFooterComponent={loadingMore ? <Skeleton kind="alerts" more /> : null}
       ListEmptyComponent={
         <View style={[styles.wrap, styles.empty, { backgroundColor: c.cell }, !dark && styles.shadow]}>
           <View style={styles.emptyIcon}>

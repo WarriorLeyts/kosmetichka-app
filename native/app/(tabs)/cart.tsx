@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { perfumeBundleActive } from "@/perfumeBundle";
 import { loadCartProducts } from "@/cartAssortment";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
@@ -372,7 +373,7 @@ export default function Cart() {
 
   const kindsButton = (item: CartItem) => item.assortmentEnabled || item.variantId || item.variantIssue ? (
     <Pressable accessibilityRole="button" accessibilityLabel={`Выбрать виды: ${item.name}`} disabled={editingProductId !== null} onPress={() => void editKinds(item.id)} style={{ marginTop: 6, paddingVertical: 6, alignSelf: "flex-start" }}>
-      <Text style={{ color: item.variantIssue ? "#E5484D" : colors.brand, fontWeight: "700", fontSize: 14 }}>{editingProductId === item.id ? "Загружаем виды…" : item.variantIssue ? "Выбрать виды" : "Изменить виды"}</Text>
+      {Platform.OS === "web" && editingProductId === item.id ? <View style={{width: 120}}><Skeleton kind="count" /></View> : <Text style={{ color: item.variantIssue ? "#E5484D" : colors.brand, fontWeight: "700", fontSize: 14 }}>{editingProductId === item.id ? "Загружаем виды…" : item.variantIssue ? "Выбрать виды" : "Изменить виды"}</Text>}
       {item.variantIssue ? <Text style={{ color: "#E5484D", fontSize: 12, marginTop: 3 }}>{item.variantIssue === "required" ? "Вид не выбран" : "Вид больше недоступен"} · {item.quantity} шт.</Text> : null}
     </Pressable>
   ) : null;
@@ -684,9 +685,9 @@ export default function Cart() {
               ) : null}
               <View style={[styles.sumRow, { marginTop: 4 }]}>
                 <Text style={[styles.totalLabel, { color: c.label }]}>{pendingFranchisePrices ? "Сумма" : "Итого сейчас"}</Text>
-                <FitText style={styles.total}>
+                {Platform.OS === "web" && customer && calcBusy && !calc ? <View style={{ width: "34%" }}><Skeleton kind="count" /></View> : <FitText style={styles.total}>
                   {pendingFranchisePrices && checkoutTotal <= 0 ? "Уточняется" : money(checkoutTotal)}
-                </FitText>
+                </FitText>}
               </View>
               {/* retail without a loyalty card: the same cart with the card */}
               {!cardInCart ? <CardHintTotal withCard={rawCartTotal(items, "discount")} now={total} cardPrice={giftCard.offer.cardPrice} onFreeCard={giftCard.offer.eligible ? giftCard.retry : undefined} /> : null}
@@ -698,7 +699,7 @@ export default function Cart() {
             {pendingFranchisePrices ? <Text style={{ color: c.secondary, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>Сумма предварительная: в заказе есть товары без установленной цены. Менеджер установит цены в 1С; окончательная сумма будет уточнена.</Text> : null}
             {fixProductId ? <Pressable accessibilityRole="button" onPress={() => void editKinds(fixProductId)} disabled={editingProductId !== null} style={{ marginBottom: 12, padding: 14, borderRadius: 14, backgroundColor: pinkSoft }}>
               <Text style={{ color: "#E5484D", fontWeight: "600" }}>В корзине есть товар без доступного вида</Text>
-              <Text style={{ color: colors.brand, fontWeight: "700", marginTop: 6 }}>{editingProductId !== null ? "Загружаем виды…" : "Выбрать виды и сохранить корзину"}</Text>
+              {Platform.OS === "web" && editingProductId !== null ? <View style={{width: 120}}><Skeleton kind="count" /></View> : <Text style={{ color: colors.brand, fontWeight: "700", marginTop: 6 }}>{editingProductId !== null ? "Загружаем виды…" : "Выбрать виды и сохранить корзину"}</Text>}
             </Pressable> : null}
             {error ? (
               <View style={styles.errorBox}>

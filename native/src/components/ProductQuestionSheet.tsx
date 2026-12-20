@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { api, imageUrl } from "@/api";
 import { useIOS } from "@/ios";
@@ -36,7 +37,7 @@ export function ProductQuestionSheet({ product, orderId, onClose, onSent }: { pr
   </View>}>
     <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 520, flexShrink: 1 }} contentContainerStyle={{ gap: 14, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 4 }}>
       <View testID="product-question-card" style={{ flexDirection: "row", gap: 14, alignItems: "center", padding: 14, borderRadius: 18, backgroundColor: c.cell }}><Image source={{ uri: imageUrl(product.images?.[0]?.path, 160) ?? undefined }} style={{ width: 64, height: 76, borderRadius: 10 }} contentFit="contain" /><Text style={{ color: c.label, flex: 1, fontWeight: "600", fontSize: 16, lineHeight: 22 }}>{product.name}</Text></View>
-      {loading ? <ActivityIndicator color="#8b3dff" /> : variants.length ? <><Text style={{ color: c.secondary }}>Вариант (необязательно)</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{[{ name: "О товаре в целом", value: null }, ...variants.map(v => ({ name: v.name, value: v.name }))].map(v => <Pressable key={v.name} accessibilityRole="radio" accessibilityState={{ selected: variant === v.value }} disabled={busy} onPress={() => { requestId.current = newChatRequestId(); setVariant(v.value); }} style={{ padding: 10, borderRadius: 14, backgroundColor: variant === v.value ? "#8b3dff" : c.cell }}><Text style={{ color: variant === v.value ? "#fff" : c.label }}>{v.name}</Text></Pressable>)}</View></> : null}
+      {loading ? <Skeleton kind="options" /> : variants.length ? <><Text style={{ color: c.secondary }}>Вариант (необязательно)</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{[{ name: "О товаре в целом", value: null }, ...variants.map(v => ({ name: v.name, value: v.name }))].map(v => <Pressable key={v.name} accessibilityRole="radio" accessibilityState={{ selected: variant === v.value }} disabled={busy} onPress={() => { requestId.current = newChatRequestId(); setVariant(v.value); }} style={{ padding: 10, borderRadius: 14, backgroundColor: variant === v.value ? "#8b3dff" : c.cell }}><Text style={{ color: variant === v.value ? "#fff" : c.label }}>{v.name}</Text></Pressable>)}</View></> : null}
       <TextInput accessibilityLabel="Вопрос о товаре" value={question} onChangeText={v => { requestId.current = newChatRequestId(); setQuestion(v); }} maxLength={1000} multiline editable={!busy} placeholder="Например: как использовать этот крем?" placeholderTextColor={c.secondary} style={{ color: c.label, backgroundColor: c.cell, borderWidth: 0, borderRadius: 18, minHeight: 132, textAlignVertical: "top", padding: 16, fontSize: 16, lineHeight: 23 }} />
     </ScrollView>
   </Sheet>;

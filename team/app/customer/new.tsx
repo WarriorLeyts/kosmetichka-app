@@ -42,7 +42,7 @@ export default function NewCustomer() {
     finally { running.current = false; setBusy(false); }
   };
   return <Screen title="Новый клиент">
-    {loading ? <Loading /> : !admin ? <ErrorState text="Создавать клиентов может только администратор" /> : <>
+    {loading ? <Loading kind="form" /> : !admin ? <ErrorState text="Создавать клиентов может только администратор" /> : <>
       <Card>
         <Text style={{ color: c.secondary, marginBottom: 16 }}>Создайте аккаунт и передайте клиенту телефон или email и пароль для входа на сайт и в приложение.</Text>
         {field("name", "Имя и фамилия *", "Контактное лицо", 160)}

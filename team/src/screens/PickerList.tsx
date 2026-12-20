@@ -32,7 +32,7 @@ export function PickerList({ tab }: { tab: boolean }) {
   return (
     <Screen tab={tab} title="Сборка" onRefresh={reload}>
       {canCreate ? <View style={{ marginBottom: 16 }}><ActionButton label="Собрать заказ" icon="add-circle-outline" onPress={() => router.push("/order/new")} /></View> : null}
-      {loading && !data ? <Loading /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.orders.length === 0 ? (
+      {loading && !data ? <Loading kind="picker" /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.orders.length === 0 ? (
         <Empty icon="basket-outline" text="Заказов на сборке нет" />
       ) : (
         data?.orders.map((o) => {

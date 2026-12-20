@@ -23,7 +23,7 @@ function ReviewList() {
   return <Screen title="Отзывы" onRefresh={reload}>
       <Text style={{ color: c.secondary, marginBottom: 14 }}>Впечатления клиентов об оформлении заказов</Text>
       <Chips items={[{ value: "", label: "Все оценки" }, ...[5, 4, 3, 2, 1].map(n => ({ value: String(n), label: `${n} ★` }))]} value={rating} onChange={v => { setRating(v); setPage(1); }} />
-      {loading ? <Loading /> : error ? <ErrorState text={error} onRetry={reload} /> : !data?.items.length ? <Empty icon="chatbubble-outline" text="Отзывов пока нет" /> : <>
+      {loading ? <Loading kind="reviews" /> : error ? <ErrorState text={error} onRetry={reload} /> : !data?.items.length ? <Empty icon="chatbubble-outline" text="Отзывов пока нет" /> : <>
         <Text style={{ color: c.secondary, marginBottom: 10 }}>Найдено: {data.total}</Text>
         {data.items.map(r => <Card key={r.orderId} onPress={() => router.push(`/order/${r.orderId}`)}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><Text style={{ color: "#e82c87", fontSize: 20 }} accessibilityLabel={`Оценка ${r.rating} из 5`}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</Text><Text style={{ color: c.secondary }}>Заказ №{r.orderId}</Text></View>

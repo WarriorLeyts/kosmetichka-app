@@ -1,5 +1,6 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AppState, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
@@ -332,14 +333,14 @@ export default function Orders() {
               }
               ListEmptyComponent={
                 loading ? (
-                  <ActivityIndicator style={{ margin: 30 }} color={colors.brand} />
+                  <Skeleton kind="orders" />
                 ) : (
                   <Text style={[iosText.subhead, { color: c.secondary, textAlign: "center", marginVertical: 24, paddingHorizontal: 10 }]}>
                     {status ? "Заказов не найдено" : "Заказов пока нет"}
                   </Text>
                 )
               }
-              ListFooterComponent={loading && orders.length > 0 ? <ActivityIndicator style={{ margin: 14 }} color={colors.brand} /> : null}
+              ListFooterComponent={loading && orders.length > 0 ? <Skeleton kind="orders" more /> : null}
               renderItem={({ item }) => (
                 <DeskOrderRow order={item} unread={unread.has(item.id) || stageNews.has(item.id)} active={item.id === shown} onOpen={setPicked} />
               )}
@@ -445,7 +446,7 @@ export default function Orders() {
         }
         ListEmptyComponent={
           loading ? (
-            <ActivityIndicator style={{ margin: 40 }} color={colors.brand} />
+            <Skeleton kind="orders" />
           ) : (
             <View style={[styles.empty, { backgroundColor: c.cell }, !dark && styles.shadow]}>
               <View style={[styles.statIcon, { width: 64, height: 64, borderRadius: 20, backgroundColor: "rgba(139,61,255,0.1)" }]}>
@@ -465,7 +466,7 @@ export default function Orders() {
             </View>
           )
         }
-        ListFooterComponent={loading && orders.length > 0 ? <ActivityIndicator style={{ margin: 20 }} color={colors.brand} /> : null}
+        ListFooterComponent={loading && orders.length > 0 ? <Skeleton kind="orders" more /> : null}
         renderItem={({ item }) => (
           <OrderCard order={item} message={unread.has(item.id)} stage={stageNews.has(item.id)} />
         )}

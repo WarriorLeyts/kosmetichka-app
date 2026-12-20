@@ -157,7 +157,7 @@ export default function Customer() {
 
   return (
     <Screen title={x?.displayName ?? "Клиент"} onRefresh={reload}>
-      {loading && !data ? <Loading /> : !x ? <ErrorState text={error || "Клиент не найден"} onRetry={reload} /> : (
+      {loading && !data ? <Loading kind="customer" /> : !x ? <ErrorState text={error || "Клиент не найден"} onRetry={reload} /> : (
         <>
           <Card>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>

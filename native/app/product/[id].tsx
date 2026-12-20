@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useCampaign } from "@/useCampaign";
 import { onBrowserOnline } from "@/browserOnline";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
@@ -308,9 +309,9 @@ export default function ProductScreen() {
 
   if (error || !product) {
     return (
-      <View style={{ flex: 1, backgroundColor: bg }}>
+      <View style={{ flex: 1, backgroundColor: bg, paddingTop: T }}>
         {topBar}
-        {error ? <ErrorView message={error} onRetry={() => { void load(); void refreshProduct.current?.(); }} /> : <ActivityIndicator style={{ flex: 1 }} color={colors.brand} />}
+        {error ? <ErrorView message={error} onRetry={() => { void load(); void refreshProduct.current?.(); }} /> : <Skeleton kind="product" inset />}
       </View>
     );
   }
@@ -545,7 +546,7 @@ export default function ProductScreen() {
               )}
             />
           </>
-        ) : null}
+        ) : relLists.together === null || relLists.similar === null ? <Skeleton kind="strip" inset webOnly /> : null}
     </>
   );
 

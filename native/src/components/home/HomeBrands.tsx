@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
 import { Animated, AppState, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
@@ -56,7 +57,7 @@ export function HomeBrands({ openCatalog }: {
       }).slice(0, 12);
       cached.set(scope, { at: Date.now(), brands: shown });
       setLoaded({ scope, brands: shown });
-    }).catch(() => { /* Optional shortcuts never block the home page. */ });
+    }).catch(() => { if (!controller.signal.aborted) setLoaded({ scope, brands: [] }); });
     return () => controller.abort();
   }, [scope, authLoading]);
 
@@ -76,6 +77,7 @@ export function HomeBrands({ openCatalog }: {
     return () => observer.disconnect();
   }, [brands.length]);
 
+  if (loaded?.scope !== scope) return <Skeleton kind="marquee" webOnly />;
   if (!brands.length) return null;
   const half = Math.ceil(brands.length / 2);
   const running = focused && foreground && visible && !held && !hovered && !keyboardFocus && !reduceMotion;

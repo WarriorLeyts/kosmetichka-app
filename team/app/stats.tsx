@@ -22,7 +22,7 @@ export default function StatsScreen() {
 
   return (
     <Screen title="Статистика" onRefresh={reload}>
-      {loading && !s ? <Loading /> : !s ? <ErrorState text={error} onRetry={reload} /> : (
+      {loading && !s ? <Loading kind="stats" /> : !s ? <ErrorState text={error} onRetry={reload} /> : (
         <>
           <View style={styles.grid}>
             <Tile v={String(s.today.ordersCount)} l="Заказов сегодня" />
