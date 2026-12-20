@@ -84,3 +84,17 @@
   .customer-login .login-register { margin-top: 6px; }
   .customer-login .login-content { padding-bottom: calc(var(--bottom) + 6px); }
 }
+
+/* Match the browser's autofilled text area to the whole rounded field. */
+@media (forced-colors: none) {
+  .customer-login { --autofill-bg: #f7f1fc; }
+  .customer-login[data-dark=true] { --autofill-bg: #32174a; }
+  .customer-login[data-screen] :is(.login-field, .registration-fields div):has(> input:is(:autofill, :-webkit-autofill)) {
+    background-color: var(--autofill-bg) !important;
+  }
+  .customer-login input:is(:autofill, :-webkit-autofill) {
+    box-shadow: inset 0 0 0 1000px var(--autofill-bg);
+    -webkit-text-fill-color: var(--field);
+    caret-color: var(--field);
+  }
+}
