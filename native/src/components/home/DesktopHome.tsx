@@ -69,7 +69,7 @@ export function DesktopHome({
         <YourRestocks />
 
         {/* until the admin-panel home arrives — nothing (not the built-in banner flashing for a moment) */}
-        {blocks === undefined ? <Skeleton kind="home" webOnly /> : blocks ? (
+        {blocks === undefined ? <Skeleton kind="home" /> : blocks ? (
           <>
         {!customer ? (
           <Pressable style={[styles.login, { backgroundColor: c.cell }]} onPress={() => router.push("/login")}>

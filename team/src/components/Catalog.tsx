@@ -253,11 +253,11 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
       : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
-        {Platform.OS === "web" && (loading && products.length === 0) ? (
+        {loading && products.length === 0 ? (
           <View style={{ flex: 1, minWidth: 0 }}><Skeleton kind="count" /></View>
         ) : (
           <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
-            {loading && products.length === 0 ? "Загрузка…" : `${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
+            {`${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
           </Text>
         )}
         <BrandButton brands={selectedBrands} count={f.brandGuids.length} onPress={() => setBrandOpen(true)} max={narrow ? 1 : 2} />

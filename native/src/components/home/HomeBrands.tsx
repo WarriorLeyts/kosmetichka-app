@@ -77,7 +77,7 @@ export function HomeBrands({ openCatalog }: {
     return () => observer.disconnect();
   }, [brands.length]);
 
-  if (loaded?.scope !== scope) return <Skeleton kind="marquee" webOnly />;
+  if (loaded?.scope !== scope) return <Skeleton kind="marquee" />;
   if (!brands.length) return null;
   const half = Math.ceil(brands.length / 2);
   const running = focused && foreground && visible && !held && !hovered && !keyboardFocus && !reduceMotion;

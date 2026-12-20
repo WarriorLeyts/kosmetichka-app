@@ -368,11 +368,11 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
       {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
       {/* count + filters + sort */}
       <View style={styles.controls}>
-        {Platform.OS === "web" && (busy) ? (
+        {busy ? (
           <View style={{ flex: 1, minWidth: 0 }}><Skeleton kind="count" /></View>
         ) : (
           <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
-            {busy ? (f.typing || f.search ? "Поиск…" : "Загрузка…") : `${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
+            {`${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
           </Text>
         )}
         <BrandButton brands={selectedBrands} count={f.brandGuids.length} onPress={() => setBrandOpen(true)} max={narrow ? 1 : 2} />

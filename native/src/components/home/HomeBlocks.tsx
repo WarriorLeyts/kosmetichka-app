@@ -194,7 +194,7 @@ function ProductsRow({ b, openCatalog, desktop }: { b: Extract<SiteBlock, { type
       alive = false;
     };
   }, [key, b.limit]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (items === null) return <Skeleton kind="strip" inset={!desktop} webOnly />;
+  if (items === null) return <Skeleton kind="strip" inset={!desktop} />;
   if (!items.length) return null;
   return (
     <View>

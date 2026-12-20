@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ListScreen } from "@/components/ListScreen";
 import { ActionButton, Card, Empty, ErrorState, Loading, SearchField } from "@/components/kit";
@@ -76,7 +76,7 @@ export default function Customers() {
           {admin ? <View style={{ marginBottom: 12 }}><ActionButton label="Создать клиента" icon="person-add-outline" onPress={() => router.push("/customer/new")} /></View> : null}
           <SearchField value={q} onChange={setQ} placeholder="Имя, компания, телефон, email" />
           <PeriodFilter value={period} onChange={setPeriod} count={counts?.all} />
-          <CustomerTiles pending={Platform.OS === "web" && list.loading && !counts} counts={counts} status={status} setStatus={setStatus} type={type} setType={setType} desktop={desktop} showTypes={!retailAccount} showStatuses={!retailAccount} hideTypes={groupManager ? ["retail"] : []} />
+          <CustomerTiles pending={list.loading && !counts} counts={counts} status={status} setStatus={setStatus} type={type} setType={setType} desktop={desktop} showTypes={!retailAccount} showStatuses={!retailAccount} hideTypes={groupManager ? ["retail"] : []} />
           {admin && optTab ? <ManagerFilter value={manager} onChange={setManager} counts={counts?.managers} /> : null}
           {total != null ? <Text style={{ color: c.secondary, fontSize: 13, marginBottom: 8, marginLeft: 4 }}>Найдено: {total}</Text> : null}
         </>

@@ -546,7 +546,7 @@ export default function ProductScreen() {
               )}
             />
           </>
-        ) : relLists.together === null || relLists.similar === null ? <Skeleton kind="strip" inset webOnly /> : null}
+        ) : relLists.together === null || relLists.similar === null ? <Skeleton kind="strip" inset /> : null}
     </>
   );
 

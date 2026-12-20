@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { WebView } from "react-native-webview";
-import { colors } from "../theme";
+import { Skeleton } from "./Skeleton";
 import { CaptchaFailed } from "./CaptchaFailed";
 import { CAPTCHA_HOSTS, SMARTCAPTCHA_KEY, type CaptchaProps } from "../captchaConfig";
 export { SMARTCAPTCHA_KEY } from "../captchaConfig";
@@ -60,7 +60,7 @@ export function Captcha({ onToken, onExpired, onStatusChange }: CaptchaProps) {
   }, [attempt]);
   if (failed) return <CaptchaFailed onRetry={() => { setFailed(false); setReady(false); setAttempt(n => n + 1); }} />;
   return <View style={{ height: 110, borderRadius: 14, overflow: "hidden", marginBottom: 14 }}>
-    {!ready ? <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={colors.violet} /></View> : null}
+    {!ready ? <View style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" }}><Skeleton kind="photo" /></View> : null}
     <WebView key={attempt} onError={fail} originWhitelist={["*"]} source={SOURCE} style={{ backgroundColor: "transparent" }} scrollEnabled={false} javaScriptEnabled domStorageEnabled setSupportMultipleWindows={false}
       onShouldStartLoadWithRequest={r => r.url.startsWith("about:") || r.url.startsWith("data:") || ALLOWED.test(r.url)}
       onMessage={e => {

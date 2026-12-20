@@ -171,7 +171,7 @@ export default function Home() {
         <HomeScene scrollY={scrollY} sectionTop={sceneTop} topInset={(headerH || insets.top + 200) + (desktop ? 72 : 0)} bottomSpace={bottomSpace} onCatalog={() => openCatalog({})} />
       </View>}
       <View style={desktop ? { width: "100%", maxWidth: 1240, alignSelf: "center", paddingHorizontal: 12 } : undefined}>
-      {siteBlocks === undefined ? <Skeleton kind="home" inset webOnly /> : siteBlocks ? (
+      {siteBlocks === undefined ? <Skeleton kind="home" inset /> : siteBlocks ? (
         <>
           {!customer && (
             <Pressable style={styles.loginBanner} onPress={() => router.push("/login")}>

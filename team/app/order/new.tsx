@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { router } from "expo-router";
@@ -99,7 +99,7 @@ export default function CreateOrder() {
         {!pickup ? <TextInput value={address} editable={!saving} onChangeText={value => { addressEdited.current = true; setAddress(value); }} placeholder="Адрес доставки" placeholderTextColor={c.secondary} accessibilityLabel="Адрес доставки" multiline style={[styles.input, { color: c.label, backgroundColor: soft }]} /> : null}
         <TextInput value={comment} editable={!saving} onChangeText={setComment} placeholder="Комментарий к заказу" placeholderTextColor={c.secondary} accessibilityLabel="Комментарий к заказу" multiline maxLength={2000} style={[styles.input, { color: c.label, backgroundColor: soft }]} />
       </Card>
-      {quoting ? Platform.OS === "web" ? <Skeleton kind="quote" /> : <View style={[styles.row, { justifyContent: "center" }]}><ActivityIndicator color="#8B3DFF" /><Text style={{ color: c.secondary }}>Считаем заказ…</Text></View> : null}
+      {quoting ? <Skeleton kind="quote" /> : null}
       {error || saveError ? <View accessibilityRole="alert"><Text style={{ color: dark ? "#FFABA4" : "#B4233C" }}>{error || saveError}</Text><ActionButton kind="soft" label="Пересчитать" onPress={() => retry(n => n + 1)} /></View> : null}
       {quote && items.length ? <Card><View style={styles.row}><Text style={{ color: c.label, fontSize: 18, fontWeight: "700" }}>Итого</Text><Text testID="new-order-total" style={{ color: "#E82C87", fontSize: 27, fontWeight: "800" }}>{quote.pendingPrices ? "Уточняется" : money(quote.total)}</Text></View>
         {quote.discount > 0 ? <Text style={{ color: dark ? "#7CE5B3" : "#168155", marginTop: 7 }}>Скидка по акции: {money(quote.discount)}</Text> : null}{quote.total < quote.minimum ? <Text style={{ color: c.secondary, marginTop: 8 }}>Минимальная сумма — {money(quote.minimum)}</Text> : null}</Card> : null}
@@ -107,7 +107,7 @@ export default function CreateOrder() {
       <Text style={{ color: c.secondary, fontSize: 12, textAlign: "center", marginBottom: 16 }}>Заказ появится у клиента и в разделе «Сборка»</Text>
       <ProductPicker open={picking} title="Товары в заказ" onClose={() => setPicking(false)} onPick={add} customerId={customerId} priceType={customer.priceType} keepOpen maxQuantity={9999} actionLabel="В заказ" inlineSelection={{ items, onChange: setPickedQuantity }} footer={<View testID="order-picker-footer" style={{ gap: 8 }}>
         <View style={styles.row}><Text style={{ color: c.secondary, fontSize: 13 }}>В заказе: {items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)} шт.</Text><Pressable disabled={saving} onPress={() => setPicking(false)} accessibilityRole="button" accessibilityLabel="Проверить заказ" style={{ paddingVertical: 5 }}><Text style={{ color: "#8B3DFF", fontSize: 14, fontWeight: "600" }}>Проверить заказ</Text></Pressable></View>
-        {quoting ? Platform.OS === "web" ? <Skeleton kind="count" /> : <Text style={{ color: c.secondary, fontSize: 12 }}>Считаем заказ…</Text> : quote && items.length && quote.total < quote.minimum ? <Text style={{ color: c.secondary, fontSize: 12 }}>Минимальная сумма — {money(quote.minimum)}</Text> : quote?.pendingPrices ? <Text style={{ color: c.secondary, fontSize: 12 }}>Сумма уточняется</Text> : null}
+        {quoting ? <Skeleton kind="count" /> : quote && items.length && quote.total < quote.minimum ? <Text style={{ color: c.secondary, fontSize: 12 }}>Минимальная сумма — {money(quote.minimum)}</Text> : quote?.pendingPrices ? <Text style={{ color: c.secondary, fontSize: 12 }}>Сумма уточняется</Text> : null}
         {error || saveError ? <View accessibilityRole="alert" style={{ gap: 5 }}><Text style={{ color: dark ? "#FFABA4" : "#B4233C", fontSize: 13 }}>{error || saveError}</Text><Pressable onPress={() => retry(n => n + 1)} accessibilityRole="button" accessibilityLabel="Пересчитать заказ"><Text style={{ color: "#8B3DFF", fontSize: 13, fontWeight: "600" }}>Пересчитать</Text></Pressable></View> : null}
         <ActionButton label={`Создать заказ${quote && items.length && !quote.pendingPrices ? ` · ${money(quote.total)}` : ""}`} icon="checkmark-circle-outline" disabled={!canCreate} loading={saving} onPress={create} />
       </View>} />

@@ -162,8 +162,8 @@ export default function Profile() {
 
         {/* loyalty card from MAXMA (by phone); customers without a card see nothing.
             Wholesale prices give no bonuses, so a wholesale customer sees no card (it shows after a switch to retail). */}
-        {!(RETAIL_ENABLED || SITE_RETAIL_DISCOUNT) || wholesale ? null : Platform.OS === "web" && customer && customer.id !== checkedCardFor ? (
-          <Skeleton kind="loyalty" inset webOnly />
+        {!(RETAIL_ENABLED || SITE_RETAIL_DISCOUNT) || wholesale ? null : customer && customer.id !== checkedCardFor ? (
+          <Skeleton kind="loyalty" inset />
         ) : customer && card ? (
           <LoyaltyCardPanel
             card={card}

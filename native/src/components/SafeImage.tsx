@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/Skeleton";
 import { useEffect, useState } from "react";
-import { Platform, View, type ImageStyle, type StyleProp } from "react-native";
+import { View, type ImageStyle, type StyleProp } from "react-native";
 import { Image, type ImageProps } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -21,7 +21,7 @@ export function SafeImage({
       </View>
     );
   }
-  if (Platform.OS === "web" && !rest.placeholder) {
+  if (!rest.placeholder) {
     return <View style={style as object}>
       <Image {...rest} source={{ uri }} style={{ width: "100%", height: "100%" }}
         onLoad={event => { setLoaded(uri); rest.onLoad?.(event); }} onError={() => setFailed(true)} />

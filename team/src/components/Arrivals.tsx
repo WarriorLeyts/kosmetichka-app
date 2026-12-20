@@ -23,7 +23,7 @@ export function Arrivals() {
   const [width, setWidth] = useState(0);
   const c = useIOS();
   const { data, loading } = useLoad(() => get<{ days: number; items: ArrivalItem[] }>("/api/team/arrivals"), [], { refocus: true });
-  if (loading && !data) return <Skeleton kind="strip" webOnly />;
+  if (loading && !data) return <Skeleton kind="strip" />;
   if (!data?.items.length) return null;
   const fresh = data.items.filter((i) => i.isNew).length;
   return (
