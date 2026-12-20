@@ -1,11 +1,12 @@
 import { UI_SIZES, uiScale } from "@/uiScale";
 import { Skeleton } from "@/components/Skeleton";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
-import { useCallback, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Platform, Alert, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "@/router";
+import { useIsFocused } from "@react-navigation/native";
 import { useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth, applyCardState } from "@/store/auth";
@@ -47,8 +48,14 @@ const TIER: Record<string, string> = {
 type Pane = "data" | "waitlist" | "favorites" | "info";
 type Item = { pane?: Pane; icon: IconName; title: string; pink?: boolean; fav?: boolean; count?: number; value?: string; needsAuth?: boolean; onPress: () => void };
 
+// Do not run the loading animation in a preloaded or background tab.
+function PendingCard() {
+  const focused = useIsFocused();
+  return focused ? <Skeleton kind="loyalty" inset /> : null;
+}
+
 /** Profile — iOS style: brand header, large title, one rounded menu block, gradient sign-in button. */
-export default function Profile() {
+export default memo(function Profile() {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const bottomSpace = useTabBarSpace();
@@ -84,7 +91,8 @@ export default function Profile() {
           if (!alive) return;
           const c = r.card;
 
-          setCard(c ? { level: c.level, name: c.name, cashback: c.cashback, bonuses: c.bonuses, pendingBonuses: c.pendingBonuses, barcode: c.number, balanceUnavailable: c.balanceUnavailable } : null);
+          const next = c ? { level: c.level, name: c.name, cashback: c.cashback, bonuses: c.bonuses, pendingBonuses: c.pendingBonuses, barcode: c.number, balanceUnavailable: c.balanceUnavailable } : null;
+          setCard(old => JSON.stringify(old) === JSON.stringify(next) ? old : next);
         })
         .catch(() => {
           /* keep what is shown; no card on a failed first load */
@@ -166,7 +174,7 @@ export default function Profile() {
         {/* loyalty card from MAXMA (by phone); customers without a card see nothing.
             Wholesale prices give no bonuses, so a wholesale customer sees no card (it shows after a switch to retail). */}
         {!(RETAIL_ENABLED || SITE_RETAIL_DISCOUNT) || wholesale ? null : customer && customer.id !== checkedCardFor ? (
-          <Skeleton kind="loyalty" inset />
+          <PendingCard />
         ) : customer && card ? (
           <LoyaltyCardPanel
             card={card}
@@ -293,7 +301,7 @@ export default function Profile() {
       </Sheet>
     </View>
   );
-}
+});
 
 const PRICE_LABEL: Record<string, string> = { franchise: "Франшиза", retail: "Розница", discount: "Скидка по карте", wholesale: "Опт", big_wholesale: "Крупный опт" };
 const THEME_LABEL: Record<ThemePref, string> = { system: "Как в телефоне", light: "Светлая", dark: "Тёмная" };

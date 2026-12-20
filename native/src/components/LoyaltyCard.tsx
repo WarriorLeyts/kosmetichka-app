@@ -1,5 +1,5 @@
 import { LoyaltyActions } from "./LoyaltyActions";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -20,7 +20,7 @@ const HOLDER_H = 34; // Full-width name / level row below the brand.
 const CARD_H = 322 + HOLDER_H;
 const COLLAPSED_H = 176; // header + picture + cashback / bonuses
 
-function Barcode({ code, width, height }: { code: string; width: number; height: number }) {
+const Barcode = memo(function Barcode({ code, width, height }: { code: string; width: number; height: number }) {
   // EAN-13 like the printed card; other MAXMA card numbers as Code 128 (cashiers' scanners read both)
   const mods = ean13Modules(code) ?? code128Modules(code);
   if (!mods) return <Text style={{ color: "#000" }}>{code}</Text>;
@@ -31,7 +31,7 @@ function Barcode({ code, width, height }: { code: string; width: number; height:
       ))}
     </View>
   );
-}
+});
 
 /** No card linked yet: the same card, without data and barcode, with «Добавить карту». */
 export function EmptyLoyaltyCard({ width, onAdd }: { width: number; onAdd: () => void }) {
@@ -68,6 +68,7 @@ export function EmptyLoyaltyCard({ width, onAdd }: { width: number; onAdd: () =>
 export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width: number; onUnlink?: () => void }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
+  const [revealed, setRevealed] = useState(false);
   const [open, setOpen] = useState(false);
   const [reduce, setReduce] = useState(false);
   const p = useRef(new Animated.Value(0)).current;
@@ -79,6 +80,7 @@ export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width:
   const toggle = () => {
     tap();
     const to = open ? 0 : 1;
+    setRevealed(true);
     setOpen(!open);
     if (reduce) {
       p.setValue(to);
@@ -149,7 +151,7 @@ export function LoyaltyCardPanel({ card, width, onUnlink }: { card: Card; width:
               },
             ]}
           >
-            <Barcode code={card.barcode} width={128 * k} height={34 * k} />
+            {revealed && <Barcode code={card.barcode} width={128 * k} height={34 * k} />}
             <Text style={{ color: "#111", fontSize: 8.5 * k, marginTop: 3 * k, letterSpacing: 0.3 * k }}>{card.barcode}</Text>
           </Animated.View>
 

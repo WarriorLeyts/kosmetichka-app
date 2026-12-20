@@ -117,12 +117,7 @@ function AppRoot() {
       stopLive();
     };
   }, [customerId]);
-  const pathname = usePathname();
-  const webAuth = Platform.OS === "web" && ["/login", "/register", "/forgot"].includes(pathname);
-  usePageTitle(titleForPath(pathname));
-  useEffect(() => {
-    setCrashScreen(pathname);
-  }, [pathname]);
+
   const desktop = useDesktop();
   const refresh = useAuth((s) => s.refresh);
   const loading = useAuth((s) => s.loading);
@@ -186,8 +181,7 @@ function AppRoot() {
     >
       <CartFlights>
       <StatusBar style={colors.statusBar} />
-      {!webAuth && desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
-      {!webAuth && desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
+      <RouteHeader key={`dh-${mode}-${accentKey}`} desktop={desktop} />
       <Stack
         key={`${mode}-${accentKey}`}
         screenLayout={disabled("layout") ? undefined : ({ children, route }) => <PageLayout winterModal={Platform.OS !== "web" && ["login", "filters", "scanner"].includes(route.name)}>{children}</PageLayout>}
@@ -230,13 +224,13 @@ function AppRoot() {
         <Stack.Screen name="notifications" options={{ title: "Уведомления", headerShown: false }} />
         <Stack.Screen name="delete-account" options={{ title: "Удалить аккаунт", headerShown: false }} />
       </Stack>
-      {!webAuth && <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(pathname)} />}
+      <RouteWinter />
       <AssortmentPicker />
       <ThemeFade mode={mode} />
       <StorageNotice />
       {inExpoGo || desktop ? null : <AnimatedSplash onReady={onSplashReady} />}
       {/* website on a phone: «установите приложение» */}
-      {Platform.OS === "web" && !webAuth ? <InstallPrompt /> : null}
+      {Platform.OS === "web" ? <RouteInstall /> : null}
       </CartFlights>
     </SafeAreaProvider>
   );
@@ -267,4 +261,32 @@ function ThemeFade({ mode }: { mode: string }) {
   }, [mode, reduce, op]);
   if (!fade) return null;
   return <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: fade, opacity: op, pointerEvents: "none" }]} />;
+}
+
+// Subscribe only the route-specific UI. Changing tabs shouldn't rebuild the root stack.
+function webAuthPage(pathname: string) {
+  return Platform.OS === "web" && ["/login", "/register", "/forgot"].includes(pathname);
+}
+
+function RouteHeader({ desktop }: { desktop: boolean }) {
+  const pathname = usePathname();
+  const webAuth = webAuthPage(pathname);
+  usePageTitle(titleForPath(pathname));
+  useEffect(() => {
+    setCrashScreen(pathname);
+  }, [pathname]);
+  return <>
+    {!webAuth && desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
+    {!webAuth && desktop ? <DesktopHeader /> : null}
+  </>;
+}
+
+function RouteWinter() {
+  const path = usePathname();
+  return webAuthPage(path) ? null : <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(path)} />;
+}
+
+function RouteInstall() {
+  const path = usePathname();
+  return webAuthPage(path) ? null : <InstallPrompt />;
 }

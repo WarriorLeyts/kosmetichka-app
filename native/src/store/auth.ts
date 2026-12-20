@@ -184,6 +184,8 @@ export const useAuth = create<AuthState>((set, get) => ({
     try {
       const value = await whoAmI();
       if (my !== epoch || !value || value.id !== was.id) return;
+      // The profile API returns plain JSON. Keep the existing object for unchanged snapshots.
+      if (JSON.stringify(value) === JSON.stringify(get().customer)) return;
       set({ customer: value });
       saveCustomer(value);
     } catch {

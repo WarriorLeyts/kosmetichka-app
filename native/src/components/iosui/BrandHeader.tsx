@@ -79,7 +79,7 @@ export function ShopHeader() {
   const { width } = useWindowDimensions();
   const dark = useIOS().blurTint === "dark";
   const button = [styles.button, { backgroundColor: dark ? "#402655" : "#fff" }];
-  const customer = useAuth((s) => s.customer);
+  const customer = useAuth((s) => s.customer?.id);
   const [chatUnread, setChatUnread] = useState(false);
   const notifUnread = useNotifications((s) => s.unread);
   const unread = !!customer && (chatUnread || notifUnread > 0);

@@ -1,5 +1,5 @@
 import { navigateAfterPress } from "@/pressNavigation";
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { disabled } from "../debugFlags";
 import { Pressable } from "@/components/Pressable";
 import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -48,8 +48,28 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  // orders with a new manager message or a changed stage
   const signedIn = useAuth((s) => !!s.customer);
+  // Prepare the menu once during idle time. Data requests still require focus.
+  const prepared = useRef(false);
+  useEffect(() => {
+    if (prepared.current || !signedIn || typeof requestIdleCallback !== "function") return;
+    if (state.routes[state.index]?.name === "profile") {
+      prepared.current = true;
+      return;
+    }
+    let idle: number | undefined;
+    const timer = setTimeout(() => {
+      idle = requestIdleCallback(() => {
+        prepared.current = true;
+        navigation.preload("profile");
+      });
+    }, 900);
+    return () => {
+      clearTimeout(timer);
+      if (idle !== undefined) cancelIdleCallback(idle);
+    };
+  }, [navigation, signedIn, state.index, state.routes]);
+  // orders with a new manager message or a changed stage
   const orderNews = useOrderUpdates(signedIn);
   const routes = state.routes.filter((r) => TABS[r.name]);
   const activeIdx = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
@@ -122,16 +142,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !e.defaultPrevented) navigateAfterPress(() => navigation.navigate(route.name));
           };
-          // active look fades in as the capsule arrives
-          const on = activeIdx < 0 ? 0 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });
-          const off = activeIdx < 0 ? 1 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [1, 0, 1], extrapolate: "clamp" });
-          const n = route.name === "orders" ? orderNews : 0;
-          const badge =
-            n > 0 ? (
-              <View style={styles.badge}>
-                <Text maxFontSizeMultiplier={1} style={styles.badgeText}>{n > 99 ? "99+" : n}</Text>
-              </View>
-            ) : null;
           return (
             <Pressable
               key={route.key}
@@ -149,28 +159,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                   </Text>
                 </View>
               ) : null}
-              {disabled("fade") ? null : <>
-              <Animated.View style={[styles.content, { opacity: off }]}>
-                <View>
-                  <Ionicons name={t.icon} size={25} color={dark ? "#C3AECF" : INACTIVE} />
-                  {route.name === "index" ? <WinterIconSnow /> : null}
-                  {badge}
-                </View>
-                <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: dark ? "#C3AECF" : INACTIVE }]}>
-                  {t.label}
-                </Text>
-              </Animated.View>
-              <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
-                <View>
-                  <Ionicons name={t.active} size={25} color="#fff" />
-                  {route.name === "index" ? <WinterIconSnow /> : null}
-                  {badge}
-                </View>
-                <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: "#fff", fontWeight: "700" }]}>
-                  {t.label}
-                </Text>
-              </Animated.View>
-              </>}
+              {disabled("fade") ? null : (
+                <TabFaces name={route.name} i={i} pos={pos} visible={activeIdx >= 0}
+                  dark={dark} n={route.name === "orders" ? orderNews : 0} />
+              )}
             </Pressable>
           );
         })}
@@ -212,4 +204,42 @@ const styles = StyleSheet.create({
     borderColor: "#fff",
   },
   badgeText: { color: "#fff", fontSize: 11, fontWeight: "800" },
+});
+
+// Keep the interpolation nodes and both icon layers mounted as the capsule moves.
+const TabFaces = memo(function TabFaces({ name, i, pos, visible, dark, n }: {
+  name: string; i: number; pos: Animated.Value; visible: boolean; dark: boolean; n: number;
+}) {
+  const t = TABS[name];
+  // active look fades in as the capsule arrives
+  const on = !visible ? 0 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });
+  const off = !visible ? 1 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [1, 0, 1], extrapolate: "clamp" });
+  const badge =
+    n > 0 ? (
+      <View style={styles.badge}>
+        <Text maxFontSizeMultiplier={1} style={styles.badgeText}>{n > 99 ? "99+" : n}</Text>
+      </View>
+    ) : null;
+  return <>
+    <Animated.View style={[styles.content, { opacity: off }]}>
+      <View>
+        <Ionicons name={t.icon} size={25} color={dark ? "#C3AECF" : INACTIVE} />
+        {name === "index" ? <WinterIconSnow /> : null}
+        {badge}
+      </View>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: dark ? "#C3AECF" : INACTIVE }]}>
+        {t.label}
+      </Text>
+    </Animated.View>
+    <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
+      <View>
+        <Ionicons name={t.active} size={25} color="#fff" />
+        {name === "index" ? <WinterIconSnow /> : null}
+        {badge}
+      </View>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: "#fff", fontWeight: "700" }]}>
+        {t.label}
+      </Text>
+    </Animated.View>
+  </>;
 });
