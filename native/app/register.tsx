@@ -1,9 +1,9 @@
 import { loadProofDraft, saveProofDraft } from "@/proofs/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Animated, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { router, Stack } from "expo-router";
+import { Alert, Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { RegistrationFrame } from "@/components/auth/RegistrationFrame";
 import * as Haptics from "expo-haptics";
 import * as WebBrowser from "expo-web-browser";
 import { api, BASE_URL } from "@/api";
@@ -12,10 +12,8 @@ import { Captcha } from "@/components/Captcha";
 import type { CaptchaStatus } from "@/captchaConfig";
 import { registrationPhoneError, smsRegistrationPhone } from "@/registrationPhone";
 import { tap } from "@/components/ui";
-import { TitleBar } from "@/components/iosui/TitleBar";
 import { IOSField } from "@/components/iosui/Field";
 import { GradientButton, OutlineButton } from "@/components/iosui/Buttons";
-import { AuthBackdrop } from "@/components/iosui/AuthBackdrop";
 import { useIOS } from "@/ios";
 import { useReduceMotion } from "@/useReduceMotion";
 import { RETAIL_ENABLED, SITE_RETAIL_DISCOUNT } from "@/siteMode";
@@ -40,44 +38,6 @@ function Appear({ children }: { children: ReactNode }) {
     Animated.timing(v, { toValue: 1, duration: reduce ? 0 : 220, useNativeDriver: true }).start();
   }, [v, reduce]);
   return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) }] }}>{children}</Animated.View>;
-}
-
-/** One customer type card; the selection look changes smoothly. */
-function TypeCard({ t, selected, onPress }: { t: (typeof TYPES)[number]; selected: boolean; onPress: () => void }) {
-  const c = useIOS();
-  const dark = c.blurTint === "dark";
-  const reduce = useReduceMotion();
-  const a = useRef(new Animated.Value(selected ? 1 : 0)).current;
-  useEffect(() => {
-    Animated.timing(a, { toValue: selected ? 1 : 0, duration: reduce ? 0 : 200, useNativeDriver: false }).start();
-  }, [selected, a, reduce]);
-  return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }} accessibilityLabel={`${t.label}, ${t.desc}`}>
-      <Animated.View
-        style={[
-          styles.type,
-          !dark && styles.shadow,
-          {
-            backgroundColor: a.interpolate({ inputRange: [0, 1], outputRange: [c.cell, dark ? "#2A1F38" : "#F7EDFC"] }),
-            borderColor: a.interpolate({ inputRange: [0, 1], outputRange: [dark ? "#352044" : "#EFEAF5", VIOLET] }),
-          },
-        ]}
-      >
-        <Ionicons name={t.icon} size={34} color={VIOLET} />
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.typeLabel, { color: c.label }]}>{t.label}</Text>
-          <Text style={[styles.typeDesc, { color: c.secondary }]}>{t.desc}</Text>
-        </View>
-        {selected ? (
-          <View style={styles.check}>
-            <Ionicons name="checkmark" size={18} color="#fff" />
-          </View>
-        ) : (
-          <View style={[styles.radio, { borderColor: dark ? "#5A3D73" : "#C7C7CC" }]} />
-        )}
-      </Animated.View>
-    </Pressable>
-  );
 }
 
 /** «Как вы узнали о нас?» — «Другое» opens a field for the customer's own answer */
@@ -113,7 +73,6 @@ function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () 
 export default function Register() {
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const insets = useSafeAreaInsets();
   const refresh = useAuth((s) => s.refresh);
   const [f, setF] = useState({ name: "", companyName: "", address: "", phone: "", email: "", password: "" });
   const [priceType, setPriceType] = useState("wholesale"); // the project's initial state
@@ -266,36 +225,14 @@ export default function Register() {
     }
   };
 
-  const panel = [styles.panel, { backgroundColor: c.cell }, !dark && styles.shadow];
+  const panel = Platform.OS === "web" ? [styles.panel, { borderRadius: 30, backgroundColor: dark ? "rgba(42,22,57,0.84)" : "rgba(255,255,255,0.76)", borderWidth: 1, borderColor: dark ? "#ffffff30" : "#ffffff" }] : [styles.panel, { backgroundColor: c.cell }, !dark && styles.shadow];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "transparent" }} behavior="padding">
-      <AuthBackdrop />
-      <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: 18, paddingBottom: insets.bottom + 32 }}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        automaticallyAdjustKeyboardInsets
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.wrap}>
-          <TitleBar title="Регистрация" />
-
-          <Text style={[styles.h1, { color: c.label }]}>Кто вы?</Text>
-          <View style={{ gap: 12 }}>
-            {/* retail signs up on the website too now (SITE_RETAIL_DISCOUNT: card → discount prices) */}
-            {TYPES.filter((t) => RETAIL_ENABLED || SITE_RETAIL_DISCOUNT || t.value !== "retail").map((t) => (
-              <TypeCard
-                key={t.value}
-                t={t}
-                selected={priceType === t.value}
-                onPress={() => {
-                  tap();
-                  setPriceType(t.value);
-                }}
-              />
-            ))}
-          </View>
+    <RegistrationFrame
+      types={TYPES.filter(t => RETAIL_ENABLED || SITE_RETAIL_DISCOUNT || t.value !== "retail")}
+      priceType={priceType}
+      choose={setPriceType}
+    >
           {wholesale ? (
             <Appear>
               <WholesaleTerms />
@@ -472,11 +409,11 @@ export default function Register() {
             </View>
             <Text style={[styles.consentText, { color: c.label }]}>
               Согласен с{" "}
-              <Text style={styles.link} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/privacy`)}>
+              <Text style={[styles.link, Platform.OS === "web" && dark && { color: "#e4caff" }]} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/privacy`)}>
                 политикой конфиденциальности
               </Text>{" "}
               и{" "}
-              <Text style={styles.link} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/agreement`)}>
+              <Text style={[styles.link, Platform.OS === "web" && dark && { color: "#e4caff" }]} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/agreement`)}>
                 пользовательским соглашением
               </Text>
             </Text>
@@ -497,24 +434,15 @@ export default function Register() {
             onPress={submit}
             style={{ marginTop: 6 }}
           />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+    </RegistrationFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { width: "100%", maxWidth: 560, alignSelf: "center" },
-  h1: { fontSize: 32, fontWeight: "800", marginTop: 6, marginBottom: 14 },
   h2: { fontSize: 20, fontWeight: "700" },
   sub: { fontSize: 15, marginTop: 4, marginBottom: 12 },
   panel: { borderRadius: 22, padding: 16, paddingBottom: 6 },
   shadow: { boxShadow: "0 4px 18px rgba(80,40,140,0.06)" },
-  type: { flexDirection: "row", alignItems: "center", gap: 16, borderRadius: 20, borderWidth: 1.5, paddingHorizontal: 18, paddingVertical: 16, minHeight: 84 },
-  typeLabel: { fontSize: 20, fontWeight: "600" },
-  typeDesc: { fontSize: 15, marginTop: 3 },
-  radio: { width: 28, height: 28, borderRadius: 14, borderWidth: 2 },
-  check: { width: 30, height: 30, borderRadius: 15, backgroundColor: VIOLET, alignItems: "center", justifyContent: "center" },
   hint: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 18, padding: 14, marginTop: 12 },
   hintIcon: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: VIOLET, alignItems: "center", justifyContent: "center" },
   hintText: { flex: 1, fontSize: 15, lineHeight: 21 },

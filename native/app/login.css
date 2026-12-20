@@ -14,11 +14,11 @@
   background: radial-gradient(ellipse at 100% 20%, #ef419a, transparent 42%), radial-gradient(ellipse at 0 15%, #912aff, transparent 54%), linear-gradient(160deg, #451384, #200d34 66%, #4a1150);
 }
 .login-content {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  position: relative; min-height: 100%; box-sizing: border-box;
-  padding: calc(var(--top) + clamp(90px, 100vh - 470px, 380px)) 17px calc(var(--bottom) + 35px);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  position: relative; height: 100%; box-sizing: border-box;
+  padding: 0 17px calc(var(--bottom) + clamp(8px,4dvh,35px));
 }
-.customer-login canvas { position: absolute; top: 0; width: 100%; height: calc(100% - 426px - var(--bottom)); pointer-events: none; }
+.customer-login canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .customer-login button {
   appearance: none; background: transparent; padding: 0; border: 0; color: var(--link); cursor: pointer;
   font: inherit; min-height: 44px; min-width: 44px; touch-action: manipulation;
@@ -26,13 +26,14 @@
 .customer-login button:active { opacity: .7; }
 .customer-login .login-back { position: absolute; top: calc(var(--top) + 18px); left: 15px; border-radius: 50%; background: #fffd; }
 .customer-login[data-dark=true] .login-back { background: #ffffff17; }
-.login-body { display: flex; flex-direction: column; width: min(100%, 390px); position: relative; }
-.customer-login form {
+.auth-sky { position: relative; flex: 1 0 0px; width: calc(100% + 34px); min-height: calc(var(--top) + 62px); }
+.login-body { flex: none; display: flex; flex-direction: column; width: min(100%, 390px); position: relative; }
+.customer-login form, .customer-login .auth-panel {
   margin-top: 37px; border-radius: 30px; padding: 27px 19px 10px;
   background: linear-gradient(140deg,#ffffff98,#ffffff54); border: 1px solid #fffe;
   box-shadow: 0 12px 32px #7334960e; backdrop-filter: blur(20px);
 }
-.customer-login[data-dark=true] form { background: linear-gradient(135deg,#ffffff25,#ffffff08); border-color: #ffffff36; }
+.customer-login[data-dark=true] form, .customer-login[data-dark=true] .auth-panel { background: linear-gradient(135deg,#ffffff25,#ffffff08); border-color: #ffffff36; }
 .login-field, .customer-login button[type=submit] {
   display: flex; align-items: center; gap: 12px; height: 54px; border-radius: 27px;
   padding: 0 19px; box-sizing: border-box; border: 1px solid #e4d7f0; background: #f6effcc9;
@@ -52,4 +53,29 @@
 .login-register { margin-top: 27px; }
 .login-register button { font-weight: bold; margin-left: 4px; color: #7925d6; }
 .customer-login[data-dark=true] .login-register button { color: white; }
-@media (min-height: 950px) { .login-content { padding-bottom: 12vh; } }
+@media (min-height: 950px) { .login-content { padding-bottom: calc(var(--bottom) + 12dvh); } }
+.customer-login h1 { margin: 0; color: #281330; font: bold 24px/1.2 Arial,sans-serif; letter-spacing: -.6px; }
+.customer-login[data-dark=true] h1 { color: white; }
+.customer-login p { margin: 9px auto 21px; font-size: 15px; line-height: 1.4; max-width: 310px; }
+.customer-login[data-screen=forgot] form, .customer-login .auth-panel { padding-bottom: 24px; }
+.customer-login .kind-option { width: 100%; height: auto; min-height: 68px; text-align: left; color: var(--link); padding: 10px 16px; }
+.kind-option span { flex: 1; }
+.kind-option strong, .kind-option small { display: block; }
+.kind-option strong { font-size: 16px; }
+.kind-option small { font-size: 13px; margin-top: 4px; color: var(--field); }
+.customer-login[data-screen=details] .login-content { padding-top: calc(var(--top) + clamp(110px,22vh,210px)); }
+.customer-login[data-screen=details] .auth-sky { flex: none; height: clamp(120px,24dvh,230px); }
+.customer-login[data-screen=details] .login-body { width: min(100%,480px); }
+.customer-login[data-screen=details] h1 { margin-top: 20px; }
+.customer-login .change-kind { align-self: center; font-weight: bold; }
+.registration-fields { text-align: left; }
+.registration-fields div:has(> input) { border-radius: 27px !important; }
+.registration-fields input { min-width: 0; }
+.customer-login[data-screen=details][data-dark=true] .change-kind { color: white; }
+.customer-login[data-screen=details] .registration-fields div:has(> input) { background-color: #f6effcc9 !important; }
+.customer-login[data-screen=details][data-dark=true] .registration-fields div:has(> input) { background-color: #1a053849 !important; }
+@media (max-height: 650px) {
+  .customer-login form, .customer-login .auth-panel { margin-top: 16px; padding-top: 16px; }
+  .customer-login .login-register { margin-top: 6px; }
+  .customer-login .login-content { padding-bottom: calc(var(--bottom) + 6px); }
+}

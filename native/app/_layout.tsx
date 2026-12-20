@@ -115,7 +115,7 @@ function AppRoot() {
     };
   }, [customerId]);
   const pathname = usePathname();
-  const webLogin = Platform.OS === "web" && pathname === "/login";
+  const webAuth = Platform.OS === "web" && ["/login", "/register", "/forgot"].includes(pathname);
   usePageTitle(titleForPath(pathname));
   useEffect(() => {
     setCrashScreen(pathname);
@@ -182,8 +182,8 @@ function AppRoot() {
       onTouchStart={inExpoGo ? () => console.log("[kos] touch") : undefined}
     >
       <StatusBar style={colors.statusBar} />
-      {!webLogin && desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
-      {!webLogin && desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
+      {!webAuth && desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
+      {!webAuth && desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
       <Stack
         key={`${mode}-${accentKey}`}
         screenLayout={disabled("layout") ? undefined : ({ children, route }) => <PageLayout winterModal={Platform.OS !== "web" && ["login", "filters", "scanner"].includes(route.name)}>{children}</PageLayout>}
@@ -226,13 +226,13 @@ function AppRoot() {
         <Stack.Screen name="notifications" options={{ title: "Уведомления", headerShown: false }} />
         <Stack.Screen name="delete-account" options={{ title: "Удалить аккаунт", headerShown: false }} />
       </Stack>
-      {!webLogin && <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(pathname)} />}
+      {!webAuth && <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(pathname)} />}
       <AssortmentPicker />
       <ThemeFade mode={mode} />
       <StorageNotice />
       {inExpoGo || desktop ? null : <AnimatedSplash onReady={onSplashReady} />}
       {/* website on a phone: «установите приложение» */}
-      {Platform.OS === "web" && !webLogin ? <InstallPrompt /> : null}
+      {Platform.OS === "web" && !webAuth ? <InstallPrompt /> : null}
     </SafeAreaProvider>
   );
 }
