@@ -75,7 +75,7 @@ export function DesktopHeader() {
     <View style={[styles.bar, { backgroundColor: dark ? "rgba(23,13,37,0.92)" : "rgba(255,255,255,0.92)", borderBottomColor: c.separator }]}>
       <View style={styles.inner}>
         <Pressable onPress={() => router.navigate("/")} accessibilityRole="link" accessibilityLabel="Косметичка — на главную" style={{ marginRight: 28 }}>
-          <Wordmark size={19} winter={false} />
+          <Wordmark size={24} winter={false} />
         </Pressable>
 
         <View style={styles.nav}>

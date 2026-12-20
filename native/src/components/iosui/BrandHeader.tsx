@@ -25,7 +25,12 @@ function Count({ value }: { value: number }) {
 
 // Reserve equal clearance on both sides, independent of the number of items.
 export function cartLimit(width: number) {
-  return Math.min(192, Math.max(Math.floor(width * 0.32), Math.floor((width - 172) / 2)));
+  return Math.min(192, Math.max(90, Math.round(width * 0.185 + 31), Math.floor((width - 264) / 2)));
+}
+
+// Keep the wordmark centered for every quantity and price, including an empty cart.
+export function shopWordmarkSize(width: number) {
+  return Math.max(12, Math.min(28, (width - 2 * (cartLimit(width) + 15)) / 8.55));
 }
 
 export function HeaderCart() {
@@ -40,9 +45,10 @@ export function HeaderCart() {
   const wide = limit >= 155;
   const length = sum.replace(/\s/g, "").length + String(count).length;
   const tight = limit < 128 || length > 10;
-  const gap = tight ? 4 : wide ? 9 : 6;
-  const padding = tight ? 6 : wide ? 12 : 8;
-  const icon = tight ? 17 : wide ? 22 : 19;
+  const small = limit < 105 && length >= 8;
+  const gap = small ? 3 : tight ? 4 : wide ? 9 : 6;
+  const padding = small ? 5 : tight ? 6 : wide ? 12 : 8;
+  const icon = small ? 15 : tight ? 17 : wide ? 22 : 19;
   const available = limit - 2 * padding - 3 * gap - icon - 1;
   const fontSize = Math.min(wide ? 15 : 14, available / (length * 0.68 + 0.65));
   return <Pressable testID="header-cart" accessibilityRole="button"
@@ -62,7 +68,6 @@ export function HeaderCart() {
 export function ShopHeader() {
   const { width } = useWindowDimensions();
   const dark = useIOS().blurTint === "dark";
-  const space = width - 2 * (cartLimit(width) + 15);
   const button = [styles.button, { backgroundColor: dark ? "#402655" : "#fff" }];
   const customer = useAuth((s) => s.customer);
   const [chatUnread, setChatUnread] = useState(false);
@@ -88,7 +93,7 @@ export function ShopHeader() {
         <Ionicons name="notifications-outline" size={23} color={dark ? "#e7d9ff" : "#7925d6"} />
         {unread ? <View style={{ position: "absolute", right: 8, top: 8 }}><Count value={notifUnread || 1} /></View> : null}
       </Pressable>
-      <Wordmark size={Math.max(8, Math.min(20, space / 9.2))} anchor winter={false} light={dark} />
+      <Wordmark size={shopWordmarkSize(width)} anchor winter={false} light={dark} />
     </View>
   );
 }
