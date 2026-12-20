@@ -258,7 +258,7 @@ export default function Orders() {
   const bg = "transparent";
   const top = (
     <View style={{ paddingHorizontal: 16, paddingTop: 4, width: "100%", maxWidth: 640, alignSelf: "center" }}>
-      <BrandHeader title="Мои заказы" />
+      <BrandHeader title="Мои покупки" tab />
     </View>
   );
 
@@ -298,7 +298,7 @@ export default function Orders() {
               showsVerticalScrollIndicator={false}
               ListHeaderComponent={
                 <View>
-                  <Text style={[styles.sideTitle, { color: c.label }]}>Мои заказы</Text>
+                  <Text style={[styles.sideTitle, { color: c.label }]}>Мои покупки</Text>
                   {stats && stats.totalOrders > 0 ? (
                     <Text style={[styles.sideStats, { color: c.secondary }]}>
                       {stats.totalOrders} · {money(stats.totalSum)}
@@ -376,7 +376,7 @@ export default function Orders() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={{ gap: 12 }}>
-            <BrandHeader title="Мои заказы" />
+            <BrandHeader title="Мои покупки" tab />
 
             {/* compact stats from the server */}
             {stats && stats.totalOrders > 0 ? (

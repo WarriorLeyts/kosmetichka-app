@@ -25,7 +25,7 @@ type Hover = { hovered?: boolean; pressed: boolean };
 const NAV: { href: string; label: string; match: (p: string) => boolean }[] = [
   { href: "/", label: "Главная", match: (p) => p === "/" },
   { href: "/catalog", label: "Каталог", match: (p) => p.startsWith("/catalog") || p.startsWith("/product") },
-  { href: "/orders", label: "Заказы", match: (p) => p.startsWith("/orders") || p.startsWith("/order/") },
+  { href: "/orders", label: "Покупки", match: (p) => p.startsWith("/orders") || p.startsWith("/order/") },
 ];
 
 function IconBtn({ icon, label, badge, onPress, active }: { icon: IconName; label: string; badge?: number; onPress: () => void; active?: boolean }) {

@@ -108,9 +108,10 @@ export function ShopHeader() {
   );
 }
 
-export function BrandHeader({ title }: { title: string }) {
+export function BrandHeader({ title, tab = false }: { title: string; tab?: boolean }) {
   const c = useIOS();
   const desktop = useDesktop();
+  if (tab && !desktop) return <View style={{ marginBottom: 10 }}><ShopHeader /></View>;
   return <>
     {!desktop && <ShopHeader />}
     <Text style={[iosText.largeTitle, { color: c.label, marginTop: desktop ? 24 : 4, marginBottom: 14 }]} accessibilityRole="header">{title}</Text>

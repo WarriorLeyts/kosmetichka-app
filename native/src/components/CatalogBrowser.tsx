@@ -322,13 +322,11 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
       ) : collection ? (
         <TitleBar title="Ангиофарм" onBack={() => router.replace("/catalog")} />
       ) : (
-        <>
-          {desktop ? <View style={{ height: 20 }} /> : <ShopHeader />}
-          {/* large title */}
-          <Text style={[iosText.largeTitle, styles.title, { color: c.label }]} accessibilityRole="header">
+        desktop ? (
+          <Text style={[iosText.largeTitle, styles.title, { color: c.label, marginTop: 34 }]} accessibilityRole="header">
             Каталог
           </Text>
-        </>
+        ) : <View style={{ marginBottom: 12 }}><ShopHeader /></View>
       )}
 
       {/* search */}

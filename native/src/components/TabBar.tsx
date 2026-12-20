@@ -23,7 +23,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
   index: { label: "Главная", icon: "home-outline", active: "home" },
   catalog: { label: "Каталог", icon: "grid-outline", active: "grid" },
-  orders: { label: "Заказы", icon: "document-text-outline", active: "document-text" },
+  orders: { label: "Покупки", icon: "bag-check-outline", active: "bag-check" },
   profile: { label: "Профиль", icon: "person-outline", active: "person" },
 };
 
