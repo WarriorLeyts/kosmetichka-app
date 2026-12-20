@@ -59,6 +59,13 @@
 .customer-login p { margin: 9px auto 21px; font-size: 15px; line-height: 1.4; max-width: 310px; }
 .customer-login[data-screen=forgot] form, .customer-login .auth-panel { padding-bottom: 24px; }
 .customer-login .kind-option { width: 100%; height: auto; min-height: 68px; text-align: left; color: var(--link); padding: 10px 16px; }
+.customer-login[data-dark=false] .kind-option {
+  background: #f3eaff; border: 1.5px solid #9864cd;
+  box-shadow: 0 3px 8px #63219d0d;
+}
+.customer-login[data-dark=false] .kind-option:is(:hover, :focus-visible, :active) {
+  background: #e9d8ff; border-color: #7925d6; opacity: 1;
+}
 .kind-option span { flex: 1; }
 .kind-option strong, .kind-option small { display: block; }
 .kind-option strong { font-size: 16px; }
