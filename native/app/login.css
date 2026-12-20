@@ -63,7 +63,7 @@
 .kind-option strong, .kind-option small { display: block; }
 .kind-option strong { font-size: 16px; }
 .kind-option small { font-size: 13px; margin-top: 4px; color: var(--field); }
-.customer-login[data-screen=details] .login-content { padding-top: calc(var(--top) + clamp(110px,22vh,210px)); }
+.customer-login[data-screen=details] .login-content { height: auto; min-height: 100%; }
 .customer-login[data-screen=details] .auth-sky { flex: none; height: clamp(120px,24dvh,230px); }
 .customer-login[data-screen=details] .login-body { width: min(100%,480px); }
 .customer-login[data-screen=details] h1 { margin-top: 20px; }
