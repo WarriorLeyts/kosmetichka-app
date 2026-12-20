@@ -1,3 +1,5 @@
+import { night, nightAmount } from "@/nightPrices";
+import { PricePanel } from "@/components/PricePanel";
 import { CardRetailPrices } from "@/components/CardRetailPrices";
 import { sharedPromoPrice } from "@/cardCaption";
 import { useAnimatedValue } from "@/useAnimatedValue";
@@ -418,19 +420,19 @@ export default function ProductScreen() {
           ) : retailPromotion ? (
             <RetailPriceComparison promotion={retailPromotion} large dark={dark} />
           ) : (
-          <View style={[styles.prices, { backgroundColor: dark ? "#FBF3FA" : "#FDF2F8" }]}>
+          <PricePanel dark={dark} style={[styles.prices, { backgroundColor: dark ? "transparent" : "#FDF2F8" }]}>
             {rows.map((r, i) => (
-              <View key={r.label} style={[styles.priceCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: "rgba(139,61,255,0.18)" }]}>
-                <Text numberOfLines={1} style={{ fontSize: 13, color: r.color ?? PRICE_COLORS[i] ?? "#6B5A7B" }}>
+              <View key={r.label} style={[styles.priceCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: dark ? night.divider : "rgba(139,61,255,0.18)" }]}>
+                <Text numberOfLines={1} style={{ fontSize: 13, color: dark ? night.label : r.color ?? PRICE_COLORS[i] ?? "#6B5A7B" }}>
                   {r.label === "Скидка по карте" ? "По карте" : r.label}
                 </Text>
-                {r.pending ? <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: "700", textAlign: "center", color: r.color ?? "#8b3dff" }}>Цена не установлена</Text> : <FitText minimumFontScale={0.6} style={{ fontSize: rows.length >= 4 ? 17 : rows.length >= 3 ? 20 : 22, fontWeight: "700", color: r.color ?? PRICE_COLORS[i] ?? "#2A1A3A" }}>
+                {r.pending ? <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: "700", textAlign: "center", color: dark ? night.lilac : r.color ?? "#8b3dff" }}>Цена не установлена</Text> : <FitText minimumFontScale={0.6} style={{ fontSize: rows.length >= 4 ? 17 : rows.length >= 3 ? 20 : 22, fontWeight: "700", color: dark ? nightAmount(i) : r.color ?? PRICE_COLORS[i] ?? "#2A1A3A" }}>
                   {money(r.value)}
                 </FitText>}
-                {r.hint ? <Text numberOfLines={1} style={{ fontSize: 11, color: "#8A7A9B", marginTop: 1 }}>{r.hint}</Text> : null}
+                {r.hint ? <Text numberOfLines={1} style={{ fontSize: 11, color: dark ? night.label : "#8A7A9B", marginTop: 1 }}>{r.hint}</Text> : null}
               </View>
             ))}
-          </View>
+          </PricePanel>
           )}
           {!customer ? (
             <Pressable onPress={() => router.push("/login")} hitSlop={6} style={{ marginTop: 10 }}>

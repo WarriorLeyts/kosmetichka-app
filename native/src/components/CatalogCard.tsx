@@ -1,3 +1,5 @@
+import { night, nightAmount } from "@/nightPrices";
+import { PricePanel } from "@/components/PricePanel";
 import { increaseCart, useCartFlight } from "./CartFlight";
 import { PERFUME_BUNDLE_PRODUCTS, perfumeBundleActive } from "@/perfumeBundle";
 import { CompactProductPrices } from "./CompactProductPrices";
@@ -151,7 +153,6 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
         <Text style={[styles.stockText, { color: st.fg }]}>{stock.text}</Text>
       </View>
 
-      {/* light panel in both themes: pink/violet prices stay readable in the dark theme */}
       {retail ? (
         <CardRetailPrices retail={rows[0].value} card={rows[1].value} shared={shared} small={k !== 1 || !!homeCardHeight} />
       ) : homeCardHeight ? <CompactProductPrices product={product} customer={customer} active={activePrice} /> : customer?.priceType === "wholesale" || customer?.priceType === "big_wholesale" ? (
@@ -159,34 +160,34 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       ) : narrowPrices || customer?.priceType === "franchise" ? (
         // a narrow card (the home carousel on a computer): three columns cut the prices to «149…» —
         // one price per line instead (audit BUG-03)
-        <View onLayout={onPricesLayout} style={[styles.pricesList, customer?.priceType === "franchise" && { minHeight: 78, paddingHorizontal: 8 }, { backgroundColor: dark ? "#FBF3FA" : "#fdf2f8" }]}>
+        <PricePanel dark={dark} onLayout={onPricesLayout} style={[styles.pricesList, customer?.priceType === "franchise" && { minHeight: 78, paddingHorizontal: 8 }, { backgroundColor: dark ? "transparent" : "#fdf2f8" }]}>
           {rows.map((r, i) => (
             <View key={r.label} style={[styles.priceLine, r.pending && { flexDirection: "column", alignItems: "flex-start", gap: 1 }]}>
-              <Text numberOfLines={1} style={[styles.priceLabel, { color: r.color ?? PRICE_COLORS[i] ?? "#6B5A7B", textAlign: "left", flexShrink: 1 }]}>
+              <Text numberOfLines={1} style={[styles.priceLabel, { color: dark ? night.label : r.color ?? PRICE_COLORS[i] ?? "#6B5A7B", textAlign: "left", flexShrink: 1 }]}>
                 {r.label}
               </Text>
-              <FitText minimumFontScale={0.75} style={[styles.priceValue, { color: r.color ?? PRICE_COLORS[i] ?? "#2A1A3A", fontSize: 13, marginTop: 0 }]}>
+              <FitText minimumFontScale={0.75} style={[styles.priceValue, { color: dark ? nightAmount(i) : r.color ?? PRICE_COLORS[i] ?? "#2A1A3A", fontSize: 13, marginTop: 0 }]}>
                 {r.pending ? "Цена не установлена" : money(r.value)}
               </FitText>
             </View>
           ))}
-        </View>
+        </PricePanel>
       ) : (
-      <View onLayout={onPricesLayout} style={[styles.prices, { backgroundColor: dark ? "#FBF3FA" : "#fdf2f8" }]}>
+      <PricePanel dark={dark} onLayout={onPricesLayout} style={[styles.prices, { backgroundColor: dark ? "transparent" : "#fdf2f8" }]}>
         {rows.map((r, i) => (
-          <View key={r.label} style={[styles.priceCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: "rgba(139,61,255,0.18)" }]}>
-            <FitText minimumFontScale={0.55} style={[styles.priceLabel, { color: r.color ?? PRICE_COLORS[i] ?? "#6B5A7B" }]}>
+          <View key={r.label} style={[styles.priceCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: dark ? night.divider : "rgba(139,61,255,0.18)" }]}>
+            <FitText minimumFontScale={0.55} style={[styles.priceLabel, { color: dark ? night.label : r.color ?? PRICE_COLORS[i] ?? "#6B5A7B" }]}>
               {r.label}
             </FitText>
             <FitText
               minimumFontScale={0.6}
-              style={[styles.priceValue, { color: r.color ?? PRICE_COLORS[i] ?? "#2A1A3A", fontSize: k === 1 ? (rows.length >= 3 ? 15 : 20) : rows.length >= 3 ? 11 : 15 }]}
+              style={[styles.priceValue, { color: dark ? nightAmount(i) : r.color ?? PRICE_COLORS[i] ?? "#2A1A3A", fontSize: k === 1 ? (rows.length >= 3 ? 15 : 20) : rows.length >= 3 ? 11 : 15 }]}
             >
               {r.pending ? "Цена не установлена" : money(r.value)}
             </FitText>
           </View>
         ))}
-      </View>
+      </PricePanel>
       )}
 
       {!pickMode && !questionMode && bundleOffer ? <View style={{ gap: 2, marginTop: 4, marginBottom: 6 }}><Text style={{ color: "#c71f75", fontSize: 11, fontWeight: "700" }}>1+2 · любые 3 за 999 ₽</Text>{inBundles > 0 ? <Text style={{ color: "#15965b", fontSize: 11 }}>В наборах: {inBundles} шт.</Text> : null}</View> : null}

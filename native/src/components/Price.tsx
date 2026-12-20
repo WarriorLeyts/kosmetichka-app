@@ -1,3 +1,6 @@
+import { night, nightAmount } from "@/nightPrices";
+import { PricePanel } from "@/components/PricePanel";
+import { useIOS } from "../ios";
 import { Text, View } from "react-native";
 import { colors } from "../theme";
 import { BRAND_GRADIENT, GradientText } from "./GradientText";
@@ -35,14 +38,15 @@ export function priceRows(product: Product, customer: Customer | null, active: P
 }
 
 export function PriceRows({ rows, large }: { rows: Row[]; large?: boolean }) {
+  const dark = useIOS().blurTint === "dark";
   return (
-    <View style={{ gap: large ? 6 : 2 }}>
-      {rows.map((r) => (
+    <PricePanel dark={dark} style={[{ gap: large ? 6 : 2 }, dark && { padding: 10, borderRadius: 13 }]}>
+      {rows.map((r, i) => (
         <View key={r.label} style={{ flexDirection: r.pending ? "column" : "row", justifyContent: "space-between", alignItems: r.pending ? "flex-start" : "center" }}>
-          <Text style={{ fontSize: large ? 15 : 13, color: r.active ? colors.text : colors.faint, fontWeight: r.active ? "600" : "400" }}>
+          <Text style={{ fontSize: large ? 15 : 13, color: dark ? night.label : r.active ? colors.text : colors.faint, fontWeight: r.active ? "600" : "400" }}>
             {r.label}
           </Text>
-          {r.active && !large && !r.pending ? (
+          {!dark && r.active && !large && !r.pending ? (
             // catalog card: active price in the site's brand gradient (like .price-row-active b)
             <GradientText style={{ fontSize: 15, fontWeight: "800" }} colors={BRAND_GRADIENT}>
               {r.pending ? "Цена не установлена" : money(r.value)}
@@ -53,7 +57,7 @@ export function PriceRows({ rows, large }: { rows: Row[]; large?: boolean }) {
                 fontSize: r.pending ? 12 : large ? (r.active ? 22 : 17) : r.active ? 15 : 13,
                 flexShrink: 1, textAlign: "right",
                 fontWeight: r.active ? "800" : "500",
-                color: r.active ? colors.pink : colors.faint,
+                color: dark ? nightAmount(i) : r.active ? colors.pink : colors.faint,
               }}
             >
               {r.pending ? "Цена не установлена" : money(r.value)}
@@ -61,6 +65,6 @@ export function PriceRows({ rows, large }: { rows: Row[]; large?: boolean }) {
           )}
         </View>
       ))}
-    </View>
+    </PricePanel>
   );
 }

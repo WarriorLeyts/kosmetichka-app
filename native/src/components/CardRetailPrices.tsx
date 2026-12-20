@@ -1,3 +1,5 @@
+import { night, nightAmount } from "@/nightPrices";
+import { useIOS } from "../ios";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { money } from "../format";
@@ -6,19 +8,21 @@ import { FitText } from "./FitText";
 export function CardRetailPrices({ retail, card, shared, small }: {
   retail: number; card: number; shared: boolean; small: boolean;
 }) {
+  const dark = useIOS().blurTint === "dark";
+  const label = dark ? [styles.label, { color: night.label }] : styles.label;
   const size = small ? 17 : 20;
   return (
-    <LinearGradient colors={["#fff1f6", "#f5efff"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+    <LinearGradient colors={dark ? night.gradient : ["#fff1f6", "#f5efff"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={[styles.panel, { height: small ? 54 : 57 }]}>
       {shared ? (
         <View style={styles.cell}>
-          <FitText style={[styles.amount, { color: "#cb1064", fontSize: size }]}>{money(retail)}</FitText>
-          <FitText style={styles.label}>Розница и по карте</FitText>
+          <FitText style={[styles.amount, { color: dark ? night.pink : "#cb1064", fontSize: size }]}>{money(retail)}</FitText>
+          <FitText style={label}>Розница и по карте</FitText>
         </View>
       ) : [retail, card].map((value, i) => (
-        <View key={i} style={[styles.cell, i === 1 && styles.divider]}>
-          <Text numberOfLines={1} style={styles.label}>{i ? "По карте" : "Розница"}</Text>
-          <FitText style={[styles.amount, { color: i ? "#7925DE" : "#cb1064", fontSize: size }]}>{money(value)}</FitText>
+        <View key={i} style={[styles.cell, i === 1 && styles.divider, dark && i === 1 && { borderLeftColor: night.divider }]}>
+          <Text numberOfLines={1} style={label}>{i ? "По карте" : "Розница"}</Text>
+          <FitText style={[styles.amount, { color: dark ? nightAmount(i) : i ? "#7925DE" : "#cb1064", fontSize: size }]}>{money(value)}</FitText>
         </View>
       ))}
     </LinearGradient>
