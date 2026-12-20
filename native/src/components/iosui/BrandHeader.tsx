@@ -2,7 +2,7 @@ import { useCartStore } from "@/store/cart";
 import { calculateCart } from "@/pricing";
 import { cardPricingCustomer } from "@/cardPurchase";
 import { LinearGradient } from "expo-linear-gradient";
-import { money, plural } from "@/format";
+import { money } from "@/format";
 import { useCampaign } from "@/useCampaign";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -25,7 +25,7 @@ function Count({ value }: { value: number }) {
 
 // Reserve equal clearance on both sides, independent of the number of items.
 export function cartLimit(width: number) {
-  return Math.min(222, Math.max(Math.floor(width * 0.30), Math.floor((width - 132) / 2)));
+  return Math.min(192, Math.max(Math.floor(width * 0.32), Math.floor((width - 172) / 2)));
 }
 
 export function HeaderCart() {
@@ -37,28 +37,24 @@ export function HeaderCart() {
   const selected = usePathname() === "/cart";
   const { width } = useWindowDimensions();
   const limit = cartLimit(width);
-  const title = count + " " + plural(count, "товар", "товара", "товаров");
-  const full = limit >= 165;
-  const dense = limit < 128;
-  const priceLength = sum.replace(/\s/g, "").length;
-  const stacked = !full && 52 + (priceLength + String(count).length) * 8 > limit;
-  const fontSize = Math.min(full ? 15 : dense ? 13 : 14,
-    (limit - (stacked ? 36 : full ? 72 : 48)) /
-    ((priceLength + (stacked ? 0 : full ? title.length * 0.8 : String(count).length)) * 0.65 + 0.5));
+  const wide = limit >= 155;
+  const length = sum.replace(/\s/g, "").length + String(count).length;
+  const tight = limit < 128 || length > 10;
+  const gap = tight ? 4 : wide ? 9 : 6;
+  const padding = tight ? 6 : wide ? 12 : 8;
+  const icon = tight ? 17 : wide ? 22 : 19;
+  const available = limit - 2 * padding - 3 * gap - icon - 1;
+  const fontSize = Math.min(wide ? 15 : 14, available / (length * 0.68 + 0.65));
   return <Pressable testID="header-cart" accessibilityRole="button"
     accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
     onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
     style={({ pressed }) => [styles.cart, { opacity: pressed ? 0.85 : 1 }]}>
     <LinearGradient colors={["#9B39FF", "#6500E8"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
-      style={[styles.fill, { maxWidth: limit, paddingHorizontal: full ? 12 : 7, gap: full ? 9 : 5 }]}>
-      <Ionicons name="bag-handle-outline" size={full ? 22 : 18} color="#fff" />
-      <View style={{ flexDirection: stacked ? "column" : "row", alignItems: "center", gap: stacked ? 1 : full ? 9 : 5 }}>
-        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize: stacked ? 11 : fontSize, fontWeight: "600" }}>
-          {full ? title : stacked ? count + " шт." : count}
-        </Text>
-        {!stacked && <View style={{ height: 17, width: 1, backgroundColor: "rgba(255,255,255,0.38)" }} />}
-        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize, fontWeight: "800" }}>{sum}</Text>
-      </View>
+      style={[styles.fill, { maxWidth: limit, paddingHorizontal: padding, gap }]}>
+      <Ionicons name="bag-handle-outline" size={icon} color="#fff" />
+      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize, fontWeight: "600" }}>{count}</Text>
+      <View style={{ height: 17, width: 1, backgroundColor: "rgba(255,255,255,0.38)" }} />
+      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={{ color: "#fff", fontSize, fontWeight: "800" }}>{sum}</Text>
     </LinearGradient>
   </Pressable>;
 }
