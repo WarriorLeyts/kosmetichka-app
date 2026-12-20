@@ -1,3 +1,4 @@
+import { increaseCart } from "./components/CartFlight";
 import { Alert } from "react-native";
 import { useAssortmentPicker } from "./components/AssortmentPicker";
 import { useCallback } from "react";
@@ -15,17 +16,17 @@ const inFlight = new Set<number>();
 export function useAddToCart() {
   const add = useCartStore((s) => s.add);
   return useCallback(
-    async (product: Product) => {
+    async (product: Product, fly?: () => void) => {
       // a second fast tap while the first one is still checking does nothing
       if (inFlight.has(product.id)) return;
       inFlight.add(product.id);
       try {
         const [fresh, result] = await Promise.all([api.product(product.id), api.variants(product.id)]);
         if (fresh.assortmentEnabled || result.variants.length) {
-          useAssortmentPicker.getState().open(fresh, result.variants);
+          useAssortmentPicker.getState().open(fresh, result.variants, fly);
           return;
         }
-        add(fresh);
+        if (!increaseCart(fresh.id, () => add(fresh), fly)) return;
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       } catch { Alert.alert("Не удалось загрузить товар", "Проверьте подключение и попробуйте ещё раз."); }
       finally { inFlight.delete(product.id); }

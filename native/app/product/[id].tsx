@@ -1,3 +1,4 @@
+import { increaseCart, useCartFlight } from "@/components/CartFlight";
 import { HeaderCart, shopWordmarkSize } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { useCampaign } from "@/useCampaign";
@@ -205,6 +206,7 @@ export default function ProductScreen() {
   const S = Math.round(Math.min(W - 48, H * 0.46, 460)); // big photo (square)
   const imgPaths = useMemo(() => (product?.images ?? []).map(i => i.path).filter(Boolean), [product?.images]);
   const images = useMemo(() => imgPaths.map(p => imageUrl(p, 800)).filter(Boolean) as string[], [imgPaths]);
+  const { photo: flightPhoto, fly } = useCartFlight(images[slide] ?? images[0]);
   const previews = useMemo(() => imgPaths.map(p => imageUrl(p, 480)), [imgPaths]);
   const showSlide = useCallback((index: number) => {
     const next = (index + images.length) % Math.max(1, images.length);
@@ -339,7 +341,8 @@ export default function ProductScreen() {
 
   const changeQty = (n: number) => {
     tap();
-    if (inCart > 0) setQty(key, n < min ? 0 : Math.min(n, maxQty));
+    if (n > inCart && inCart > 0) increaseCart(product.id, () => setQty(key, Math.min(n, maxQty)), fly);
+    else if (inCart > 0) setQty(key, n < min ? 0 : Math.min(n, maxQty));
     else setLocalQty(Math.max(min, Math.min(n, maxQty)));
   };
 
@@ -564,7 +567,7 @@ export default function ProductScreen() {
               onPress={onWait}
             />
           ) : product.assortmentEnabled ? (
-            <GradientButton title="Выбрать виды" icon="bag-add-outline" onPress={() => useAssortmentPicker.getState().open(product, variants)} />
+            <GradientButton title="Выбрать виды" icon="bag-add-outline" onPress={() => useAssortmentPicker.getState().open(product, variants, fly)} />
           ) : variants.length > 0 ? (
             <GradientButton
               title={pickedTotal > 0 ? `Добавить ${pickedTotal} шт.` : "Выберите варианты выше"}
@@ -574,7 +577,7 @@ export default function ProductScreen() {
                 const sel = variantQtyRef.current;
                 if (!Object.values(sel).some((n) => n > 0)) return;
                 variantQtyRef.current = {};
-                addVariants(product, variants.map((v) => ({ variant: v, quantity: sel[v.id] ?? 0 })));
+                increaseCart(product.id, () => addVariants(product, variants.map((v) => ({ variant: v, quantity: sel[v.id] ?? 0 }))), fly);
                 setVariantQty({});
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                 Alert.alert("Добавлено в корзину", undefined, [
@@ -601,7 +604,7 @@ export default function ProductScreen() {
                     router.navigate("/cart");
                     return;
                   }
-                  add(product, qty);
+                  if (!increaseCart(product.id, () => add(product, qty), fly)) return;
                   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                 }}
               />
@@ -652,7 +655,7 @@ export default function ProductScreen() {
         </View>
         <View style={styles.dRow}>
           <View style={{ width: 520 }}>
-            <View style={[styles.dPhoto, { backgroundColor: "#fff" }, !dark && styles.shadow]}>
+            <View ref={flightPhoto} collapsable={false} style={[styles.dPhoto, { backgroundColor: "#fff" }, !dark && styles.shadow]}>
               {big ? (
                 <Image source={{ uri: big }} placeholder={previews[slide] ? { uri: previews[slide]! } : undefined} placeholderContentFit="contain" style={{ width: 472, height: 472 }} contentFit="contain" transition={150} />
               ) : (
@@ -740,7 +743,7 @@ export default function ProductScreen() {
         {!simple ? headerBg : null}
 
         {/* the photo: shrinks into the compact header thumbnail while scrolling (same element, no swap) */}
-        <Animated.View
+        <Animated.View ref={flightPhoto} collapsable={false}
           style={[
             styles.photo,
             { top: PHOTO_TOP, left: (W - S) / 2, width: S, height: S, backgroundColor: dark ? "#fff" : "transparent" },

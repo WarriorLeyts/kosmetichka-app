@@ -1,3 +1,4 @@
+import { increaseCart, useCartFlight } from "./CartFlight";
 import { PERFUME_BUNDLE_PRODUCTS, perfumeBundleActive } from "@/perfumeBundle";
 import { CompactProductPrices } from "./CompactProductPrices";
 import { RestockButton } from "./RestockButton";
@@ -36,7 +37,7 @@ type Props = {
   activePrice: PriceType;
   inCart: number;
   isFavorite: boolean;
-  onAdd: (p: Product) => void;
+  onAdd: (p: Product, fly?: () => void) => void;
   onOpen?: (p: Product) => void;
   onFavorite: (p: Product) => void;
   /** «Добавить товар» to an order: the button picks the product (onAdd) instead of the cart */
@@ -74,6 +75,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const img = imageUrl(product.images?.[0]?.path, 480);
+  const { photo, fly } = useCartFlight(img);
   const reduce = useReduceMotion();
   const heart = useRef(new Animated.Value(1)).current;
   const stock = stockLabel(product.stock);
@@ -103,7 +105,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       accessibilityLabel={product.name}
       style={({ pressed }) => [styles.card, homeCardHeight ? { height: homeCardHeight } : null, !strip && { flex: 1 }, { backgroundColor: c.cell }, dark && { boxShadow: undefined }, pressed && { transform: [{ scale: 0.985 }] }]}
     >
-      <View style={styles.photo}>
+      <View ref={photo} collapsable={false} style={styles.photo}>
         {product.assortmentEnabled && product.variants?.length ? <AssortmentPhoto product={product} /> : img ? (
           <SafeImage uri={img} style={styles.image} contentFit="contain" transition={150} recyclingKey={String(product.id)} />
         ) : (
@@ -188,7 +190,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
       ) : pickMode && picked > 0 ? (
         <PickRow product={product} qty={picked} out={out} dark={dark} label={c.label} onStep={onPickStep} />
       ) : !pickMode && !product.assortmentEnabled && inCart > 0 && !out && cartStepper ? (
-        <QtyRow product={product} qty={inCart} dark={dark} label={c.label} />
+        <QtyRow fly={fly} product={product} qty={inCart} dark={dark} label={c.label} />
       ) : !pickMode && !product.assortmentEnabled && inCart > 0 && !out ? (
         // «Избранное»: the cart quantity is changed in the cart, not here
         <Pressable
@@ -214,7 +216,8 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
           accessibilityLabel={questionMode ? `Задать вопрос: ${product.name}` : out ? "Нет в наличии" : pickMode ? `Добавить ${product.name}` : product.assortmentEnabled ? "Выбрать виды" : "Добавить в корзину"}
           onPress={() => {
             tap();
-            onAdd(product);
+            if (pickMode || questionMode) onAdd(product);
+            else onAdd(product, fly);
           }}
           style={({ pressed }) => [{ opacity: out && !questionMode ? 0.45 : pressed ? 0.88 : 1 }]}
         >
@@ -240,7 +243,7 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
 }
 
 /** «− n +» and «В корзине», as on the site: change the quantity right in the card. */
-function QtyRow({ product, qty, dark, label }: { product: Product; qty: number; dark: boolean; label: string }) {
+function QtyRow({ product, qty, dark, label, fly }: { fly: () => void; product: Product; qty: number; dark: boolean; label: string }) {
   const key = String(product.id);
   const min = Math.max(1, product.minOrderQty ?? 1);
   const cap = typeof product.stock === "number" && product.stock > 0 ? product.stock : Infinity;
@@ -257,7 +260,7 @@ function QtyRow({ product, qty, dark, label }: { product: Product; qty: number; 
       atCap={qty >= cap}
       minusLabel={qty <= min ? "Убрать из корзины" : "Уменьшить количество"}
       onMinus={() => set(qty - 1)}
-      onPlus={() => set(qty + 1)}
+      onPlus={() => increaseCart(product.id, () => set(qty + 1), fly)}
       side={{
         label: "В корзине",
         icon: "cart",

@@ -1,3 +1,4 @@
+import { CartFlights } from "@/components/CartFlight";
 import { loadProofDraft } from "@/proofs/storage";
 import { AssortmentPicker } from "@/components/AssortmentPicker";
 import "@/webAlert";
@@ -181,6 +182,7 @@ function AppRoot() {
     <SafeAreaProvider
       onTouchStart={inExpoGo ? () => console.log("[kos] touch") : undefined}
     >
+      <CartFlights>
       <StatusBar style={colors.statusBar} />
       {!webAuth && desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
       {!webAuth && desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
@@ -233,6 +235,7 @@ function AppRoot() {
       {inExpoGo || desktop ? null : <AnimatedSplash onReady={onSplashReady} />}
       {/* website on a phone: «установите приложение» */}
       {Platform.OS === "web" && !webAuth ? <InstallPrompt /> : null}
+      </CartFlights>
     </SafeAreaProvider>
   );
 }

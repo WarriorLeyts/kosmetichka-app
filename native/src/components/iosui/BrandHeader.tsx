@@ -1,3 +1,4 @@
+import { useCartTarget } from "../CartFlight";
 import { useCartStore } from "@/store/cart";
 import { calculateCart } from "@/pricing";
 import { cardPricingCustomer } from "@/cardPurchase";
@@ -5,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { money } from "@/format";
 import { useCampaign } from "@/useCampaign";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, type TextStyle, useWindowDimensions, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, type TextStyle, useWindowDimensions, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { orderStatus } from "../../unread";
@@ -35,6 +36,7 @@ export function shopWordmarkSize(width: number) {
 
 export function HeaderCart() {
   useCampaign();
+  const { bag, scale } = useCartTarget();
   const items = useCartStore(s => s.items);
   const customer = useAuth(s => s.customer);
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
@@ -55,18 +57,20 @@ export function HeaderCart() {
     color: "#fff", fontSize, fontWeight: "400", lineHeight: 20,
     includeFontPadding: false, fontVariant: ["tabular-nums"],
   } satisfies TextStyle;
-  return <Pressable testID="header-cart" accessibilityRole="button"
-    accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
-    onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
-    style={({ pressed }) => [styles.cart, { opacity: pressed ? 0.85 : 1 }]}>
-    <LinearGradient colors={["#9B39FF", "#6500E8"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
-      style={[styles.fill, { maxWidth: limit, paddingHorizontal: padding, gap }]}>
-      <Ionicons name="bag-handle-outline" size={icon} color="#fff" />
-      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={numberStyle}>{count}</Text>
-      <View style={{ height: 17, width: 1, backgroundColor: "rgba(255,255,255,0.38)" }} />
-      <Text maxFontSizeMultiplier={1} numberOfLines={1} style={numberStyle}>{sum}</Text>
-    </LinearGradient>
-  </Pressable>;
+  return <Animated.View style={{ transform: [{ scale }] }}>
+    <Pressable testID="header-cart" accessibilityRole="button"
+      accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
+      onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
+      style={({ pressed }) => [styles.cart, { opacity: pressed ? 0.85 : 1 }]}>
+      <LinearGradient colors={["#9B39FF", "#6500E8"]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }}
+        style={[styles.fill, { maxWidth: limit, paddingHorizontal: padding, gap }]}>
+        <View ref={bag} collapsable={false}><Ionicons name="bag-handle-outline" size={icon} color="#fff" /></View>
+        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={numberStyle}>{count}</Text>
+        <View style={{ height: 17, width: 1, backgroundColor: "rgba(255,255,255,0.38)" }} />
+        <Text maxFontSizeMultiplier={1} numberOfLines={1} style={numberStyle}>{sum}</Text>
+      </LinearGradient>
+    </Pressable>
+  </Animated.View>;
 }
 
 export function ShopHeader() {

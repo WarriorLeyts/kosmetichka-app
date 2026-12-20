@@ -1,3 +1,4 @@
+import { increaseCart } from "./CartFlight";
 import { cartSelectionKey } from "../cartAssortment";
 import { useCampaign } from "@/useCampaign";
 import { useRef, useState } from "react";
@@ -14,9 +15,9 @@ import { calculateCart } from "../pricing";
 import { stockLabel } from "../format";
 import { useIOS } from "../ios";
 import type { Product, Variant } from "../types";
-type PickerData = { product: Product; variants: Variant[]; replace?: { expected: string; quantities: Record<number, number>; total: number } };
-export const useAssortmentPicker = create<{ data: PickerData | null; open: (product: Product, variants: Variant[]) => void; edit: (product: Product, variants: Variant[]) => void; close: () => void }>(set => ({
-  data: null, open: (product, variants) => set({ data: { product, variants } }), close: () => set({ data: null }),
+type PickerData = { fly?: () => void; product: Product; variants: Variant[]; replace?: { expected: string; quantities: Record<number, number>; total: number } };
+export const useAssortmentPicker = create<{ data: PickerData | null; open: (product: Product, variants: Variant[], fly?: () => void) => void; edit: (product: Product, variants: Variant[]) => void; close: () => void }>(set => ({
+  data: null, open: (product, variants, fly) => set({ data: { product, variants, fly } }), close: () => set({ data: null }),
   edit: (product, variants) => {
     const items = useCartStore.getState().items;
     const rows = items.filter(i => i.id === product.id);
@@ -32,7 +33,7 @@ export function AssortmentPicker() {
   const data = useAssortmentPicker(s => s.data);
   return data ? <Picker key={`${data.product.id}:${data.replace ? "edit" : "add"}`} {...data} /> : null;
 }
-function Picker({ product, variants, replace }: PickerData) {
+function Picker({ product, variants, replace, fly }: PickerData) {
   useCampaign();
   const c = useIOS();
   const customer = useAuth(s => s.customer);
@@ -63,7 +64,7 @@ function Picker({ product, variants, replace }: PickerData) {
       if (fresh.stock != null && selected + already > fresh.stock) throw new Error("Общий остаток изменился. Уменьшите количество или откройте выбор заново.");
       const entries = current.map(variant => ({ variant, quantity: qty[variant.id] ?? 0 }));
       if (replace) useCartStore.getState().replaceVariants(fresh, entries, replace.expected);
-      else useCartStore.getState().addVariants(fresh, entries);
+      else increaseCart(fresh.id, () => useCartStore.getState().addVariants(fresh, entries), fly);
       close();
     } catch (e) { Alert.alert("Не удалось добавить", e instanceof Error ? e.message : "Попробуйте ещё раз"); }
     finally { saving.current = false; setBusy(false); }
