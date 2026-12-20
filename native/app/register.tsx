@@ -41,16 +41,16 @@ function Appear({ children }: { children: ReactNode }) {
 }
 
 /** «Как вы узнали о нас?» — «Другое» opens a field for the customer's own answer */
-const SOURCES: { value: string; label: string }[] = [
-  { value: "Instagram", label: "📸 Instagram" },
-  { value: "WhatsApp", label: "💬 WhatsApp" },
-  { value: "Друзья, знакомые", label: "👭 Друзья" },
-  { value: "Увидел(а) магазин", label: "🏬 Магазин" },
-  { value: "2ГИС / Яндекс", label: "🗺 2ГИС/Яндекс" },
-  { value: "Другое", label: "Другое" },
+const SOURCES: { value: string; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { value: "Instagram", icon: "logo-instagram", label: "Instagram" },
+  { value: "WhatsApp", icon: "logo-whatsapp", label: "WhatsApp" },
+  { value: "Друзья, знакомые", icon: "people-outline", label: "Друзья" },
+  { value: "Увидел(а) магазин", icon: "storefront-outline", label: "Магазин" },
+  { value: "2ГИС / Яндекс", icon: "map-outline", label: "2ГИС/Яндекс" },
+  { value: "Другое", icon: "ellipsis-horizontal-circle-outline", label: "Другое" },
 ];
 
-function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
+function Chip({ on, label, icon, onPress }: { icon?: keyof typeof Ionicons.glyphMap; on: boolean; label: string; onPress: () => void }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   return (
@@ -60,10 +60,12 @@ function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () 
         onPress();
       }}
       accessibilityRole="radio"
+      accessibilityLabel={label}
       accessibilityState={{ checked: on }}
       style={[styles.chip, { borderColor: on ? VIOLET : dark ? "#43295A" : "#E4E2EC", backgroundColor: on ? VIOLET : c.bg }]}
     >
-      <Text style={{ color: on ? "#fff" : c.label, fontSize: 15, fontWeight: "600" }} numberOfLines={1}>
+      {icon && <Ionicons name={icon} size={20} color={on ? "#fff" : dark ? "#cda4ff" : "#7925d6"} />}
+      <Text style={{ color: on ? "#fff" : c.label, fontSize: 15, fontWeight: "600", flexShrink: 1, textAlign: "center" }}>
         {label}
       </Text>
     </Pressable>
@@ -373,7 +375,7 @@ export default function Register() {
             <View style={[styles.grid, { marginTop: 10 }]} accessibilityRole="radiogroup">
               {SOURCES.map((s) => (
                 <View key={s.value} style={styles.cell}>
-                  <Chip on={refSource === s.value} label={s.label} onPress={() => setRefSource(refSource === s.value ? null : s.value)} />
+                  <Chip on={refSource === s.value} label={s.label} icon={s.icon} onPress={() => setRefSource(refSource === s.value ? null : s.value)} />
                 </View>
               ))}
             </View>
@@ -455,6 +457,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 },
   cell: { width: "50%", padding: 4 },
   qrow: { flexDirection: "row", gap: 8 },
-  chip: { minHeight: 46, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  chip: { flexDirection: "row", gap: 6, minHeight: 46, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   errorBox: { flexDirection: "row", gap: 8, alignItems: "center", backgroundColor: "rgba(255,59,48,0.08)", borderRadius: 12, padding: 12, marginBottom: 10 },
 });
