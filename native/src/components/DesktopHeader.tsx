@@ -7,7 +7,6 @@ import { Wordmark } from "@/components/Wordmark";
 import { useOrderUpdates } from "@/unread";
 import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
-import { useFavorites } from "@/store/favorites";
 import { useNotifications } from "@/store/notifications";
 import { useCatalog } from "@/store/catalog";
 import { calculateCart } from "@/pricing";
@@ -57,7 +56,7 @@ function IconBtn({ icon, label, badge, onPress, active }: { icon: IconName; labe
 
 /**
  * Website on a computer: one top bar instead of the phone's bottom tabs — logo, sections,
- * search, notifications, favourites, cart with the sum, profile. Same colours as the app.
+ * search, notifications, cart with the sum, profile. Same colours as the app.
  */
 export function DesktopHeader() {
   useCampaign();
@@ -66,7 +65,6 @@ export function DesktopHeader() {
   const path = usePathname();
   const customer = useAuth((s) => s.customer);
   const cart = useCartStore((s) => s.items);
-  const favCount = useFavorites((s) => s.items.length);
   const unread = useNotifications((s) => s.unread);
   const orderNews = useOrderUpdates(!!customer);
   const [q, setQ] = useState("");
@@ -128,7 +126,6 @@ export function DesktopHeader() {
           {customer ? (
             <IconBtn icon="notifications-outline" label="Уведомления" badge={unread} active={path.startsWith("/notifications")} onPress={() => router.navigate("/notifications")} />
           ) : null}
-          <IconBtn icon="heart-outline" label="Избранное" badge={favCount} active={path.startsWith("/favorites")} onPress={() => router.navigate("/favorites")} />
           <Pressable
             onPress={() => router.navigate("/cart")}
             accessibilityRole="button"

@@ -1,5 +1,4 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { FavHeart } from "../FavHeart";
 import { useCartStore } from "@/store/cart";
 import { calculateCart } from "@/pricing";
 import { cardPricingCustomer } from "@/cardPurchase";
@@ -75,9 +74,6 @@ export function ShopHeader() {
         onPress={() => { tap(); router.push(customer ? "/notifications" : "/login"); }} style={button}>
         <Ionicons name="notifications-outline" size={23} color={dark ? "#e7d9ff" : "#7925d6"} />
         {unread ? <View style={{ position: "absolute", right: 8, top: 8 }}><Count value={notifUnread || 1} /></View> : null}
-      </Pressable>
-      <Pressable onPress={() => { tap(); router.push("/favorites"); }} accessibilityRole="button" accessibilityLabel="Избранное" style={button}>
-        <FavHeart size={23} />
       </Pressable>
       <View style={{ flex: 1, minWidth: 0 }} onLayout={e => setSpace(e.nativeEvent.layout.width)}>
         <Wordmark size={Math.max(8, Math.min(20, space / 9.2))} anchor winter={false} light={dark} />
