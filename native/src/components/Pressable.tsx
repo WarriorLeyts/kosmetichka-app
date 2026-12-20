@@ -34,7 +34,7 @@ export const Pressable = forwardRef<View, PressableProps>(function Pressable(pro
       onPressIn={event => {
         if (!inactive) {
           start.current = Date.now();
-          Animated.timing(scale, { ...feedback, toValue: 0.93, duration: 90, easing: Easing.bezier(0, 0, 0.58, 1) }).start();
+          Animated.timing(scale, { ...feedback, toValue: 0.96, duration: 90, easing: Easing.bezier(0, 0, 0.58, 1) }).start();
         }
         props.onPressIn?.(event);
       }}
@@ -43,7 +43,7 @@ export const Pressable = forwardRef<View, PressableProps>(function Pressable(pro
           // A fast tap still gets feedback without delaying onPress.
           const delay = Math.max(0, 105 - (Date.now() - start.current));
           start.current = null;
-          if (delay) scale.setValue(0.93);
+          if (delay) scale.setValue(0.96);
           Animated.timing(scale, { ...feedback, toValue: 1, duration: 290, delay, easing: Easing.bezier(0.2, 0.8, 0.25, 1.35) }).start();
         }
         props.onPressOut?.(event);
