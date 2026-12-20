@@ -1,15 +1,19 @@
 import { Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { plural } from "../format";
+import { assortmentLabel } from "../assortmentLabel";
+import { useIOS } from "../ios";
 import type { Product } from "../types";
 
 export function AssortmentBadge({ product, compact = false }: { product: Product; compact?: boolean }) {
+  const color = useIOS().blurTint === "dark" ? "#D5ADFF" : "#7131B6";
   if (!product.assortmentEnabled) return null;
-  const count = product.variants?.length ?? 0;
-  return <View style={{ alignSelf: "stretch", backgroundColor: "#F2E5FF", borderRadius: 10, paddingHorizontal: 8, paddingVertical: compact ? 3 : 7, marginBottom: compact ? 2 : 7, flexDirection: "row", alignItems: "center", gap: 5 }}>
-    <Ionicons name="layers-outline" size={compact ? 12 : 15} color="#7131B6" />
-    <Text numberOfLines={compact ? 1 : undefined} accessibilityLabel={count ? `Ассортимент · ${count} ${plural(count, "вид", "вида", "видов")}` : "Ассортимент · выбор видов"} style={{ flex: 1, color: "#7131B6", fontSize: compact ? 11 : 12, lineHeight: compact ? 14 : undefined, fontWeight: "700" }}>
-      {count ? `${compact ? "" : "Ассортимент · "}${count} ${plural(count, "вид", "вида", "видов")}` : compact ? "Выбор видов" : "Ассортимент · выбор видов"}
-    </Text>
-  </View>;
+  const label = assortmentLabel(product.variants?.length ?? 0, product.name, product.category?.name);
+  return (
+    <View accessible accessibilityLabel={label} style={{ marginBottom: compact ? 4 : 7, flexDirection: "row", alignItems: "center", gap: 5 }}>
+      <Ionicons name="layers-outline" size={compact ? 12 : 15} color={color} accessible={false} />
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, color, fontSize: compact ? 11 : 12, lineHeight: compact ? 14 : 16, fontWeight: "700" }}>
+        {label}
+      </Text>
+    </View>
+  );
 }
