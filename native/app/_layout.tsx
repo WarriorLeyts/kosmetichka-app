@@ -115,6 +115,7 @@ function AppRoot() {
     };
   }, [customerId]);
   const pathname = usePathname();
+  const webLogin = Platform.OS === "web" && pathname === "/login";
   usePageTitle(titleForPath(pathname));
   useEffect(() => {
     setCrashScreen(pathname);
@@ -181,8 +182,8 @@ function AppRoot() {
       onTouchStart={inExpoGo ? () => console.log("[kos] touch") : undefined}
     >
       <StatusBar style={colors.statusBar} />
-      {desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
-      {desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
+      {!webLogin && desktop && pathname !== "/" && !pathname.startsWith("/catalog") ? <PromoStrip /> : null}
+      {!webLogin && desktop ? <DesktopHeader key={`dh-${mode}-${accentKey}`} /> : null}
       <Stack
         key={`${mode}-${accentKey}`}
         screenLayout={disabled("layout") ? undefined : ({ children, route }) => <PageLayout winterModal={Platform.OS !== "web" && ["login", "filters", "scanner"].includes(route.name)}>{children}</PageLayout>}
@@ -225,13 +226,13 @@ function AppRoot() {
         <Stack.Screen name="notifications" options={{ title: "Уведомления", headerShown: false }} />
         <Stack.Screen name="delete-account" options={{ title: "Удалить аккаунт", headerShown: false }} />
       </Stack>
-      <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(pathname)} />
+      {!webLogin && <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(pathname)} />}
       <AssortmentPicker />
       <ThemeFade mode={mode} />
       <StorageNotice />
       {inExpoGo || desktop ? null : <AnimatedSplash onReady={onSplashReady} />}
       {/* website on a phone: «установите приложение» */}
-      {Platform.OS === "web" ? <InstallPrompt /> : null}
+      {Platform.OS === "web" && !webLogin ? <InstallPrompt /> : null}
     </SafeAreaProvider>
   );
 }
