@@ -43,7 +43,7 @@ function useSnowCycle(running: boolean) {
   return progress;
 }
 
-/** Frost is an image, not a view over the controls: every ornament ignores touches and accessibility. */
+/** Only falling snowflakes appear above the controls. */
 export function WinterHeader({ active = true, top = 0, compact = false }: { active?: boolean; top?: number; compact?: boolean }) {
   const dark = useIOS().blurTint === "dark";
   const moving = useWinterMotion(active);
@@ -51,10 +51,6 @@ export function WinterHeader({ active = true, top = 0, compact = false }: { acti
   const color = dark ? "#e9ddff" : "#9c79c9";
   return <View testID="winter-header" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[styles.header, { top, height: compact ? 76 : 102 }]}>
-    <Image source={require("../../assets/winter/crystal-corner.webp")} contentFit="fill"
-      style={[styles.frost, compact && { width: 140, height: 72 }]} />
-    <Image source={require("../../assets/winter/crystal-corner.webp")} contentFit="fill"
-      style={[styles.frost, styles.rightFrost, compact && { width: 140, height: 72 }]} />
     {moving ? <View testID="winter-header-motion" pointerEvents="none" style={StyleSheet.absoluteFill}>
       {[0, 1, 2, 3, 4, 5].map(i => {
         const phase = i / 6;
@@ -106,7 +102,7 @@ export function WinterIconSnow() {
   return <Image pointerEvents="none" accessible={false} source={require("../../assets/winter/letter-snow.webp")} contentFit="fill" style={styles.iconSnow} />;
 }
 
-/** Corner frost stays above the fixed header without covering the controls. */
+/** Keep the snow within the safe area without intercepting touches. */
 export function WinterFrame({ active = true, safeTop = true }: { active?: boolean; safeTop?: boolean }) {
   const insets = useSafeAreaInsets();
   const desktop = useDesktop();
@@ -118,8 +114,6 @@ export function WinterFrame({ active = true, safeTop = true }: { active?: boolea
 
 const styles = StyleSheet.create({
   header: { position: "absolute", left: 0, right: 0, overflow: "hidden" },
-  frost: { position: "absolute", left: 0, top: 0, width: "20%", maxWidth: 86, height: 49, opacity: 0.82 },
-  rightFrost: { left: undefined, right: 0, transform: [{ scaleX: -1 }] },
   ridge: { position: "absolute", left: 5, top: -15, height: 26 },
   iconSnow: { position: "absolute", top: -3, left: 2, width: 19, height: 7 },
 });
