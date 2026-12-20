@@ -6,7 +6,7 @@ import { useEmbedded } from "../../embedded";
 import { colors } from "@/theme";
 
 /** Inner screen header: violet back chevron + large title on one row (as on the mockups). */
-export function TitleBar({ title, onBack }: { title: string; onBack?: () => void }) {
+export function TitleBar({ title, onBack, compact }: { title: string; onBack?: () => void; compact?: boolean }) {
   const c = useIOS();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace("/")));
   const embedded = useEmbedded();
@@ -17,7 +17,7 @@ export function TitleBar({ title, onBack }: { title: string; onBack?: () => void
         <Ionicons name="chevron-back" size={30} color={colors.brand} />
       </Pressable>
       )}
-      <Text style={[styles.title, { color: c.label }]} numberOfLines={2} accessibilityRole="header">
+      <Text style={[styles.title, compact && { fontSize: 21 }, { color: c.label }]} numberOfLines={2} accessibilityRole="header">
         {title}
       </Text>
     </View>

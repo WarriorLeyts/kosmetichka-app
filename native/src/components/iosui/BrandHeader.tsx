@@ -1,6 +1,13 @@
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FavHeart } from "../FavHeart";
+import { useCartStore } from "@/store/cart";
+import { calculateCart } from "@/pricing";
+import { cardPricingCustomer } from "@/cardPurchase";
+import { money } from "@/format";
+import { useCampaign } from "@/useCampaign";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { router, useFocusEffect } from "expo-router";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { router, useFocusEffect, usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { orderStatus } from "../../unread";
 import { useAuth } from "../../store/auth";
@@ -11,17 +18,45 @@ import { tap } from "../ui";
 import { useDesktop } from "../../useDesktop";
 import { colors } from "@/theme";
 
-/**
- * Top bar used on all tab screens: «КОСМЕТИЧКА» centred (same font and place as on the product page), bell on the right.
- * The bell opens «Уведомления»; a dot when there are unread notifications or manager messages.
- */
-export function BrandHeader({ title }: { title?: string }) {
-  const c = useIOS();
+function Count({ value }: { value: number }) {
+  return <View style={styles.badge}>
+    <Text maxFontSizeMultiplier={1} style={styles.digits}>{value > 999 ? "999+" : value}</Text>
+  </View>;
+}
+
+export function HeaderCart() {
+  useCampaign();
+  const items = useCartStore(s => s.items);
+  const customer = useAuth(s => s.customer);
+  const count = items.reduce((sum, i) => sum + i.quantity, 0);
+  const sum = money(calculateCart(items, cardPricingCustomer(items, customer)).total);
+  const selected = usePathname() === "/cart";
+  const dark = useIOS().blurTint === "dark";
+  const tint = selected ? "#fff" : dark ? "#e6ceff" : "#7a20ee";
+  const narrow = useWindowDimensions().width < 365;
+  return <Pressable testID="header-cart" accessibilityRole="button"
+    accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
+    onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
+    style={[styles.button, styles.cart, { paddingHorizontal: narrow ? 8 : 12, backgroundColor: selected ? "#7925d6" : dark ? "#402655" : "#fff" }]}>
+    <View>
+      <Ionicons name="bag-handle-outline" size={23} color={tint} />
+      <Count value={count} />
+    </View>
+    <Text maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}
+      style={{ fontSize: narrow ? 13 : 15, fontWeight: "800", color: tint, maxWidth: narrow ? 76 : 105 }}>{sum}</Text>
+  </Pressable>;
+}
+
+export function ShopHeader() {
+  const insets = useSafeAreaInsets();
+  const dark = useIOS().blurTint === "dark";
+  const [space, setSpace] = useState(118);
+  const button = [styles.button, { backgroundColor: dark ? "#402655" : "#fff" }];
   const customer = useAuth((s) => s.customer);
   const [chatUnread, setChatUnread] = useState(false);
   const notifUnread = useNotifications((s) => s.unread);
   const unread = !!customer && (chatUnread || notifUnread > 0);
-  const desktop = useDesktop();
+
 
   useFocusEffect(
     useCallback(() => {
@@ -35,37 +70,35 @@ export function BrandHeader({ title }: { title?: string }) {
   );
 
   return (
-    <View>
-      {desktop ? <View style={{ height: 20 }} /> : <View style={styles.topRow}>
-        <BrandWord color={c.label} />
-        <Pressable
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={unread ? "Уведомления: есть новые сообщения" : "Уведомления"}
-          onPress={() => {
-            tap();
-            router.push(customer ? "/notifications" : "/login");
-          }}
-          style={styles.bell}
-        >
-          <Ionicons name="notifications-outline" size={27} color={c.label} />
-          {unread ? <View style={styles.bellDot} /> : null}
-        </Pressable>
-      </View>}
-      {title ? (
-        <Text style={[iosText.largeTitle, styles.title, { color: c.label }]} accessibilityRole="header">
-          {title}
-        </Text>
-      ) : null}
+    <View testID="shop-header" style={[styles.row, { paddingTop: insets.top + 14 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={unread ? "Уведомления: есть новые сообщения" : "Уведомления"}
+        onPress={() => { tap(); router.push(customer ? "/notifications" : "/login"); }} style={button}>
+        <Ionicons name="notifications-outline" size={23} color={dark ? "#e7d9ff" : "#7925d6"} />
+        {unread ? <View style={{ position: "absolute", right: 8, top: 8 }}><Count value={notifUnread || 1} /></View> : null}
+      </Pressable>
+      <Pressable onPress={() => { tap(); router.push("/favorites"); }} accessibilityRole="button" accessibilityLabel="Избранное" style={button}>
+        <FavHeart size={23} />
+      </Pressable>
+      <View style={{ flex: 1, minWidth: 0 }} onLayout={e => setSpace(e.nativeEvent.layout.width)}>
+        <Wordmark size={Math.max(8, Math.min(20, space / 9.2))} anchor winter={false} light={dark} />
+      </View>
+      <HeaderCart />
     </View>
   );
 }
 
+export function BrandHeader({ title }: { title: string }) {
+  const c = useIOS();
+  const desktop = useDesktop();
+  return <Text style={[iosText.largeTitle, { color: c.label, marginTop: desktop ? 24 : 4, marginBottom: 14 }]} accessibilityRole="header">{title}</Text>;
+}
+
 const styles = StyleSheet.create({
-  topRow: { height: 50, alignItems: "center", justifyContent: "center" },
-  bell: { position: "absolute", right: 0, top: 3, width: 44, height: 44, alignItems: "flex-end", justifyContent: "center" },
-  bellDot: { position: "absolute", top: 8, right: 1, width: 10, height: 10, borderRadius: 5, backgroundColor: "#e82c87", borderWidth: 1.5, borderColor: "#fff" },
-  title: { marginTop: 4, marginBottom: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingBottom: 8 },
+  button: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 24, boxShadow: "0 4px 14px rgba(114,44,221,0.12)" },
+  cart: { width: "auto", flexDirection: "row", gap: 12 },
+  badge: { position: "absolute", right: -9, top: -7, minWidth: 18, height: 18, paddingHorizontal: 3, borderRadius: 10, backgroundColor: "#e92785", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#fff" },
+  digits: { fontSize: 10, fontWeight: "800", color: "white" },
 });
 
 /** «КОСМЕТИЧКА» — brand wordmark for the top of every page (no logo). */

@@ -10,10 +10,11 @@ import { useCartStore } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
 import { useNotifications } from "@/store/notifications";
 import { useCatalog } from "@/store/catalog";
-import { cartPriceTier, rawCartTotal } from "@/pricing";
+import { calculateCart } from "@/pricing";
+import { cardPricingCustomer } from "@/cardPurchase";
 import { money } from "@/format";
 import { useIOS } from "@/ios";
-import { useTheme, colors, themed } from "@/theme";
+import { colors, themed } from "@/theme";
 import { DESKTOP_WIDE } from "@/useDesktop";
 import { ClearX } from "@/components/ClearX";
 
@@ -68,11 +69,10 @@ export function DesktopHeader() {
   const favCount = useFavorites((s) => s.items.length);
   const unread = useNotifications((s) => s.unread);
   const orderNews = useOrderUpdates(!!customer);
-  const toggleTheme = useTheme((s) => s.toggle);
   const [q, setQ] = useState("");
 
   const count = cart.reduce((n, i) => n + i.quantity, 0);
-  const total = rawCartTotal(cart, cartPriceTier(cart, customer));
+  const total = calculateCart(cart, cardPricingCustomer(cart, customer)).total;
 
   const search = () => {
     const s = q.trim();
@@ -85,7 +85,7 @@ export function DesktopHeader() {
     <View style={[styles.bar, { backgroundColor: dark ? "rgba(23,13,37,0.92)" : "rgba(255,255,255,0.92)", borderBottomColor: c.separator }]}>
       <View style={styles.inner}>
         <Pressable onPress={() => router.navigate("/")} accessibilityRole="link" accessibilityLabel="Косметичка — на главную" style={{ marginRight: 28 }}>
-          <Wordmark size={19} winter />
+          <Wordmark size={19} winter={false} />
         </Pressable>
 
         <View style={styles.nav}>
@@ -125,7 +125,6 @@ export function DesktopHeader() {
         </View>
 
         <View style={styles.actions}>
-          <IconBtn icon={dark ? "sunny-outline" : "moon-outline"} label={dark ? "Светлая тема" : "Тёмная тема"} onPress={toggleTheme} />
           {customer ? (
             <IconBtn icon="notifications-outline" label="Уведомления" badge={unread} active={path.startsWith("/notifications")} onPress={() => router.navigate("/notifications")} />
           ) : null}

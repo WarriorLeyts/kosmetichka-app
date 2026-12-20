@@ -1,9 +1,10 @@
+import { HeaderCart } from "@/components/iosui/BrandHeader";
+import { useDesktop } from "@/useDesktop";
 import { useCampaign } from "@/useCampaign";
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Animated, FlatList, LayoutAnimation, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { router, Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
@@ -94,22 +95,22 @@ export default function Favorites() {
     });
   };
 
+  const desktop = useDesktop();
   const bg = "transparent";
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
+      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 16, flexDirection: "row", alignItems: "center" }}>
+        <View style={{ flex: 1 }}><TitleBar title="Избранное" compact={width < 380} /></View>
+        {!desktop && <HeaderCart />}
+      </View>
       <FlatList
         key={columns}
         data={items.filter(p => !unavailable.has(p.id))}
         numColumns={columns}
         keyExtractor={(p) => String(p.id)}
-        contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: 11, paddingBottom: insets.bottom + 24, flexGrow: 1, width: "100%", maxWidth: 1240, alignSelf: "center" }}
+        contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 11, paddingBottom: insets.bottom + 24, flexGrow: 1, width: "100%", maxWidth: 1240, alignSelf: "center" }}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <View style={{ paddingHorizontal: 5 }}>
-            <TitleBar title="Избранное" />
-          </View>
-        }
         ListEmptyComponent={
           <View style={[styles.empty, { backgroundColor: c.cell }, !dark && styles.shadow]}>
             <View style={styles.emptyIcon}>

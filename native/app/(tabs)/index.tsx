@@ -6,13 +6,11 @@ import { CampaignBanner } from "@/components/home/CampaignBanner";
 import { snowCampaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
 import { useEffect, useRef, useState } from "react";
-import { Alert, Animated, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Animated, Pressable, ScrollView, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useDesktop } from "@/useDesktop";
-import { BRAND_PINK, BRAND_VIOLET, Wordmark } from "@/components/Wordmark";
-import { FavHeart } from "@/components/FavHeart";
+import { BRAND_PINK, BRAND_VIOLET } from "@/components/Wordmark";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, themed, useTheme } from "@/theme";
 import { useCatalog, type Quick } from "@/store/catalog";
@@ -24,8 +22,6 @@ import { HomeCategories } from "@/components/home/HomeCategories";
 import { homeCategoryShortcuts } from "@/homeCategoryShortcuts";
 import { CardHintTile } from "@/components/CardHint";
 import { useTabBarSpace } from "@/components/TabBar";
-import { Sheet, SheetOptions } from "@/components/iosui/Sheet";
-import { UI_SIZES, uiScale } from "@/uiScale";
 import { FitText } from "@/components/FitText";
 import { PendingOrderNote, useActiveOrders } from "@/components/home/PendingOrder";
 import { DesktopHome } from "@/components/home/DesktopHome";
@@ -35,12 +31,9 @@ import { saleFirst, useLivePromo } from "@/promo";
 const QUICK_ICONS: Record<Quick, keyof typeof Ionicons.glyphMap> = { promo:"flash-outline", new: "sparkles-outline", back: "refresh-outline", sale: "pricetag-outline", gift: "gift-outline" };
 
 export default function Home() {
-  const insets = useSafeAreaInsets();
-  const { width: winW } = useWindowDimensions();
   const bottomSpace = useTabBarSpace();
   const desktop = useDesktop();
   const mode = useTheme((s) => s.mode);
-  const toggleTheme = useTheme((s) => s.toggle);
   const customer = useAuth((s) => s.customer);
   const { categories, loadMeta, set: setFilters, quickFilters } = useCatalog();
   // the quick filters as set in the admin panel (names, order, which are shown)
@@ -49,7 +42,6 @@ export default function Home() {
   const snowCampaign = snowCampaignActive(useCampaign());
   const QUICK = saleFirst(quickFilters.filter((q) => q.visible && !["promo", "new", "back"].includes(q.key)), promo).map((q) => ({ ...q, icon: QUICK_ICONS[q.key] }));
 
-  const [sizeOpen, setSizeOpen] = useState(false);
   // the newest order in work: a bright card with all its stages under the search
   const activeOrders = useActiveOrders(!!customer);
   const [headerH, setHeaderH] = useState(0); // the scene fills exactly the screen below the header
@@ -63,11 +55,6 @@ export default function Home() {
   }, [loadMeta]);
 
   const dark = mode === "dark";
-  const iconColor = dark ? "#E7D9FF" : BRAND_VIOLET;
-  const glass = dark ? styles.glassDark : styles.glassLight;
-  // wordmark fits between the two left buttons and the right one on any phone width
-  const sideSpace = uiScale.available ? 100 : 52;
-  const wordSize = Math.max(14, Math.min(20, (winW - 36 - 2 * sideSpace) / 8.6));
   const tops = homeCategoryShortcuts(categories);
 
   const openCatalog = (patch: Parameters<typeof setFilters>[0]) => {
@@ -88,43 +75,7 @@ export default function Home() {
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
       scrollEventThrottle={16}
     >
-      <View onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)} style={[styles.hero, { paddingTop: insets.top + 8, backgroundColor: "transparent" }]}>
-        {desktop ? null : (
-        <View style={styles.heroTop}>
-          <View style={[styles.heroSide, { left: 0 }]}>
-            <Pressable
-              onPress={() => {
-                tap();
-                toggleTheme();
-              }}
-              hitSlop={6}
-              style={[styles.glass, glass]}
-              accessibilityLabel={mode === "dark" ? "Светлая тема" : "Тёмная тема"}
-            >
-              <Ionicons name={mode === "dark" ? "sunny-outline" : "moon-outline"} size={20} color={iconColor} />
-            </Pressable>
-            {uiScale.available ? (
-              <Pressable
-                onPress={() => {
-                  tap();
-                  setSizeOpen(true);
-                }}
-                hitSlop={6}
-                style={[styles.glass, glass]}
-                accessibilityLabel="Размер интерфейса"
-              >
-                <Text maxFontSizeMultiplier={1} style={[styles.sizeIcon, { color: iconColor }]}>Aa</Text>
-              </Pressable>
-            ) : null}
-          </View>
-          <Wordmark size={wordSize} anchor winter />
-          <View style={[styles.heroSide, { right: 0 }]}>
-            <Pressable onPress={() => router.push("/favorites")} hitSlop={6} style={[styles.glass, glass]} accessibilityLabel="Избранное">
-              <FavHeart size={21} />
-            </Pressable>
-          </View>
-        </View>
-        )}
+      <View onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)} style={[styles.hero, { paddingTop: 2, backgroundColor: "transparent" }]}>
         <FitText style={[styles.subtitle, { color: dark ? "#E3D3F2" : "#7A6A9A" }, desktop && { fontSize: 22, marginTop: 18 }]}>
           Сеть магазинов косметики и парфюмерии
         </FitText>
@@ -168,7 +119,7 @@ export default function Home() {
       <View style={{marginHorizontal:16,marginBottom:16}}><CampaignBanner /></View>
       {/* new home content: scroll-driven box scene + categories with images */}
       {!snowCampaign && <View testID="home-box-scene" onLayout={(e) => setSceneTop(e.nativeEvent.layout.y)}>
-        <HomeScene scrollY={scrollY} sectionTop={sceneTop} topInset={(headerH || insets.top + 200) + (desktop ? 72 : 0)} bottomSpace={bottomSpace} onCatalog={() => openCatalog({})} />
+        <HomeScene scrollY={scrollY} sectionTop={sceneTop} topInset={(headerH || 134) + 66} bottomSpace={bottomSpace} onCatalog={() => openCatalog({})} />
       </View>}
       <View style={desktop ? { width: "100%", maxWidth: 1240, alignSelf: "center", paddingHorizontal: 12 } : undefined}>
       {siteBlocks === undefined ? <Skeleton kind="home" inset /> : siteBlocks ? (
@@ -223,32 +174,12 @@ export default function Home() {
       </Pressable>
       </View>
     </Animated.ScrollView>
-    <Sheet open={sizeOpen} onClose={() => setSizeOpen(false)} title="Размер интерфейса">
-      <SheetOptions
-        options={[...UI_SIZES]}
-        value={uiScale.available ? uiScale.get() : "1"}
-        onSelect={(v) => {
-          setSizeOpen(false);
-          if (v === uiScale.get()) return;
-          Alert.alert("Изменить размер?", "Приложение перезапустится, чтобы применить новый размер.", [
-            { text: "Отмена", style: "cancel" },
-            { text: "Применить", onPress: () => uiScale.apply(v) },
-          ]);
-        }}
-      />
-    </Sheet>
     </>
   );
 }
 
 const styles = themed(() => ({
   hero: { paddingHorizontal: 18, paddingBottom: 18, overflow: "hidden" },
-  heroTop: { height: 56, alignItems: "center", justifyContent: "center" },
-  heroSide: { position: "absolute", top: 8, flexDirection: "row", gap: 8 },
-  glass: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  glassLight: { backgroundColor: "rgba(255,255,255,0.62)", borderColor: "rgba(121,37,214,0.16)", boxShadow: "0 6px 16px rgba(121,37,214,0.12)" },
-  glassDark: { backgroundColor: "rgba(255,255,255,0.08)", borderColor: "rgba(220,190,255,0.24)", boxShadow: "0 6px 16px rgba(0,0,0,0.25)" },
-  sizeIcon: { fontSize: 16, fontWeight: "600" },
   subtitle: { fontSize: 14, fontWeight: "500", textAlign: "center", marginTop: 4, marginBottom: 18 },
   searchRow: { flexDirection: "row", gap: 10, alignItems: "center" },
   search: { flex: 1, height: 52, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, borderWidth: 1 },

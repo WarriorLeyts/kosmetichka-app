@@ -15,7 +15,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api, ApiError, imageUrl } from "@/api";
 import { BonusBox, PromoBox } from "@/components/PromoBox";
 import type { CheckoutCalc } from "@/api";
@@ -92,7 +91,6 @@ export default function Cart() {
   const c = useIOS();
   const k = useCardScale();
   const dark = c.blurTint === "dark";
-  const insets = useSafeAreaInsets();
   const bottomSpace = useTabBarSpace();
   // computer: the goods on the left, «Ваш заказ» (delivery, comment, total, «Оформить») on the right
   const desktop = useDesktop();
@@ -262,7 +260,7 @@ export default function Cart() {
 
   if (items.length === 0) {
     return (
-      <View style={{ flex: 1, backgroundColor: bg, paddingTop: insets.top, paddingHorizontal: 16 }}>
+      <View style={{ flex: 1, backgroundColor: bg, paddingTop: 4, paddingHorizontal: 16 }}>
         <View style={styles.wrap}>
           <BrandHeader title="Корзина" />
         </View>
@@ -752,7 +750,7 @@ export default function Cart() {
         data={items}
         keyExtractor={(i) => i.cartKey}
         renderItem={renderItem}
-        contentContainerStyle={desktop ? { paddingTop: 8, paddingBottom: 40 } : { paddingTop: insets.top, paddingHorizontal: 16, paddingBottom: bottomSpace }}
+        contentContainerStyle={desktop ? { paddingTop: 8, paddingBottom: 40 } : { paddingTop: 4, paddingHorizontal: 16, paddingBottom: bottomSpace }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}

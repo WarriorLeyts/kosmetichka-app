@@ -20,7 +20,6 @@ import { effectivePriceType } from "@/pricing";
 import { iosText, useIOS } from "@/ios";
 import { CatalogCard } from "@/components/CatalogCard";
 import { ClearX } from "@/components/ClearX";
-import { BrandHeader } from "@/components/iosui/BrandHeader";
 import { TitleBar } from "@/components/iosui/TitleBar";
 import { useTabBarSpace } from "@/components/TabBar";
 import { Sheet, SheetOptions } from "@/components/iosui/Sheet";
@@ -317,11 +316,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
         <TitleBar title="Ангиофарм" onBack={() => router.replace("/catalog")} />
       ) : (
         <>
-          {/* top: «КОСМЕТИЧКА» + notifications */}
-          <View style={{ paddingHorizontal: 5 }}>
-            <BrandHeader />
-          </View>
-
+          {desktop ? <View style={{ height: 20 }} /> : null}
           {/* large title */}
           <Text style={[iosText.largeTitle, styles.title, { color: c.label }]} accessibilityRole="header">
             Каталог
@@ -495,7 +490,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: pick || collection ? insets.top : 4 }}>
       {error && products.length === 0 ? (
         <>
           <View style={{ paddingHorizontal: 11 }}>{header}</View>

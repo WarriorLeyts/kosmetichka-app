@@ -1,3 +1,4 @@
+import { HeaderCart } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { useCampaign } from "@/useCampaign";
 import { onBrowserOnline } from "@/browserOnline";
@@ -283,25 +284,26 @@ export default function ProductScreen() {
       <Pressable onPress={goBack} hitSlop={10} accessibilityRole="button" accessibilityLabel="Назад" style={styles.barBtn}>
         <Ionicons name="chevron-back" size={28} color={c.label} />
       </Pressable>
-      <Animated.View style={[{ flex: 1, alignItems: "center" }, !simple && anim.fadeEarly]}>
-        <Wordmark />
-      </Animated.View>
       {product && !product.orderOnly ? (
         <Pressable
           onPress={() => {
             tap();
             toggleFav(product);
           }}
-          hitSlop={10}
+          hitSlop={3}
           accessibilityRole="button"
           accessibilityLabel={isFav ? "Убрать из избранного" : "В избранное"}
-          style={[styles.barBtn, { alignItems: "flex-end" }]}
+          style={[styles.barBtn, { alignItems: "center" }]}
         >
           <FavHeart size={28} active={isFav} />
         </Pressable>
       ) : (
         <View style={styles.barBtn} />
       )}
+      {W >= 360 ? <Animated.View style={[{ flex: 1, alignItems: "center" }, !simple && anim.fadeEarly]}>
+        <Wordmark size={Math.max(9, Math.min(19, (W - 270) / 9.2))} winter={false} />
+      </Animated.View> : <View style={{ flex: 1 }} />}
+      {!desktop && <HeaderCart />}
     </View>
   );
 

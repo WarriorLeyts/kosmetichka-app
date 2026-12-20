@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Animated, AppState, Easing, Platform, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Animated, AppState, Easing, Platform, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useIOS } from "@/ios";
@@ -106,37 +106,19 @@ export function WinterIconSnow() {
   return <Image pointerEvents="none" accessible={false} source={require("../../assets/winter/letter-snow.webp")} contentFit="fill" style={styles.iconSnow} />;
 }
 
-/** Fixed narrow frost edges; the page scrolls freely and every control keeps receiving touches. */
-export function WinterSides({ top = 0, bottom = 0 }: { top?: number; bottom?: number }) {
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const width = Math.min(24, Math.max(18, screenWidth * 0.05));
-  const tileHeight = width * (1672 / 124);
-  const tiles = Math.ceil(Math.max(0, screenHeight - top - bottom) / tileHeight) + 1;
-  return <View testID="winter-side-frost" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-    style={{ position: "absolute", top, bottom, left: 0, right: 0, overflow: "hidden" }}>
-    {[false, true].map(right => <View key={String(right)} testID={right ? "winter-frost-right" : "winter-frost-left"}
-      style={{ position: "absolute", top: 0, bottom: 0, width, ...(right ? { right: 0 } : { left: 0 }) }}>
-      {Array.from({ length: tiles }, (_, i) => <Image key={i} source={require("../../assets/winter/side-frost.webp")} contentFit="fill"
-        style={{ position: "absolute", left: 0, top: i * (tileHeight - 1), width, height: tileHeight,
-          transform: [{ scaleX: right ? -1 : 1 }, { scaleY: i % 2 ? -1 : 1 }] }} />)}
-    </View>)}
-  </View>;
-}
-
-/** One viewport layer: the corners and the sides share an origin and never scroll with a page. */
+/** Corner frost stays above the fixed header without covering the controls. */
 export function WinterFrame({ active = true, safeTop = true }: { active?: boolean; safeTop?: boolean }) {
   const insets = useSafeAreaInsets();
   const desktop = useDesktop();
   return <View testID="winter-frame" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[StyleSheet.absoluteFill, { top: safeTop ? insets.top : 0, zIndex: 50, overflow: "hidden" }, Platform.OS === "web" && { position: "fixed" as never }]}>
-    {Platform.OS !== "web" && <WinterSides />}
     <WinterHeader active={active} compact={desktop} />
   </View>;
 }
 
 const styles = StyleSheet.create({
   header: { position: "absolute", left: 0, right: 0, overflow: "hidden" },
-  frost: { position: "absolute", left: 0, top: 0, width: "38%", maxWidth: 158, height: 103 },
+  frost: { position: "absolute", left: 0, top: 0, width: "20%", maxWidth: 86, height: 49, opacity: 0.82 },
   rightFrost: { left: undefined, right: 0, transform: [{ scaleX: -1 }] },
   ridge: { position: "absolute", left: 5, top: -15, height: 26 },
   iconSnow: { position: "absolute", top: -3, left: 2, width: 19, height: 7 },

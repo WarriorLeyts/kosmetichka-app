@@ -2,7 +2,6 @@ import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { api } from "@/api";
@@ -151,7 +150,6 @@ function dateShort(iso: string) {
 export default function Orders() {
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const insets = useSafeAreaInsets();
   const bottomSpace = useTabBarSpace();
   const customer = useAuth((s) => s.customer);
   const [status, setStatus] = useState("");
@@ -263,7 +261,7 @@ export default function Orders() {
 
   const bg = "transparent";
   const top = (
-    <View style={{ paddingHorizontal: 16, paddingTop: insets.top, width: "100%", maxWidth: 640, alignSelf: "center" }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 4, width: "100%", maxWidth: 640, alignSelf: "center" }}>
       <BrandHeader title="Мои заказы" />
     </View>
   );
@@ -373,7 +371,7 @@ export default function Orders() {
       <FlatList
         data={orders}
         keyExtractor={(o) => String(o.id)}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: insets.top, paddingBottom: bottomSpace + 8, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: bottomSpace + 8, gap: 12, width: "100%", maxWidth: 640, alignSelf: "center" }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load(1, "refresh")} tintColor={colors.brand} colors={[colors.brand]} />}
         onEndReachedThreshold={0.5}
         onEndReached={() => {

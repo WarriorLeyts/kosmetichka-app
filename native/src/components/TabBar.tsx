@@ -6,7 +6,6 @@ import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useCartStore } from "../store/cart";
 import { useAuth } from "../store/auth";
 import { useOrderUpdates } from "../unread";
 import { useIOS } from "../ios";
@@ -21,7 +20,6 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const TABS: Record<string, { label: string; icon: IconName; active: IconName }> = {
   index: { label: "Главная", icon: "home-outline", active: "home" },
   catalog: { label: "Каталог", icon: "grid-outline", active: "grid" },
-  cart: { label: "Корзина", icon: "bag-outline", active: "bag" },
   orders: { label: "Заказы", icon: "document-text-outline", active: "document-text" },
   profile: { label: "Профиль", icon: "person-outline", active: "person" },
 };
@@ -48,13 +46,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const count = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
   // orders with a new manager message or a changed stage
   const signedIn = useAuth((s) => !!s.customer);
   const orderNews = useOrderUpdates(signedIn);
   const routes = state.routes.filter((r) => TABS[r.name]);
-  const activeIdx = Math.max(0, routes.findIndex((r) => r.key === state.routes[state.index]?.key));
-  const pos = useRef(new Animated.Value(activeIdx)).current;
+  const activeIdx = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
+  const pos = useRef(new Animated.Value(Math.max(0, activeIdx))).current;
   // bar width from the screen size (measuring it with onLayout + state looped the layout on RN 0.88 and froze taps)
   const { width: screenW } = useWindowDimensions();
   const barW = screenW - 20; // wrap: left 10, right 10
@@ -68,6 +65,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   }, [moving, glint]);
 
   useEffect(() => {
+    if (activeIdx < 0) return;
     if (reduce) pos.setValue(activeIdx);
     else Animated.timing(pos, { toValue: activeIdx, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, [activeIdx, reduce, pos]);
@@ -89,7 +87,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
 
         {/* sliding capsule */}
-        {itemW > 0 && !disabled("capsule") ? (
+        {activeIdx >= 0 && itemW > 0 && !disabled("capsule") ? (
           <Animated.View
             style={[
               styles.capsule,
@@ -123,9 +121,9 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
           };
           // active look fades in as the capsule arrives
-          const on = pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });
-          const off = pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [1, 0, 1], extrapolate: "clamp" });
-          const n = route.name === "cart" ? count : route.name === "orders" ? orderNews : 0;
+          const on = activeIdx < 0 ? 0 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });
+          const off = activeIdx < 0 ? 1 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [1, 0, 1], extrapolate: "clamp" });
+          const n = route.name === "orders" ? orderNews : 0;
           const badge =
             n > 0 ? (
               <View style={styles.badge}>
@@ -153,7 +151,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               <Animated.View style={[styles.content, { opacity: off }]}>
                 <View>
                   <Ionicons name={t.icon} size={25} color={dark ? "#C3AECF" : INACTIVE} />
-                  {(route.name === "index" || route.name === "cart") ? <WinterIconSnow /> : null}
+                  {route.name === "index" ? <WinterIconSnow /> : null}
                   {badge}
                 </View>
                 <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: dark ? "#C3AECF" : INACTIVE }]}>
@@ -163,7 +161,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
                 <View>
                   <Ionicons name={t.active} size={25} color="#fff" />
-                  {(route.name === "index" || route.name === "cart") ? <WinterIconSnow /> : null}
+                  {route.name === "index" ? <WinterIconSnow /> : null}
                   {badge}
                 </View>
                 <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: "#fff", fontWeight: "700" }]}>

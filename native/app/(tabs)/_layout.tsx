@@ -2,7 +2,7 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useCartStore } from "@/store/cart";
 import { colors } from "@/theme";
-import { PageTitle } from "@/components/PageTitle";
+import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { TabBar } from "@/components/TabBar";
 import { disabled } from "@/debugFlags";
 import { PageLayout } from "@/components/PageBackdrop";
@@ -23,6 +23,8 @@ export default function TabsLayout() {
   const desktop = useDesktop();
 
   return (
+    <>
+    {desktop ? null : <ShopHeader />}
     <Tabs
       screenLayout={disabled("layout") ? undefined : ({ children }) => <PageLayout>{children}</PageLayout>}
       tabBar={disabled("tabbar") ? undefined : desktop ? () => null : (props) => <TabBar {...props} />}
@@ -54,5 +56,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="orders" options={{ title: "Заказы", headerShown: false, tabBarIcon: icon("receipt", "receipt-outline") }} />
       <Tabs.Screen name="profile" options={{ title: "Профиль", headerShown: false, tabBarIcon: icon("person", "person-outline") }} />
     </Tabs>
+    </>
   );
 }

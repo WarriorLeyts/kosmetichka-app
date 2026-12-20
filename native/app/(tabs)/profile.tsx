@@ -1,3 +1,4 @@
+import { UI_SIZES, uiScale } from "@/uiScale";
 import { Skeleton } from "@/components/Skeleton";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
 import { useCallback, useState } from "react";
@@ -5,7 +6,6 @@ import { Platform, Alert, Pressable, ScrollView, StyleSheet, Text, useWindowDime
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth, applyCardState } from "@/store/auth";
 import { useFavorites } from "@/store/favorites";
 import { useWaitlistStore } from "@/store/waitlist";
@@ -49,7 +49,6 @@ type Item = { pane?: Pane; icon: IconName; title: string; pink?: boolean; fav?: 
 export default function Profile() {
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const insets = useSafeAreaInsets();
   const bottomSpace = useTabBarSpace();
   // card width: screen minus page and panel paddings, not wider than 420
   const customer = useAuth((s) => s.customer);
@@ -102,6 +101,7 @@ export default function Profile() {
   const logout = useAuth((s) => s.logout);
   const themePref = useTheme((s) => s.pref);
   const setThemePref = useTheme((s) => s.setPref);
+  const [sizeOpen, setSizeOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
   const [roleOpen, setRoleOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
@@ -127,6 +127,7 @@ export default function Profile() {
     { pane: "waitlist", icon: "time-outline", title: "Лист ожидания", needsAuth: true, count: customer ? waitCount : 0, onPress: () => open("waitlist", "/waitlist", true) },
     { pane: "favorites", icon: "heart-outline", title: "Избранное", fav: true, count: favCount, onPress: () => open("favorites", "/favorites") },
     { pane: "info", icon: "document-text-outline", title: "Контакты и документы", onPress: () => open("info", "/info") },
+    ...(uiScale.available ? [{ icon: "text-outline" as IconName, title: "Размер интерфейса", onPress: () => setSizeOpen(true) }] : []),
     { icon: "contrast-outline", title: "Оформление", value: THEME_LABEL[themePref], onPress: () => setThemeOpen(true) },
   ];
 
@@ -141,7 +142,7 @@ export default function Profile() {
           split
             ? { paddingTop: 8, paddingBottom: 30 }
             : {
-                paddingTop: insets.top,
+                paddingTop: 4,
                 paddingBottom: bottomSpace,
                 paddingHorizontal: 16,
                 width: "100%",
@@ -262,6 +263,20 @@ export default function Profile() {
         </View>
       ) : null}
       </View>
+    <Sheet open={sizeOpen} onClose={() => setSizeOpen(false)} title="Размер интерфейса">
+      <SheetOptions
+        options={[...UI_SIZES]}
+        value={uiScale.available ? uiScale.get() : "1"}
+        onSelect={(v) => {
+          setSizeOpen(false);
+          if (v === uiScale.get()) return;
+          Alert.alert("Изменить размер?", "Приложение перезапустится, чтобы применить новый размер.", [
+            { text: "Отмена", style: "cancel" },
+            { text: "Применить", onPress: () => uiScale.apply(v) },
+          ]);
+        }}
+      />
+    </Sheet>
       <RoleSheet open={roleOpen} onClose={() => setRoleOpen(false)} />
       <NotifySheet open={notifyOpen} onClose={() => setNotifyOpen(false)} />
       <Sheet open={themeOpen} onClose={() => setThemeOpen(false)} title="Оформление">
