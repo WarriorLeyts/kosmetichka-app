@@ -1,3 +1,4 @@
+import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
@@ -75,6 +76,7 @@ export default function Home() {
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
       scrollEventThrottle={16}
     >
+      <View style={{ marginHorizontal: 10 }}><ShopHeader /></View>
       <View onLayout={(e) => setHeaderH(e.nativeEvent.layout.height)} style={[styles.hero, { paddingTop: 2, backgroundColor: "transparent" }]}>
         <FitText style={[styles.subtitle, { color: dark ? "#E3D3F2" : "#7A6A9A" }, desktop && { fontSize: 22, marginTop: 18 }]}>
           Сеть магазинов косметики и парфюмерии

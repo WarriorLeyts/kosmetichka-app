@@ -2,7 +2,9 @@ import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useCartStore } from "@/store/cart";
 import { colors } from "@/theme";
-import { ShopHeader } from "@/components/iosui/BrandHeader";
+import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HeaderCart } from "@/components/iosui/BrandHeader";
 import { TabBar } from "@/components/TabBar";
 import { disabled } from "@/debugFlags";
 import { PageLayout } from "@/components/PageBackdrop";
@@ -21,10 +23,10 @@ export default function TabsLayout() {
   const count = useCartStore((s) => s.items.reduce((n, i) => n + i.quantity, 0));
 
   const desktop = useDesktop();
+  const insets = useSafeAreaInsets();
 
   return (
-    <>
-    {desktop ? null : <ShopHeader />}
+    <View style={{ flex: 1, paddingTop: desktop ? 0 : insets.top }}>
     <Tabs
       screenLayout={disabled("layout") ? undefined : ({ children }) => <PageLayout>{children}</PageLayout>}
       tabBar={disabled("tabbar") ? undefined : desktop ? () => null : (props) => <TabBar {...props} />}
@@ -56,6 +58,11 @@ export default function TabsLayout() {
       <Tabs.Screen name="orders" options={{ title: "Заказы", headerShown: false, tabBarIcon: icon("receipt", "receipt-outline") }} />
       <Tabs.Screen name="profile" options={{ title: "Профиль", headerShown: false, tabBarIcon: icon("person", "person-outline") }} />
     </Tabs>
-    </>
+    {!desktop && (
+      <View style={{ position: "absolute", right: 10, top: insets.top + 14, zIndex: 5 }}>
+        <HeaderCart />
+      </View>
+    )}
+    </View>
   );
 }

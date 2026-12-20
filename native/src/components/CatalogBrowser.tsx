@@ -1,3 +1,4 @@
+import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
@@ -316,7 +317,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
         <TitleBar title="Ангиофарм" onBack={() => router.replace("/catalog")} />
       ) : (
         <>
-          {desktop ? <View style={{ height: 20 }} /> : null}
+          {desktop ? <View style={{ height: 20 }} /> : <ShopHeader />}
           {/* large title */}
           <Text style={[iosText.largeTitle, styles.title, { color: c.label }]} accessibilityRole="header">
             Каталог
@@ -490,7 +491,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: pick || collection ? insets.top : 4 }}>
+    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: pick || collection ? insets.top : 0 }}>
       {error && products.length === 0 ? (
         <>
           <View style={{ paddingHorizontal: 11 }}>{header}</View>

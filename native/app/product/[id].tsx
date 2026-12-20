@@ -300,9 +300,10 @@ export default function ProductScreen() {
       ) : (
         <View style={styles.barBtn} />
       )}
-      {W >= 360 ? <Animated.View style={[{ flex: 1, alignItems: "center" }, !simple && anim.fadeEarly]}>
-        <Wordmark size={Math.max(9, Math.min(19, (W - 270) / 9.2))} winter={false} />
-      </Animated.View> : <View style={{ flex: 1 }} />}
+      <View style={{ flex: 1 }} />
+      {W >= 360 && <Animated.View pointerEvents="none" style={[{ position: "absolute", top: insets.top, height: BAR, justifyContent: "center", left: 0, right: 0 }, !simple && anim.fadeEarly]}>
+        <Wordmark size={Math.max(9, Math.min(19, (W - 2 * (Math.min(W * 0.28, 140) + 18)) / 9.2))} winter={false} />
+      </Animated.View>}
       {!desktop && <HeaderCart />}
     </View>
   );

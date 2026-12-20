@@ -100,17 +100,18 @@ export default function Favorites() {
 
   return (
     <View style={{ flex: 1, backgroundColor: bg }}>
-      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 16, flexDirection: "row", alignItems: "center" }}>
-        <View style={{ flex: 1 }}><TitleBar title="Избранное" compact={width < 380} /></View>
-        {!desktop && <HeaderCart />}
-      </View>
       <FlatList
         key={columns}
         data={items.filter(p => !unavailable.has(p.id))}
         numColumns={columns}
         keyExtractor={(p) => String(p.id)}
-        contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 11, paddingBottom: insets.bottom + 24, flexGrow: 1, width: "100%", maxWidth: 1240, alignSelf: "center" }}
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: 11, paddingBottom: insets.bottom + 24, flexGrow: 1, width: "100%", maxWidth: 1240, alignSelf: "center" }}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={{ paddingLeft: 5, paddingRight: desktop ? 5 : Math.min(width * 0.28, 140) + 6 }}>
+            <TitleBar title="Избранное" compact={width < 380} />
+          </View>
+        }
         ListEmptyComponent={
           <View style={[styles.empty, { backgroundColor: c.cell }, !dark && styles.shadow]}>
             <View style={styles.emptyIcon}>
@@ -142,6 +143,7 @@ export default function Favorites() {
           </View>
         )}
       />
+      {!desktop && <View style={{ position: "absolute", top: insets.top + 14, right: 10 }}><HeaderCart /></View>}
     </View>
   );
 }

@@ -1,4 +1,3 @@
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCartStore } from "@/store/cart";
 import { calculateCart } from "@/pricing";
 import { cardPricingCustomer } from "@/cardPurchase";
@@ -23,6 +22,11 @@ function Count({ value }: { value: number }) {
   </View>;
 }
 
+// Reserve equal clearance on both sides, independent of the number of items.
+function cartLimit(width: number) {
+  return Math.min(140, Math.floor(width * 0.28));
+}
+
 export function HeaderCart() {
   useCampaign();
   const items = useCartStore(s => s.items);
@@ -32,24 +36,27 @@ export function HeaderCart() {
   const selected = usePathname() === "/cart";
   const dark = useIOS().blurTint === "dark";
   const tint = selected ? "#fff" : dark ? "#e6ceff" : "#7a20ee";
-  const narrow = useWindowDimensions().width < 365;
+  const { width } = useWindowDimensions();
+  const narrow = width < 365;
+  const priceWidth = cartLimit(width) - (narrow ? 43 : 49);
+  const fontSize = Math.min(narrow ? 13 : 15, priceWidth / (sum.replace(/\s/g, "").length * 0.7 + 0.62));
   return <Pressable testID="header-cart" accessibilityRole="button"
     accessibilityLabel={`Корзина, товаров: ${count}, сумма: ${sum}`} accessibilityState={{ selected }}
     onPress={() => { if (!selected) { tap(); router.navigate("/cart"); } }}
-    style={[styles.button, styles.cart, { paddingHorizontal: narrow ? 8 : 12, backgroundColor: selected ? "#7925d6" : dark ? "#402655" : "#fff" }]}>
+    style={[styles.button, styles.cart, { paddingHorizontal: narrow ? 6 : 8, backgroundColor: selected ? "#7925d6" : dark ? "#402655" : "#fff" }]}>
     <View>
-      <Ionicons name="bag-handle-outline" size={23} color={tint} />
+      <Ionicons name="bag-handle-outline" size={narrow ? 20 : 22} color={tint} />
       <Count value={count} />
     </View>
     <Text maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}
-      style={{ fontSize: narrow ? 13 : 15, fontWeight: "800", color: tint, maxWidth: narrow ? 76 : 105 }}>{sum}</Text>
+      style={{ fontSize, fontWeight: "800", color: tint, maxWidth: priceWidth }}>{sum}</Text>
   </Pressable>;
 }
 
 export function ShopHeader() {
-  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const dark = useIOS().blurTint === "dark";
-  const [space, setSpace] = useState(118);
+  const space = width - 2 * (cartLimit(width) + 15);
   const button = [styles.button, { backgroundColor: dark ? "#402655" : "#fff" }];
   const customer = useAuth((s) => s.customer);
   const [chatUnread, setChatUnread] = useState(false);
@@ -69,16 +76,13 @@ export function ShopHeader() {
   );
 
   return (
-    <View testID="shop-header" style={[styles.row, { paddingTop: insets.top + 14 }]}>
+    <View testID="shop-header" style={styles.row}>
       <Pressable accessibilityRole="button" accessibilityLabel={unread ? "Уведомления: есть новые сообщения" : "Уведомления"}
-        onPress={() => { tap(); router.push(customer ? "/notifications" : "/login"); }} style={button}>
+        onPress={() => { tap(); router.push(customer ? "/notifications" : "/login"); }} style={[...button, { position: "absolute", left: 0, top: 14 }]}>
         <Ionicons name="notifications-outline" size={23} color={dark ? "#e7d9ff" : "#7925d6"} />
         {unread ? <View style={{ position: "absolute", right: 8, top: 8 }}><Count value={notifUnread || 1} /></View> : null}
       </Pressable>
-      <View style={{ flex: 1, minWidth: 0 }} onLayout={e => setSpace(e.nativeEvent.layout.width)}>
-        <Wordmark size={Math.max(8, Math.min(20, space / 9.2))} anchor winter={false} light={dark} />
-      </View>
-      <HeaderCart />
+      <Wordmark size={Math.max(8, Math.min(20, space / 9.2))} anchor winter={false} light={dark} />
     </View>
   );
 }
@@ -86,13 +90,16 @@ export function ShopHeader() {
 export function BrandHeader({ title }: { title: string }) {
   const c = useIOS();
   const desktop = useDesktop();
-  return <Text style={[iosText.largeTitle, { color: c.label, marginTop: desktop ? 24 : 4, marginBottom: 14 }]} accessibilityRole="header">{title}</Text>;
+  return <>
+    {!desktop && <ShopHeader />}
+    <Text style={[iosText.largeTitle, { color: c.label, marginTop: desktop ? 24 : 4, marginBottom: 14 }]} accessibilityRole="header">{title}</Text>
+  </>;
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingBottom: 8 },
+  row: { alignItems: "center", justifyContent: "center", height: 66, paddingTop: 6 },
   button: { width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: 24, boxShadow: "0 4px 14px rgba(114,44,221,0.12)" },
-  cart: { width: "auto", flexDirection: "row", gap: 12 },
+  cart: { width: "auto", flexDirection: "row", gap: 11 },
   badge: { position: "absolute", right: -9, top: -7, minWidth: 18, height: 18, paddingHorizontal: 3, borderRadius: 10, backgroundColor: "#e92785", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#fff" },
   digits: { fontSize: 10, fontWeight: "800", color: "white" },
 });
