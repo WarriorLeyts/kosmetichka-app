@@ -65,7 +65,7 @@ function layout({ kind, columns = 2, more }: SkeletonProps): ReactNode {
     case "count": return bar("75%", 15, 7);
     case "catalog": return grid(columns, repeat(columns * (more ? 1 : 2), product));
     case "strip": return <Box variant="strip">{repeat(6, product)}</Box>;
-    case "brands": return card(repeat(6, i => <Box variant="row">{bar(22,22,7)}{bar(i % 2 ? "48%" : "66%")}{bar(28,12)}</Box>));
+    case "brands": return grid(columns, repeat(columns * 4, () => bar("100%", 96, 14)));
     case "chat": return repeat(4, i => <Box style={{ width: i % 2 ? "59%" : "74%", alignSelf: i % 2 ? "flex-end" : "flex-start" }}>{card(lines(i))}</Box>);
     case "form": return card(repeat(4, i => <>{bar(i % 2 ? "31%" : "45%", 12)}{bar("100%", 48, 16)}</>));
     case "order": return <>{order(0)}{bar("49%", 21)}{repeat(3, i => card(row(i, 68)))}</>;

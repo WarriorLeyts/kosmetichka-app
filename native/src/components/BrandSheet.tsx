@@ -1,3 +1,4 @@
+import { FitText } from "./FitText";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { Skeleton } from "@/components/Skeleton";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
@@ -20,7 +21,7 @@ import { Image } from "expo-image";
 import { api } from "@/api";
 import { brandLogo } from "@/brandLogos";
 import { useIOS } from "@/ios";
-import { GradientButton } from "@/components/iosui/Buttons";
+import { FilterActions } from "./FilterActions";
 import { ClearX } from "@/components/ClearX";
 import { tap } from "@/components/ui";
 import { plural } from "@/format";
@@ -46,8 +47,8 @@ const latin = (s: string) => [...s].map((ch) => TR[ch] ?? ch).join("");
 /**
  * «Бренд» in the catalogue: the brands of what the search / filters found, as cards with the brand's
  * logo (or its name set as a wordmark), the number of products, ticks (several at once), a search over
- * them, «Сбросить» and «Показать N товаров». A computer: a window with 3 columns; a phone: a sheet
- * from the bottom with 2 columns, the buttons pinned above the safe area and the keyboard.
+ * them, «Сбросить» and «Показать товары». A computer: a window with 5 columns; a phone: a sheet
+ * from the bottom with 3 columns, the buttons pinned above the safe area and the keyboard.
  */
 export function BrandSheet({ open, onClose, store, collection }: { open: boolean; onClose: () => void; store: Store; collection?: "angiopharm" }) {
   const c = useIOS();
@@ -104,7 +105,6 @@ export function BrandSheet({ open, onClose, store, collection }: { open: boolean
     return [...hit.filter((b) => firstAtOpen.includes(b.guid)), ...hit.filter((b) => !firstAtOpen.includes(b.guid))];
   }, [brands, q, firstAtOpen]);
   const pickedSet = useMemo(() => new Set(picked), [picked]);
-  const found = useMemo(() => (brands ?? []).filter((b) => pickedSet.has(b.guid)).reduce((n, b) => n + b.count, 0), [brands, pickedSet]);
 
   const toggle = useCallback((g: string) => {
     tap();
@@ -117,13 +117,13 @@ export function BrandSheet({ open, onClose, store, collection }: { open: boolean
     if (!same) s.set({ brandGuids: picked });
   };
 
-  // the grid: 3 columns in the window, 2 on a phone
-  const columns = wide ? 3 : 2;
-  const gap = wide ? 12 : 10;
-  const pad = wide ? 24 : 16;
+  // the grid: compact tiles, retaining logos, labels and counts
+  const columns = wide ? 5 : 3;
+  const gap = wide ? 10 : 7;
+  const pad = wide ? 24 : 12;
   const boxW = wide ? Math.min(780, width - 48) : width;
   const cardW = Math.floor((boxW - pad * 2 - gap * (columns - 1)) / columns);
-  const cardH = wide ? 138 : 128;
+  const cardH = wide ? 110 : 96;
 
   const renderItem = useCallback(
     ({ item, index }: { item: Facet; index: number }) => (
@@ -173,7 +173,7 @@ export function BrandSheet({ open, onClose, store, collection }: { open: boolean
 
   const body =
     brands === null && !error ? (
-      <Skeleton kind="brands" />
+      <Skeleton kind="brands" columns={columns} />
     ) : error ? (
       <View style={styles.state}>
         <Ionicons name="cloud-offline-outline" size={30} color={c.secondary} />
@@ -211,26 +211,7 @@ export function BrandSheet({ open, onClose, store, collection }: { open: boolean
         { paddingHorizontal: pad, paddingBottom: wide ? 18 : Math.max(insets.bottom, 12), borderTopColor: dark ? "rgba(200,160,255,0.14)" : "#EFE9F7", backgroundColor: wide ? c.cell : c.bg },
       ]}
     >
-      <Pressable
-        onPress={() => { tap(); setPicked([]); }}
-        disabled={picked.length === 0}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: picked.length === 0 }}
-        style={({ pressed }) => [styles.reset, width < 360 && { paddingHorizontal: 14 }, { borderColor: dark ? "rgba(200,160,255,0.35)" : "#DCCDF6", opacity: picked.length === 0 ? 0.45 : pressed ? 0.7 : 1 }]}
-      >
-        <Text style={styles.resetText}>{width < 360 ? "Сброс" : "Сбросить"}</Text>
-      </Pressable>
-      <GradientButton
-        style={{ flex: 1 }}
-        title={
-          picked.length === 0
-            ? "Показать товары"
-            : width < 360
-              ? `Показать · ${found.toLocaleString("ru-RU")}`
-              : `Показать ${found.toLocaleString("ru-RU")} ${plural(found, "товар", "товара", "товаров")}`
-        }
-        onPress={apply}
-      />
+      <FilterActions apply={apply} reset={() => setPicked([])} disabled={picked.length === 0} />
     </View>
   );
 
@@ -317,11 +298,11 @@ const BrandCard = memo(function BrandCard({
       <View style={[styles.check, on ? styles.checkOn : { borderColor: dark ? "rgba(200,160,255,0.45)" : "#CDBFE6", backgroundColor: dark ? "transparent" : "#fff" }]}>
         {on ? <Ionicons name="checkmark" size={14} color="#fff" /> : null}
       </View>
-      <View style={[styles.logoBox, { width: wide ? 96 : 88, height: wide ? 52 : 46, backgroundColor: dark ? "#FFFFFF" : "transparent", borderRadius: 10 }]}>
+      <View style={[styles.logoBox, { width: "90%", height: wide ? 42 : 34, backgroundColor: dark ? "#FFFFFF" : "transparent", borderRadius: 10 }]}>
         {logo ? (
           <Image
             source={{ uri: logo }}
-            style={{ width: wide ? 86 : 78, height: wide ? 44 : 38 }}
+            style={{ width: "94%", height: wide ? 38 : 32 }}
             contentFit="contain"
             transition={120}
             cachePolicy="memory-disk"
@@ -333,12 +314,12 @@ const BrandCard = memo(function BrandCard({
           </Text>
         )}
       </View>
-      <Text style={[styles.name, { color: dark ? "#FAF7FD" : "#1C1326" }]} numberOfLines={1}>
+      <FitText minimumFontScale={0.78} style={[styles.name, { color: dark ? "#FAF7FD" : "#1C1326" }]} >
         {brand.name}
-      </Text>
-      <Text style={[styles.count, { color: dark ? "#C3AECF" : "#8A7F99" }]} numberOfLines={1}>
+      </FitText>
+      <FitText minimumFontScale={0.78} style={[styles.count, { color: dark ? "#C3AECF" : "#8A7F99" }]} >
         {count}
-      </Text>
+      </FitText>
     </Pressable>
   );
 });
@@ -356,17 +337,15 @@ const styles = themed(() => ({
   close: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   search: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 14, paddingLeft: 14, paddingRight: 6 },
   input: { flex: 1, minWidth: 0, fontSize: 16, height: "100%" },
-  card: { borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 10, paddingTop: 12, paddingBottom: 10 },
-  check: { position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: 7, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  card: { borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, paddingTop: 16, paddingBottom: 4 },
+  check: { position: "absolute", top: 4, right: 4, width: 16, height: 16, borderRadius: 5, zIndex: 2, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   checkOn: { backgroundColor: colors.brand, borderColor: colors.brand },
-  logoBox: { alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  logoBox: { alignItems: "center", justifyContent: "center", marginBottom: 4 },
   wordmark: { fontSize: 13, fontWeight: "800", letterSpacing: 1.2, textAlign: "center", paddingHorizontal: 4 },
-  name: { fontSize: 14, fontWeight: "600", maxWidth: "100%" },
-  count: { fontSize: 12.5, marginTop: 2 },
+  name: { fontSize: 11, fontWeight: "600", maxWidth: "100%" },
+  count: { fontSize: 10.5, marginTop: 2 },
   state: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 30, paddingBottom: 30 },
   stateTitle: { fontSize: 17, fontWeight: "700" },
   stateText: { fontSize: 14.5, textAlign: "center" },
   foot: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 12, borderTopWidth: 1 },
-  reset: { height: 52, paddingHorizontal: 20, borderRadius: 26, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  resetText: { color: colors.brand, fontSize: 16, fontWeight: "600" },
 }));

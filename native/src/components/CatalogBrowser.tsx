@@ -15,7 +15,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BRAND_PINK, BRAND_VIOLET } from "@/components/Wordmark";
 import { ApiError, api, imageUrl } from "@/api";
 import { Image } from "expo-image";
-import { SORT_LABELS, useCatalogStore, type Sort } from "@/store/catalog";
+import { useCatalogStore } from "@/store/catalog";
 import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
@@ -25,13 +25,11 @@ import { CatalogCard } from "@/components/CatalogCard";
 import { ClearX } from "@/components/ClearX";
 import { TitleBar } from "@/components/iosui/TitleBar";
 import { useTabBarSpace } from "@/components/TabBar";
-import { Sheet, SheetOptions } from "@/components/iosui/Sheet";
+import { CatalogSort } from "./CatalogSort";
 import { CategoryDrawer } from "@/components/CategoryDrawer";
 import { BrandSheet } from "@/components/BrandSheet";
-import { BrandButton } from "@/components/BrandButton";
 import { DESKTOP_SIDEBAR_W, DesktopCategories } from "@/components/DesktopCategories";
 import { Empty, ErrorView, tap } from "@/components/ui";
-import { plural } from "@/format";
 import { useAddToCart } from "@/useAddToCart";
 import { SUB_FILTERS } from "@/subFilters";
 import type { Product } from "@/types";
@@ -40,7 +38,6 @@ import { saleFirst, useLivePromo } from "@/promo";
 import { colors, themed } from "@/theme";
 
 const EMPTY: Product[] = [];
-const SORT_OPTIONS = (Object.keys(SORT_LABELS) as Sort[]).map((v) => ({ value: v, label: SORT_LABELS[v] }));
 
 /** Search field with its own state: typing re-renders only this field, not the whole catalog. */
 function SearchInput() {
@@ -140,7 +137,6 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const addToCart = useAddToCart();
 
   const [products, setProducts] = useState<Product[]>([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -148,7 +144,6 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const [replacing, setReplacing] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [sortOpen, setSortOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   useEffect(() => {
     if (!showAllCategories || pick || collection) return;
@@ -211,13 +206,12 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
         // warm the image cache for the cards that are about to scroll in
         Image.prefetch(r.products.map((p) => imageUrl(p.images?.[0]?.path, 480)).filter((u): u is string => !!u), "disk").catch(() => {});
         setProducts((prev) => (mode === "append" ? [...prev, ...r.products.filter((p) => !prev.some((x) => x.id === p.id))] : r.products));
-        setTotal(r.total);
         setPage(nextPage);
         setHasMore(r.hasMore);
       } catch (e) {
         if (id === reqId.current) {
           setError(e instanceof Error ? e.message : "Ошибка");
-          if (collection && e instanceof ApiError && [401, 403].includes(e.status)) { setProducts([]); setTotal(0); setHasMore(false); }
+          if (collection && e instanceof ApiError && [401, 403].includes(e.status)) { setProducts([]); setHasMore(false); }
         }
       } finally {
         if (id === reqId.current) {
@@ -314,16 +308,10 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   // the filters badge: not the sort, not the brands (they show on «Бренд · N»)
   const filterCount = f.activeFilterCount() - (f.sort !== "popularity" ? 1 : 0) - f.brandGuids.length;
   const selectedCat = f.categories.find((x) => x.guid === f.categoryGuid);
-  // the chosen brands with their names (their logos on «Бренд»)
-  const selectedBrands = useMemo(
-    () => f.brandGuids.map((g) => f.brands.find((b) => b.guid === g)).filter((b): b is NonNullable<typeof b> => !!b),
-    [f.brandGuids, f.brands]
-  );
   const types = f.categoryGuid ? SUB_FILTERS[f.categoryGuid] : undefined;
   const dark = c.blurTint === "dark";
-  // a phone: the count, «Бренд», filters and sort in one row — the sort shows only its icon
-  const narrow = !desktop && width < 440;
 
+  const toolSize = width < 360 ? 11 : width < 440 ? 13 : 15;
   const header = (
     <View>
       {pick ? (
@@ -380,47 +368,22 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
       ) : null}
 
       {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
-      {/* count + filters + sort */}
       <View style={styles.controls}>
-        {busy ? (
-          <View style={{ flex: 1, minWidth: 0 }}><Skeleton kind="count" /></View>
-        ) : (
-          <Text style={[styles.count, { color: c.secondary }]} numberOfLines={1}>
-            {`${total.toLocaleString("ru-RU")} ${plural(total, "товар", "товара", "товаров")}`}
-          </Text>
-        )}
-        <BrandButton brands={selectedBrands} count={f.brandGuids.length} onPress={() => setBrandOpen(true)} max={narrow ? 1 : 2} />
-        <Pressable
-          onPress={() => { tap(); router.push(`/filters${routeSuffix}`); }}
-          accessibilityRole="button"
-          accessibilityLabel={filterCount > 0 ? `Фильтры, выбрано ${filterCount}` : "Фильтры"}
-          style={[styles.filterBtn, { backgroundColor: c.blurTint === "dark" ? "#2B193D" : "rgba(118,118,128,0.12)" }]}
-        >
-          <Ionicons name="options-outline" size={19} color={c.label} />
-          {filterCount > 0 ? (
-            <View style={styles.filterBadge}>
-              <Text style={styles.filterBadgeText}>{filterCount}</Text>
-            </View>
-          ) : null}
+        <Pressable onPress={() => setBrandOpen(true)} accessibilityRole="button"
+          accessibilityLabel={f.brandGuids.length ? `Бренды, выбрано ${f.brandGuids.length}` : "Бренды"}
+          style={[styles.tool, { backgroundColor: c.cell }]}>
+          <Text style={{ fontSize: toolSize, color: c.label }}>Бренды</Text>
+          <Ionicons name="chevron-down" size={14} color={colors.brand} />
+          {!!f.brandGuids.length && <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{f.brandGuids.length}</Text></View>}
         </Pressable>
-        <Pressable
-          onPress={() => { tap(); setSortOpen(true); }}
-          accessibilityRole="button"
-          accessibilityLabel={`Сортировка: ${SORT_LABELS[f.sort]}`}
-          style={[styles.sortBtn, narrow && styles.sortBtnIcon, { backgroundColor: c.cell }]}
-        >
-          {narrow ? (
-            <>
-              <Ionicons name="swap-vertical" size={19} color={c.label} />
-              {f.sort !== "popularity" ? <View style={styles.sortDot} /> : null}
-            </>
-          ) : (
-            <>
-              <Text style={[styles.sortText, { color: c.label }]} numberOfLines={1}>{SORT_LABELS[f.sort]}</Text>
-              <Ionicons name="chevron-down" size={16} color={c.label} />
-            </>
-          )}
+        <Pressable onPress={() => { tap(); router.push(`/filters${routeSuffix}`); }}
+          accessibilityRole="button" accessibilityLabel={filterCount > 0 ? `Фильтры, выбрано ${filterCount}` : "Фильтры"}
+          style={[styles.tool, { backgroundColor: c.cell }]}>
+          <Ionicons name="options-outline" size={15} color={colors.brand} />
+          <Text style={{ fontSize: toolSize, color: c.label }}>Фильтры</Text>
+          {filterCount > 0 && <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{filterCount}</Text></View>}
         </Pressable>
+        <CatalogSort value={f.sort} onChange={sort => f.set({ sort })} />
       </View>
 
       {/* quick filters from the admin panel («Новинки», «Со скидкой»…) as chips */}
@@ -580,16 +543,6 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           <Ionicons name="arrow-up" size={24} color="#fff" />
         </Pressable>
       ) : null}
-      <Sheet open={sortOpen} onClose={() => setSortOpen(false)} title="Сортировка">
-        <SheetOptions
-          options={SORT_OPTIONS}
-          value={f.sort}
-          onSelect={(v) => {
-            setSortOpen(false);
-            if (v !== f.sort) f.set({ sort: v });
-          }}
-        />
-      </Sheet>
       <BrandSheet collection={collection} open={brandOpen} onClose={() => setBrandOpen(false)} store={store} />
       <CategoryDrawer
         open={catOpen}
@@ -630,9 +583,8 @@ const styles = themed(() => ({
   categoryButton: { flexShrink: 0, width: 52, height: 52, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   scannerButton: { flexShrink: 0, width: 52, height: 52, borderRadius: 18 },
   scan: { flexShrink: 0, width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(169,59,242,0.32)" },
-  controls: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 5, marginTop: 14, marginBottom: 8 },
-  count: { flex: 1, minWidth: 0, fontSize: 15 },
-  filterBtn: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  controls: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 5, marginTop: 12, marginBottom: 8, maxWidth: 600 },
+  tool: { flex: 1, height: 42, borderRadius: 21, flexDirection: "row", gap: 4, alignItems: "center", justifyContent: "center", boxShadow: "0 2px 9px rgba(57,29,103,0.07)" },
   filterBadge: {
     position: "absolute",
     top: -3,
@@ -646,21 +598,6 @@ const styles = themed(() => ({
     paddingHorizontal: 4,
   },
   filterBadgeText: { color: "#fff", fontSize: 11, fontWeight: "700" },
-  sortBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    height: 38,
-    borderRadius: 19,
-    paddingHorizontal: 14,
-    maxWidth: "52%",
-    boxShadow: "0 1px 6px rgba(0,0,0,0.07)",
-  },
-  sortText: { fontSize: 15, flexShrink: 1 },
-  sortBtnIcon: { width: 38, paddingHorizontal: 0, justifyContent: "center" },
-  sortDot: { position: "absolute", top: 2, right: 2, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.brand },
-  brandBtn: { flexDirection: "row", alignItems: "center", gap: 5, height: 38, borderRadius: 19, paddingHorizontal: 13, flexShrink: 0, boxShadow: "0 1px 6px rgba(0,0,0,0.07)" },
-  brandBtnOn: { backgroundColor: colors.brand },
   catChip: {
     flexDirection: "row",
     alignItems: "center",

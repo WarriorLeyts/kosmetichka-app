@@ -1,15 +1,42 @@
-import { useState } from "react";
+import { CatalogSort } from "@/components/CatalogSort";
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { useReduceMotion } from "@/useReduceMotion";
+import { useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
-import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { ScrollView, StyleSheet, Animated, Text, TextInput, View } from "react-native";
 import { router } from "@/router";
 import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, radius, themed, useTheme } from "@/theme";
-import { SORT_LABELS, catalogStoreByName, type Quick, type Sort } from "@/store/catalog";
-import { Button, tap } from "@/components/ui";
+import { colors, radius, themed } from "@/theme";
+import { catalogStoreByName, type Quick, type Sort } from "@/store/catalog";
+import { FilterActions } from "@/components/FilterActions";
+import { tap } from "@/components/ui";
 import { CategoryDrawer } from "@/components/CategoryDrawer";
 
+
+function FilterToggle({ label, value, change, first }: {
+  label: string; value: boolean; change: (next: boolean) => void; first?: boolean;
+}) {
+  const progress = useAnimatedValue(value ? 1 : 0);
+  const reduce = useReduceMotion();
+  useEffect(() => {
+    const animation = Animated.timing(progress, { toValue: value ? 1 : 0, duration: reduce ? 0 : 220, useNativeDriver: true });
+    animation.start();
+    return () => animation.stop();
+  }, [value, reduce, progress]);
+  return (
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }}
+      onPress={() => { tap(); change(!value); }} style={[styles.row, !first && styles.sep]}>
+      <Text style={styles.rowText}>{label}</Text>
+      <View style={{ width: 53, height: 28, padding: 3, borderRadius: 14, backgroundColor: colors.border }}>
+        <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: 14, backgroundColor: "#8628fa", opacity: progress }]} />
+        <Animated.View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#fff",
+          boxShadow: "0 1px 5px rgba(52,35,79,0.2)", transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 25] }) }] }} />
+      </View>
+    </Pressable>
+  );
+}
 
 export default function Filters() {
   const insets = useSafeAreaInsets();
@@ -61,7 +88,6 @@ export default function Filters() {
             accessibilityLabel="Цена от"
             style={styles.price}
           />
-          <Text style={styles.dash}>—</Text>
           <TextInput
             value={to}
             onChangeText={(t) => setTo(t.replace(/\D/g, "").slice(0, 7))}
@@ -74,39 +100,17 @@ export default function Filters() {
           />
         </View>
 
-        <Text style={styles.h}>Сортировка</Text>
+        <Text style={styles.h}>Показывать</Text>
         <View style={styles.box}>
-          {(Object.keys(SORT_LABELS) as Sort[]).map((k, i) => (
-            <Pressable key={k} onPress={() => { tap(); setSort(k); }} style={[styles.row, i > 0 && styles.sep]}>
-              <Text style={styles.rowText}>{SORT_LABELS[k]}</Text>
-              {sort === k && <Ionicons name="checkmark" size={20} color={colors.pink} />}
-            </Pressable>
+          <FilterToggle first label="Только в наличии" value={onlyStock} change={setOnlyStock} />
+          {QUICK.map(q => (
+            <FilterToggle key={q.key} label={q.label} value={quick.includes(q.key)}
+              change={on => setQuick(prev => on
+                ? [...prev.filter(key => !(key === "new" && q.key === "back") && !(key === "back" && q.key === "new")), q.key]
+                : prev.filter(key => key !== q.key))} />
           ))}
         </View>
-
-        <Text style={styles.h}>Показать</Text>
-        <View style={styles.box}>
-          <View style={styles.row}>
-            <Text style={styles.rowText}>Только в наличии</Text>
-            <Switch value={onlyStock} onValueChange={setOnlyStock} accessibilityLabel="Только в наличии" trackColor={{ true: colors.pink, false: colors.border }} thumbColor="#fff" />
-          </View>
-          {QUICK.map((q) => {
-            const on = quick.includes(q.key);
-            return (
-              <View key={q.key} style={[styles.row, styles.sep]}>
-                <Text style={styles.rowText}>{q.label}</Text>
-                <Switch
-                  value={on}
-                  accessibilityLabel={q.label}
-                  onValueChange={(v) => setQuick(v ? [...quick, q.key] : quick.filter((x) => x !== q.key))}
-                  trackColor={{ true: colors.pink, false: colors.border }}
-                  thumbColor="#fff"
-                />
-              </View>
-            );
-          })}
-        </View>
-
+        <CatalogSort summary value={sort} onChange={setSort} />
       </ScrollView>
 
       <CategoryDrawer
@@ -118,31 +122,25 @@ export default function Filters() {
       />
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Button
-          title="Сбросить"
-          variant="outline"
-          style={{ flex: 1 }}
-          onPress={() => {
-            setSort("popularity");
-            setOnlyStock(false);
-            setQuick([]);
-            setCategory(null);
-            setFrom("");
-            setTo("");
-          }}
-        />
-        <Button title="Показать" style={{ flex: 2 }} onPress={apply} />
+        <FilterActions apply={apply} reset={() => {
+          setSort("popularity");
+          setOnlyStock(false);
+          setQuick([]);
+          setCategory(null);
+          setFrom("");
+          setTo("");
+        }} />
       </View>
     </View>
   );
 }
 
 const styles = themed(() => ({
-  h: { fontSize: 13, fontWeight: "800", color: colors.muted, textTransform: "uppercase", marginTop: 18, marginBottom: 8, marginLeft: 4 },
+  h: { fontSize: 15, fontWeight: "700", color: colors.text, marginTop: 18, marginBottom: 8, marginLeft: 4 },
   box: { backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: "hidden" },
   row: { minHeight: 52, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sep: { borderTopWidth: 1, borderTopColor: colors.soft },
-  rowText: { fontSize: 15, color: colors.text, fontWeight: "600", flex: 1, marginRight: 8 },
+  rowText: { fontSize: 15, color: colors.text, fontWeight: "400", flex: 1, marginRight: 8 },
   priceRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   price: {
     flex: 1, flexBasis: 0, minWidth: 0, height: 52, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border,
