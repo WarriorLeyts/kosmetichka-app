@@ -10,20 +10,20 @@ const LABELS: Record<string, Label> = {
 };
 
 /** Soft status pills on a photo; promotions may accompany one arrival status. */
-export function ProductLabels({ labels, big = false, inline = false, promotion = false, reserveFavorite = true }: {
-  labels?: string[] | null; big?: boolean; inline?: boolean; promotion?: boolean; reserveFavorite?: boolean;
+export function ProductLabels({ labels, big = false, inline = false, promotion = false, reserveFavorite = true, compact = false }: {
+  labels?: string[] | null; big?: boolean; inline?: boolean; promotion?: boolean; reserveFavorite?: boolean; compact?: boolean;
 }) {
   const list = [...new Set([...(promotion ? ["promotion"] : []), ...(labels ?? [])])]
     .filter((key) => LABELS[key] && !(key === "back" && labels?.includes("new")));
   if (!list.length) return null;
   return (
-    <View style={[styles.wrap, { right: reserveFavorite ? 40 : 8 }, big && { top: 12, left: 12 }, inline && { position: "relative", top: 0, left: 0, right: undefined, marginTop: 10 }]} pointerEvents="none">
+    <View style={[styles.wrap, { right: reserveFavorite ? 40 : 8 }, compact && { top: 1, left: 0, gap: 2 }, big && { top: 12, left: 12 }, inline && { position: "relative", top: 0, left: 0, right: undefined, marginTop: 10 }]} pointerEvents="none">
       {list.map((key) => {
         const label = LABELS[key];
         return (
-          <View key={key} style={[styles.pill, { backgroundColor: label.background, borderColor: label.border }, big && { paddingHorizontal: 10, paddingVertical: 5 }]}>
-            <Ionicons name={label.icon} size={big ? 14 : 12} color={label.color} accessible={false} />
-            <Text style={[styles.text, { color: label.color }, big && { fontSize: 13 }]}>{label.text}</Text>
+          <View key={key} style={[styles.pill, { backgroundColor: label.background, borderColor: label.border }, compact && { paddingHorizontal: 6, paddingVertical: 3, borderWidth: 0 }, big && { paddingHorizontal: 10, paddingVertical: 5 }]}>
+            {!compact && <Ionicons name={label.icon} size={big ? 14 : 12} color={label.color} accessible={false} />}
+            <Text style={[styles.text, { color: label.color }, compact && { fontSize: 10 }, big && { fontSize: 13 }]}>{label.text}</Text>
           </View>
         );
       })}

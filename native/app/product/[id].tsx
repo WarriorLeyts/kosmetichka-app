@@ -1,3 +1,5 @@
+import { CardRetailPrices } from "@/components/CardRetailPrices";
+import { sharedPromoPrice } from "@/cardCaption";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { increaseCart, useCartFlight } from "@/components/CartFlight";
 import { HeaderCart, shopWordmarkSize } from "@/components/iosui/BrandHeader";
@@ -31,7 +33,7 @@ import { useAuth } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
 import { useWaitlistStore } from "@/store/waitlist";
-import { effectivePriceType } from "@/pricing";
+import { effectivePriceType, promotionalPrice, resolveCustomerPriceType } from "@/pricing";
 import { priceRows } from "@/components/Price";
 import { WholesalePriceComparison } from "@/components/WholesalePriceComparison";
 import { CatalogCard } from "@/components/CatalogCard";
@@ -341,6 +343,10 @@ export default function ProductScreen() {
   const tierRows = priceRows(product, customer, active);
   const retailPromotion = retailPricePromotion(product, customer);
   const rows = tierRows;
+  const priceRole = resolveCustomerPriceType(customer);
+  const retailView = priceRole === "retail" || priceRole === "discount" || priceRole === "guest";
+  const shockPrice = retailView && (promotionalPrice(product, "retail") !== null || promotionalPrice(product, "discount") !== null);
+  const sharedPrice = retailView && sharedPromoPrice(shockPrice || !!product.labels?.includes("promotion"), rows[0].value, rows[1].value);
   const volume = volumeOf(product.name);
   const shownQty = inCart > 0 ? inCart : qty;
 
@@ -407,6 +413,8 @@ export default function ProductScreen() {
           {/* prices — existing pricing rules */}
           {customer?.priceType === "wholesale" || customer?.priceType === "big_wholesale" ? (
             <WholesalePriceComparison product={product} customer={customer} large dark={dark} includeRetail />
+          ) : sharedPrice ? (
+            <CardRetailPrices retail={rows[0].value} card={rows[1].value} shared small={false} />
           ) : retailPromotion ? (
             <RetailPriceComparison promotion={retailPromotion} large dark={dark} />
           ) : (
@@ -414,7 +422,7 @@ export default function ProductScreen() {
             {rows.map((r, i) => (
               <View key={r.label} style={[styles.priceCol, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: "rgba(139,61,255,0.18)" }]}>
                 <Text numberOfLines={1} style={{ fontSize: 13, color: r.color ?? PRICE_COLORS[i] ?? "#6B5A7B" }}>
-                  {r.label}
+                  {r.label === "Скидка по карте" ? "По карте" : r.label}
                 </Text>
                 {r.pending ? <Text style={{ fontSize: 12, lineHeight: 16, fontWeight: "700", textAlign: "center", color: r.color ?? "#8b3dff" }}>Цена не установлена</Text> : <FitText minimumFontScale={0.6} style={{ fontSize: rows.length >= 4 ? 17 : rows.length >= 3 ? 20 : 22, fontWeight: "700", color: r.color ?? PRICE_COLORS[i] ?? "#2A1A3A" }}>
                   {money(r.value)}
@@ -495,7 +503,7 @@ export default function ProductScreen() {
   const fullText = composeDescription(product);
   const descriptionBlock = (
     <>
-          <ProductLabels promotion={wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion} labels={product.labels} inline />
+          <ProductLabels promotion={shockPrice || wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion} labels={product.labels} inline />
           {/* description right on the page */}
           {fullText ? (
             <View style={{ marginTop: 18 }}>
