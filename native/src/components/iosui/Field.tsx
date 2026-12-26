@@ -7,10 +7,10 @@ import { useIOS } from "../../ios";
 import { useReduceMotion } from "../../useReduceMotion";
 import { colors } from "@/theme";
 
-type Props = TextInputProps & { label: string; error?: string; password?: boolean };
+type Props = TextInputProps & { label: string; error?: string; rounded?: boolean; password?: boolean };
 
 /** iOS form field: label above, soft field, smooth violet focus ring, error under the field, eye toggle for passwords. */
-export const IOSField = forwardRef<TextInput, Props>(function IOSField({ label, error, password, style, onFocus, onBlur, multiline, ...rest }, ref) {
+export const IOSField = forwardRef<TextInput, Props>(function IOSField({ label, error, rounded, password, style, onFocus, onBlur, multiline, ...rest }, ref) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
   const reduce = useReduceMotion();
@@ -36,6 +36,7 @@ export const IOSField = forwardRef<TextInput, Props>(function IOSField({ label, 
           styles.box,
           multiline && { minHeight: 96, alignItems: "flex-start" },
           { borderColor, backgroundColor: dark ? "#2B193D" : "#F8F7FB" },
+          rounded && { borderRadius: 27, backgroundColor: dark ? "#1a053849" : "#f6effcc9" },
         ]}
       >
         <TextInput

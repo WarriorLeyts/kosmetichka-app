@@ -2,7 +2,7 @@ import { useAnimatedValue } from "@/useAnimatedValue";
 import { loadProofDraft, saveProofDraft } from "@/proofs/storage";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
-import { Alert, Animated, Platform, StyleSheet, Text, View } from "react-native";
+import { Alert, Animated, StyleSheet, Text, View } from "react-native";
 import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { RegistrationFrame } from "@/components/auth/RegistrationFrame";
@@ -229,7 +229,7 @@ export default function Register() {
     }
   };
 
-  const panel = Platform.OS === "web" ? [styles.panel, { borderRadius: 30, backgroundColor: dark ? "rgba(42,22,57,0.84)" : "rgba(255,255,255,0.76)", borderWidth: 1, borderColor: dark ? "#ffffff30" : "#ffffff" }] : [styles.panel, { backgroundColor: c.cell }, !dark && styles.shadow];
+  const panel = [styles.panel, { borderRadius: 30, backgroundColor: dark ? "rgba(42,22,57,0.84)" : "rgba(255,255,255,0.76)", borderWidth: 1, borderColor: dark ? "#ffffff30" : "#ffffff" }];
 
   return (
     <RegistrationFrame
@@ -244,11 +244,11 @@ export default function Register() {
           ) : null}
 
           <View style={[panel, { marginTop: 16 }]}>
-            <IOSField label="Имя" placeholder="Имя и фамилия" value={f.name} onChangeText={upd("name")} autoComplete="name" error={errors.name} />
+            <IOSField rounded label="Имя" placeholder="Имя и фамилия" value={f.name} onChangeText={upd("name")} autoComplete="name" error={errors.name} />
             {wholesale ? (
               <Appear>
-                <IOSField label="Компания" placeholder="ООО «Название» или ИП" value={f.companyName} onChangeText={upd("companyName")} />
-                <IOSField
+                <IOSField rounded label="Компания" placeholder="ООО «Название» или ИП" value={f.companyName} onChangeText={upd("companyName")} />
+                <IOSField rounded
                   label="Адрес магазина"
                   placeholder="Город, улица, дом"
                   value={f.address}
@@ -273,7 +273,7 @@ export default function Register() {
                 />
               </Appear>
             ) : null}
-            <IOSField
+            <IOSField rounded
               label="Email"
               placeholder="mail@example.com"
               value={f.email}
@@ -285,7 +285,7 @@ export default function Register() {
               autoComplete="email"
               error={errors.email}
             />
-            <IOSField
+            <IOSField rounded
               label="Пароль"
               placeholder="Минимум 6 символов"
               password
@@ -295,7 +295,7 @@ export default function Register() {
               autoComplete="new-password"
               error={errors.password}
             />
-            <IOSField
+            <IOSField rounded
               label="Телефон"
               placeholder={foreignPhone ? "+995 555 123 456" : "+7 900 000 00 00"}
               value={f.phone}
@@ -345,7 +345,7 @@ export default function Register() {
             <Text style={[styles.sub, { color: c.secondary }]}>{foreignPhone ? "На ваш email будет отправлен код подтверждения" : "На ваш номер будет отправлен код из SMS"}</Text>
             <View style={styles.smsRow}>
               <View style={{ flex: 1 }}>
-                <IOSField
+                <IOSField rounded
                   label={foreignPhone ? "Код из письма" : "Код из SMS"}
                   placeholder={foreignPhone ? "6 цифр из письма" : "Код из SMS"}
                   value={smsCode}
@@ -383,7 +383,7 @@ export default function Register() {
             </View>
             {refSource === "Другое" ? (
               <View style={{ marginTop: 10 }}>
-                <IOSField label="Откуда?" value={refOther} onChangeText={setRefOther} maxLength={100} placeholder="Например, реклама в Telegram" />
+                <IOSField rounded label="Откуда?" value={refOther} onChangeText={setRefOther} maxLength={100} placeholder="Например, реклама в Telegram" />
               </View>
             ) : null}
             <Text style={[styles.h2, { color: c.label, marginTop: 18 }]}>Вы уже заказывали у нас?</Text>
@@ -413,11 +413,11 @@ export default function Register() {
             </View>
             <Text style={[styles.consentText, { color: c.label }]}>
               Согласен с{" "}
-              <Text style={[styles.link, Platform.OS === "web" && dark && { color: "#e4caff" }]} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/privacy`)}>
+              <Text style={[styles.link, dark && { color: "#e4caff" }]} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/privacy`)}>
                 политикой конфиденциальности
               </Text>{" "}
               и{" "}
-              <Text style={[styles.link, Platform.OS === "web" && dark && { color: "#e4caff" }]} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/agreement`)}>
+              <Text style={[styles.link, dark && { color: "#e4caff" }]} onPress={() => WebBrowser.openBrowserAsync(`${BASE_URL}/agreement`)}>
                 пользовательским соглашением
               </Text>
             </Text>
@@ -446,7 +446,6 @@ const styles = StyleSheet.create({
   h2: { fontSize: 20, fontWeight: "700" },
   sub: { fontSize: 15, marginTop: 4, marginBottom: 12 },
   panel: { borderRadius: 22, padding: 16, paddingBottom: 6 },
-  shadow: { boxShadow: "0 4px 18px rgba(80,40,140,0.06)" },
   hint: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 18, padding: 14, marginTop: 12 },
   hintIcon: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: VIOLET, alignItems: "center", justifyContent: "center" },
   hintText: { flex: 1, fontSize: 15, lineHeight: 21 },

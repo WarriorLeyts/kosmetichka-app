@@ -185,7 +185,7 @@ function AppRoot() {
       <RouteHeader key={`dh-${mode}-${accentKey}`} desktop={desktop} />
       <Stack
         key={`${mode}-${accentKey}`}
-        screenLayout={disabled("layout") ? undefined : ({ children, route }) => <PageLayout winterModal={Platform.OS !== "web" && ["login", "filters", "scanner"].includes(route.name)}>{children}</PageLayout>}
+        screenLayout={disabled("layout") ? undefined : ({ children, route }) => <PageLayout winterModal={Platform.OS !== "web" && ["filters", "scanner"].includes(route.name)}>{children}</PageLayout>}
         screenOptions={{
           headerTintColor: colors.text,
           headerTitleStyle: { fontWeight: "800", fontSize: 17 },
@@ -265,13 +265,13 @@ function ThemeFade({ mode }: { mode: string }) {
 }
 
 // Subscribe only the route-specific UI. Changing tabs shouldn't rebuild the root stack.
-function webAuthPage(pathname: string) {
-  return Platform.OS === "web" && ["/login", "/register", "/forgot"].includes(pathname);
+function isAuthPage(pathname: string) {
+  return ["/login", "/register", "/forgot"].includes(pathname);
 }
 
 function RouteHeader({ desktop }: { desktop: boolean }) {
   const pathname = usePathname();
-  const webAuth = webAuthPage(pathname);
+  const webAuth = isAuthPage(pathname);
   usePageTitle(titleForPath(pathname));
   useEffect(() => {
     setCrashScreen(pathname);
@@ -284,10 +284,10 @@ function RouteHeader({ desktop }: { desktop: boolean }) {
 
 function RouteWinter() {
   const path = usePathname();
-  return webAuthPage(path) ? null : <WinterFrame active={Platform.OS === "web" || !["/login", "/filters", "/scanner"].includes(path)} />;
+  return isAuthPage(path) ? null : <WinterFrame active={Platform.OS === "web" || !["/filters", "/scanner"].includes(path)} />;
 }
 
 function RouteInstall() {
   const path = usePathname();
-  return webAuthPage(path) ? null : <InstallPrompt />;
+  return isAuthPage(path) ? null : <InstallPrompt />;
 }
