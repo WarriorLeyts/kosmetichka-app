@@ -10,7 +10,7 @@ export function usePaged<T>(
   fetchPage: (offset: number) => Promise<{ items: T[]; hasMore: boolean }>,
   deps: unknown[],
   /** poll: refresh the first page every N ms; live: also at once when the site says an order changed */
-  opts: { poll?: number; live?: boolean } = {}
+  opts: { poll?: number; live?: boolean; search?: string } = {}
 ) {
   const [items, setItems] = useState<T[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -45,11 +45,15 @@ export function usePaged<T>(
   }, [fp, recover]);
   useResume(recover, reload);
 
+  const previousSearch = useRef(opts.search);
   useEffect(() => {
     setLoading(true);
-    const t = setTimeout(reload, 300); // debounce typing
+    // Only debounce typing. Initial loads and status/date taps start immediately.
+    const typing = opts.search === undefined || previousSearch.current !== opts.search;
+    previousSearch.current = opts.search;
+    const t = setTimeout(reload, typing ? 300 : 0);
     return () => clearTimeout(t);
-  }, [reload]);
+  }, [reload, opts.search]);
 
   const more = useCallback(async () => {
     if (!hasMore || busy.current || loading) return;

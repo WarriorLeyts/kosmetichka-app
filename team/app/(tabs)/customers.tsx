@@ -59,7 +59,8 @@ export default function Customers() {
       }
       return { items: r.customers, hasMore: r.page < r.totalPages };
     },
-    [q, status, type, period.from, period.to, manager]
+    [q, status, type, period.from, period.to, manager],
+    { search: q }
   );
   return (
     <ListScreen

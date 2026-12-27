@@ -224,19 +224,7 @@ const TILES = ["pending", "assembly", "consultation", "no_contact", "exported", 
 export function StatusTiles({ counts, status, onChange, desktop, pending }: { pending: boolean; counts: OrdersPage["counts"] | undefined; status: string; onChange: (s: string) => void; desktop: boolean }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const [w, setW] = useState(0);
-  const cols = desktop ? 4 : 3;
   const gap = desktop ? 10 : 8;
-  const cell = w ? (w - gap * (cols - 1)) / cols : 0;
-  const allWidth = desktop ? cell * 2 + gap : w;
-  // rows always end flush: the tiles of a short last row share its width
-  const first = desktop ? cols - 2 : 0; // tiles beside «Все» in its row
-  const tileWidth = (i: number) => {
-    if (i < first) return cell;
-    const j = i - first;
-    const inRow = Math.min(cols, TILES.length - first - Math.floor(j / cols) * cols);
-    return (w - gap * (inRow - 1)) / inRow;
-  };
   const by = (s: string) => counts?.byStatus.find((x) => x.status === s);
   const pick = (s: string) => {
     tap();
@@ -244,48 +232,51 @@ export function StatusTiles({ counts, status, onChange, desktop, pending }: { pe
   };
   const small = !desktop;
 
+  const all = (
+    <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }} style={desktop ? { flex: 2, marginRight: gap } : undefined}>
+      {status === "" ? (
+        <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.allTile, { borderWidth: 0, padding: small ? 11 : 15 }]}>
+          <AllContent pending={pending} counts={counts} small={small} on />
+        </LinearGradient>
+      ) : (
+        <View style={[st.tile, small && st.tileSmall, st.allTile, tileBox(dark)]}>
+          <AllContent pending={pending} counts={counts} small={small} />
+        </View>
+      )}
+    </Pressable>
+  );
+  const tiles = TILES.map((s) => {
+  const x = by(s);
+  const on = status === s;
+  const confirmed = s === "consultation" && (counts?.confirmed ?? 0) > 0;
   return (
-    <View style={[st.grid, { gap }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      {w ? (
-        <>
-          <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }} style={{ width: allWidth }}>
-            {status === "" ? (
-              <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.allTile, { borderWidth: 0, padding: small ? 11 : 15 }]}>
-                <AllContent pending={pending} counts={counts} small={small} on />
-              </LinearGradient>
-            ) : (
-              <View style={[st.tile, small && st.tileSmall, st.allTile, tileBox(dark)]}>
-                <AllContent pending={pending} counts={counts} small={small} />
-              </View>
-            )}
-          </Pressable>
-          {TILES.map((s, i) => {
-            const x = by(s);
-            const on = status === s;
-            const confirmed = s === "consultation" && (counts?.confirmed ?? 0) > 0;
-            return (
-              <Pressable
-                key={s}
-                onPress={() => pick(s)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                style={[st.tile, small && st.tileSmall, tileBox(dark), { width: tileWidth(i) }, on && { borderColor: VIOLET, borderWidth: 2, backgroundColor: dark ? "rgba(139,61,255,0.2)" : "#F6F0FF" }]}
-              >
-                <View style={st.labelRow}>
-                  <View style={[st.dot, { backgroundColor: DOT[s] }]} />
-                  <Text style={[st.label, small && st.labelSmall, { color: on ? VIOLET : c.label }]} numberOfLines={1}>
-                    {(small && s === "consultation" ? "Проверка" : SHORT[s]) ?? x?.label ?? STATUS_FALLBACK[s] ?? s}
-                  </Text>
-                </View>
-                {pending ? <View style={{ marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{counts ? x?.count ?? 0 : "–"}</Text>}
-                <Text style={[st.sub, small && st.subSmall, { color: confirmed ? "#16A34A" : c.secondary }, confirmed && { fontWeight: "700" }]} numberOfLines={1}>
-                  {confirmed ? `${counts!.confirmed} подтвердил` : counts ? money(x?.sum ?? 0) : " "}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </>
-      ) : null}
+    <Pressable
+      key={s}
+      onPress={() => pick(s)}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={[st.tile, small && st.tileSmall, tileBox(dark), { flex: 1, minWidth: 0 }, on && { borderColor: VIOLET, borderWidth: 2, backgroundColor: dark ? "rgba(139,61,255,0.2)" : "#F6F0FF" }]}
+    >
+      <View style={st.labelRow}>
+        <View style={[st.dot, { backgroundColor: DOT[s] }]} />
+        <Text adjustsFontSizeToFit minimumFontScale={0.85} style={[st.label, small && st.labelSmall, { color: on ? VIOLET : c.label }]} numberOfLines={1}>
+          {(small && s === "consultation" ? "Проверка" : SHORT[s]) ?? x?.label ?? STATUS_FALLBACK[s] ?? s}
+        </Text>
+      </View>
+      {pending ? <View style={{ marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{counts ? x?.count ?? 0 : "–"}</Text>}
+      <Text style={[st.sub, small && st.subSmall, { color: confirmed ? "#16A34A" : c.secondary }, confirmed && { fontWeight: "700" }]} numberOfLines={1}>
+        {confirmed ? `${counts!.confirmed} подтвердил` : counts ? money(x?.sum ?? 0) : " "}
+      </Text>
+    </Pressable>
+  );
+});
+  return (
+    <View style={{ gap, marginBottom: 10 }}>
+      {desktop ? (
+        <View style={{ flexDirection: "row", gap }}>{all}{tiles.slice(0, 2)}</View>
+      ) : all}
+      <View style={{ flexDirection: "row", gap }}>{desktop ? tiles.slice(2) : tiles.slice(0, 3)}</View>
+      {!desktop && <View style={{ flexDirection: "row", gap }}>{tiles.slice(3)}</View>}
     </View>
   );
 }
@@ -323,7 +314,6 @@ const st = StyleSheet.create({
   allBtn: { borderWidth: 1, borderRadius: 24, paddingHorizontal: 16, height: 46, justifyContent: "center" },
   allText: { fontSize: 15.5, fontWeight: "600" },
   hint: { fontSize: 13 },
-  grid: { flexDirection: "row", flexWrap: "wrap", marginBottom: 10 },
   tile: { borderWidth: 1, borderRadius: 18, padding: 14, overflow: "hidden" },
   tileSmall: { borderRadius: 16, padding: 10 },
   allTile: { gap: 2 },

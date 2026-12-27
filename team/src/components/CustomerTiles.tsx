@@ -1,5 +1,4 @@
 import { Skeleton } from "@/components/Skeleton";
-import { useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -58,10 +57,7 @@ export function CustomerTiles({
 }) {
   const c = useIOS();
   const dark = c.blurTint === "dark";
-  const [w, setW] = useState(0);
-  const cols = 2;
   const gap = desktop ? 10 : 8;
-  const cell = w ? (w - gap * (cols - 1)) / cols : 0;
   const small = !desktop;
   const box = { backgroundColor: dark ? "#2B193D" : "#FFFFFF", borderColor: "transparent" };
   const pick = (s: string) => {
@@ -70,66 +66,69 @@ export function CustomerTiles({
   };
   const n = (v: number | undefined) => (counts ? String(v ?? 0) : "–");
 
+  const all = (
+    <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }}>
+      {status === "" ? (
+        <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.gradTile, { padding: small ? 12 : 15 }]}>
+          <Text style={[st.label, small && st.labelSmall, { color: "#fff" }]}>Все клиенты</Text>
+          {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: "#fff" }]}>{n(counts?.all)}</Text>}
+          <Text style={[st.sub, small && st.subSmall, { color: "rgba(255,255,255,0.88)" }]} numberOfLines={1}>
+            {counts ? `+${counts.newWeek} за неделю` : " "}
+          </Text>
+        </LinearGradient>
+      ) : (
+        <View style={[st.tile, small && st.tileSmall, box]}>
+          <Text style={[st.label, small && st.labelSmall, { color: c.label }]}>Все клиенты</Text>
+          {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(counts?.all)}</Text>}
+          <Text style={[st.sub, small && st.subSmall, { color: c.secondary }]} numberOfLines={1}>
+            {counts ? `+${counts.newWeek} за неделю` : " "}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+  const tiles = (showStatuses ? TILES : []).map((t) => {
+  const on = status === t.value;
+  const value = counts?.byStatus[t.value] ?? 0;
+  const hot = t.urgent && value > 0;
+  return (
+    <Pressable
+      key={t.value}
+      onPress={() => pick(t.value)}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={[
+        st.tile,
+        small && st.tileSmall,
+        box,
+        { flex: 1, minWidth: 0 },
+        on && { borderColor: VIOLET, borderWidth: 2, backgroundColor: dark ? "rgba(139,61,255,0.2)" : "#F6F0FF" },
+      ]}
+    >
+      <View style={st.labelRow}>
+        <View style={[st.dot, { backgroundColor: t.dot }]} />
+        <Text adjustsFontSizeToFit minimumFontScale={0.85} style={[st.label, small && st.labelSmall, { color: on ? VIOLET : c.label }]} numberOfLines={1}>
+          {t.label}
+        </Text>
+      </View>
+      {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(value)}</Text>}
+      <Text
+        style={[st.sub, small && st.subSmall, { color: hot && t.value !== "pending" ? (dark ? "#D8B4FE" : "#7E22CE") : c.secondary }, hot && { fontWeight: "700" }]}
+        numberOfLines={1}
+      >
+        {counts ? t.sub(value) : " "}
+      </Text>
+    </Pressable>
+  );
+});
   return (
     <View>
-      <View style={[st.grid, { gap }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-        {w ? (
-          <>
-            <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }} style={{ width: w }}>
-              {status === "" ? (
-                <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.gradTile, { padding: small ? 12 : 15 }]}>
-                  <Text style={[st.label, small && st.labelSmall, { color: "#fff" }]}>Все клиенты</Text>
-                  {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: "#fff" }]}>{n(counts?.all)}</Text>}
-                  <Text style={[st.sub, small && st.subSmall, { color: "rgba(255,255,255,0.88)" }]} numberOfLines={1}>
-                    {counts ? `+${counts.newWeek} за неделю` : " "}
-                  </Text>
-                </LinearGradient>
-              ) : (
-                <View style={[st.tile, small && st.tileSmall, box]}>
-                  <Text style={[st.label, small && st.labelSmall, { color: c.label }]}>Все клиенты</Text>
-                  {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(counts?.all)}</Text>}
-                  <Text style={[st.sub, small && st.subSmall, { color: c.secondary }]} numberOfLines={1}>
-                    {counts ? `+${counts.newWeek} за неделю` : " "}
-                  </Text>
-                </View>
-              )}
-            </Pressable>
-            {(showStatuses ? TILES : []).map((t) => {
-              const on = status === t.value;
-              const value = counts?.byStatus[t.value] ?? 0;
-              const hot = t.urgent && value > 0;
-              return (
-                <Pressable
-                  key={t.value}
-                  onPress={() => pick(t.value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
-                  style={[
-                    st.tile,
-                    small && st.tileSmall,
-                    box,
-                    { width: cell },
-                    on && { borderColor: VIOLET, borderWidth: 2, backgroundColor: dark ? "rgba(139,61,255,0.2)" : "#F6F0FF" },
-                  ]}
-                >
-                  <View style={st.labelRow}>
-                    <View style={[st.dot, { backgroundColor: t.dot }]} />
-                    <Text style={[st.label, small && st.labelSmall, { color: on ? VIOLET : c.label }]} numberOfLines={1}>
-                      {t.label}
-                    </Text>
-                  </View>
-                  {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: c.label }]}>{n(value)}</Text>}
-                  <Text
-                    style={[st.sub, small && st.subSmall, { color: hot && t.value !== "pending" ? (dark ? "#D8B4FE" : "#7E22CE") : c.secondary }, hot && { fontWeight: "700" }]}
-                    numberOfLines={1}
-                  >
-                    {counts ? t.sub(value) : " "}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </>
-        ) : null}
+      <View style={{ gap, marginBottom: 10 }}>
+        {all}
+        {showStatuses && <>
+          <View style={{ flexDirection: "row", gap }}>{tiles.slice(0, 2)}</View>
+          <View style={{ flexDirection: "row", gap }}>{tiles.slice(2)}</View>
+        </>}
       </View>
 
       {showTypes ? (
@@ -170,7 +169,6 @@ export function CustomerTiles({
 }
 
 const st = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", marginBottom: 10 },
   tile: { borderWidth: 1, borderRadius: 18, padding: 14, overflow: "hidden" },
   tileSmall: { borderRadius: 16, padding: 11 },
   /** no border on the gradient: a transparent one showed the gradient repeated as thin lines at the edges */

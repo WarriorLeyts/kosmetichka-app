@@ -38,6 +38,9 @@ export function ListScreen<T>({
     <FlatList<T | typeof FILLER>
       key={cols}
       numColumns={cols}
+      initialNumToRender={desktop ? 10 : 4}
+      maxToRenderPerBatch={desktop ? 10 : 4}
+      windowSize={desktop ? 21 : 7}
       columnWrapperStyle={cols > 1 ? { gap: 14 } : undefined}
       data={rows}
       keyExtractor={(x) => (x === FILLER ? "filler" : keyOf(x as T))}

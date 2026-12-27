@@ -1,4 +1,3 @@
-import { navigateAfterPress } from "@/pressNavigation";
 import { useEffect, useRef, useState } from "react";
 import { disabled } from "../debugFlags";
 import { Pressable } from "@/components/Pressable";
@@ -84,13 +83,12 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   return (
     <View style={[styles.wrap, { pointerEvents: "box-none" }, { bottom: Math.max(insets.bottom, 10) }]}>
       <View style={[styles.bar, { borderColor: "transparent" }]}>
-        {disabled("blur") ? null : <BlurView
+        {Platform.OS === "android" || disabled("blur") ? null : <BlurView
           intensity={70}
           tint={c.blurTint}
-          experimentalBlurMethod={Platform.OS === "android" ? "dimezisBlurView" : undefined}
           style={StyleSheet.absoluteFill}
         />}
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? "rgba(33,16,50,0.65)" : "rgba(250,250,255,0.78)" }]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === "android" ? (dark ? "rgba(33,16,50,0.96)" : "rgba(250,250,255,0.96)") : dark ? "rgba(33,16,50,0.65)" : "rgba(250,250,255,0.78)" }]} />
 
         {/* sliding capsule */}
         {itemW > 0 && !disabled("capsule") ? (
@@ -115,7 +113,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const onPress = () => {
             tap();
             const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!focused && !e.defaultPrevented) navigateAfterPress(() => navigation.navigate(route.name));
+            if (!focused && !e.defaultPrevented) navigation.navigate(route.name);
           };
           // active look fades in as the capsule arrives
           const on = pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });
