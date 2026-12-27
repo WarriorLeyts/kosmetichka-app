@@ -1,0 +1,36 @@
+name: Team OTA (Android and iPhone)
+on:
+  push:
+    branches: [main]
+    paths: ["team/**", ".github/workflows/team-update.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: team-eas-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: team
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: ../scripts/ci-run.sh npm run deps
+      - run: npx tsc --noEmit
+      - run: node --experimental-strip-types --test test/apkRelease.test.mjs
+      - name: Publish only to the staff project
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.APP }}
+        run: |
+          node -e 'const c=require("./app.json").expo;
+            if (c.slug!=="kosmetichka-team" || c.extra.eas.projectId!=="69978522-0b83-47ad-aec4-6ada307759ce" ||
+                c.updates.url!=="https://u.expo.dev/"+c.extra.eas.projectId || !/^[1-9][0-9]*$/.test(c.runtimeVersion)) process.exit(1)'
+          ../scripts/ci-run.sh npx --yes eas-cli@latest update --channel production --platform all \
+            --environment production --message "$(git log -1 --pretty=%s | cut -c1-180)" --non-interactive

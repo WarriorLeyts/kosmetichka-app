@@ -1,3 +1,4 @@
+import { TeamUpdate } from "@/components/TeamUpdate";
 import "@/webAlert";
 import "@/webIOS";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -101,6 +102,7 @@ export default function RootLayout() {
       </View>
       </View>
       {signedIn ? <InstallPrompt /> : null}
+      {!loading ? <TeamUpdate /> : null}
       <ThemeFade mode={mode} />
     </SafeAreaProvider>
   );

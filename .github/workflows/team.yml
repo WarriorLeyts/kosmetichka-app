@@ -69,6 +69,12 @@ jobs:
           gh release view $TAG >/dev/null 2>&1 || \
             gh release create $TAG --prerelease --title "$TITLE" --notes "Приложение для сотрудников."
           gh release upload $TAG kosmetichka-team.apk --clobber
+          # Advertise a native update only after the APK is available.
+          node -e 'const fs=require("node:fs"), crypto=require("node:crypto");
+            const sha256=crypto.createHash("sha256").update(fs.readFileSync("kosmetichka-team.apk")).digest("hex");
+            const {runtimeVersion,android}=require("./app.json").expo;
+            fs.writeFileSync("team-update.json",JSON.stringify({applicationId:android.package,runtimeVersion,build:Number(process.env.GITHUB_RUN_NUMBER),sha256}))'
+          gh release upload $TAG team-update.json --clobber
           gh release edit $TAG --notes "Косметичка Team, сборка 1.0.${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME}) от $(date -u +'%d.%m.%Y %H:%M') UTC. Скачайте kosmetichka-team.apk на телефон и установите."
 
   ios:
