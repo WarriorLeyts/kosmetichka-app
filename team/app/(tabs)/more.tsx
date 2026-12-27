@@ -37,7 +37,6 @@ export default function More() {
           <Row icon="cloud-download" iconBg="#34C759" title="Импорт из 1С" onPress={() => router.push("/import")} />
         </Section>
       ) : null}
-      <TeamUpdateRow />
       <Section header="Оформление">
         <Row icon="moon" iconBg="#5856D6" title="Тёмная тема" toggle={mode === "dark"} onToggle={() => toggle()} chevron={false} />
       </Section>
@@ -46,6 +45,7 @@ export default function More() {
           <PushStatusRow />
         </Section>
       ) : null}
+      <TeamUpdateRow />
       <Section>
         <Row
           title="Выйти"

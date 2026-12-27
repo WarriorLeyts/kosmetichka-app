@@ -111,4 +111,8 @@ jobs:
           gh release view team-ios-latest >/dev/null 2>&1 || \
             gh release create team-ios-latest --prerelease --title "Косметичка Team — iPhone (.ipa без подписи)" --notes "Приложение для сотрудников."
           gh release upload team-ios-latest kosmetichka-team.ipa --clobber
+          export IPA_SHA=$(shasum -a 256 kosmetichka-team.ipa | awk '{print $1}')
+          node -e 'const {runtimeVersion,ios}=require("./app.json").expo;
+            require("fs").writeFileSync("team-update.json",JSON.stringify({applicationId:ios.bundleIdentifier,runtimeVersion,build:Number(process.env.GITHUB_RUN_NUMBER),sha256:process.env.IPA_SHA}))'
+          gh release upload team-ios-latest team-update.json --clobber
           gh release edit team-ios-latest --notes "Косметичка Team, сборка 1.0.${GITHUB_RUN_NUMBER} от $(date -u +'%d.%m.%Y %H:%M') UTC. Файл без подписи: установите так же, как «Косметичку» (xtool → Sideloadly)."

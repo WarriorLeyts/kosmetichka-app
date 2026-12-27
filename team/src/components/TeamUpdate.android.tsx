@@ -1,19 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ActivityIndicator, Alert, AppState, Linking, Modal, Pressable, Text, View } from "react-native";
-import { nativeBuildVersion } from "expo-application";
-import { runtimeVersion } from "expo-updates";
 import { File } from "expo-file-system";
 import * as FS from "expo-file-system/legacy";
 import { startActivityAsync } from "expo-intent-launcher";
 import { sha256 } from "js-sha256";
 import { create } from "zustand";
-import { requiredApk, type ApkRelease } from "@/apkRelease";
 import { colors } from "@/theme";
-import { Section, Row } from "./iosui/List";
 
-const base = "https://github.com/WarriorLeyts/kosmetichka-app/releases/download/team-android-latest/";
-const apkUrl = base + "kosmetichka-team.apk";
-const useUpdate = create<{ release: ApkRelease | null; progress: string }>(() => ({ release: null, progress: "" }));
+import { UpdatePanel, releaseBase, useRelease, useUpdateStartup } from "./UpdatePanel";
+
+const apkUrl = releaseBase + "kosmetichka-team.apk";
+const useUpdate = create<{ progress: string }>(() => ({ progress: "" }));
 const set = useUpdate.setState;
 
 async function verify(uri: string, expected: string) {
@@ -37,7 +34,8 @@ async function verify(uri: string, expected: string) {
 let cancelDownload: (() => void) | null = null;
 
 async function install() {
-  const { release, progress } = useUpdate.getState();
+  const { release } = useRelease.getState();
+  const { progress } = useUpdate.getState();
   if (!release || progress || !FS.cacheDirectory) return;
   let cancelled = false;
   const uri = FS.cacheDirectory + "kosmetichka-team.apk";
@@ -79,35 +77,16 @@ async function install() {
 
 export function TeamUpdate() {
   const progress = useUpdate(s => s.progress);
+  useUpdateStartup();
+  const release = useRelease(s => s.release);
+  const prompted = useRef("");
   useEffect(() => {
-    if (__DEV__ || !runtimeVersion || !nativeBuildVersion) return;
-    let active = true;
-    let last = 0;
-    let prompted = "";
-    async function check() {
-      if (AppState.currentState !== "active" || Date.now() - last < 15 * 60_000 || useUpdate.getState().progress) return;
-      last = Date.now();
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-      try {
-        const response = await fetch(base + "team-update.json", { signal: controller.signal, credentials: "omit" });
-        if (!response.ok) return;
-        const release = requiredApk(await response.json(), runtimeVersion, nativeBuildVersion);
-        if (!active) return;
-        set({ release });
-        if (!release || prompted === release.runtimeVersion || AppState.currentState !== "active") return;
-        prompted = release.runtimeVersion;
-        Alert.alert("Обновление Косметичка Team", "Для версии 1.0." + release.build + " нужно скачать APK. Установку подтвердите в Android. Если отложите, кнопка останется в разделе «Ещё».", [
-          { text: "Позже", style: "cancel" }, { text: "Установить обновление", onPress: install },
-        ]);
-      } catch {
-        // Offline staff must still be able to work.
-      } finally { clearTimeout(timer); }
-    }
-    void check();
-    const sub = AppState.addEventListener("change", state => { if (state === "active") void check(); });
-    return () => { active = false; sub.remove(); };
-  }, []);
+    if (!release || progress || prompted.current === release.runtimeVersion || AppState.currentState !== "active") return;
+    prompted.current = release.runtimeVersion;
+    Alert.alert("Обновление Косметичка Team", "Для версии 1.0." + release.build + " нужно скачать APK. Установку подтвердите в Android. Если отложите, кнопка останется в разделе «Ещё».", [
+      { text: "Позже", style: "cancel" }, { text: "Установить обновление", onPress: install },
+    ]);
+  }, [release, progress]);
   return progress ? <Modal visible transparent animationType="fade" onRequestClose={() => cancelDownload?.()}>
     <View style={{ flex: 1, backgroundColor: "#160a2466", alignItems: "center", justifyContent: "center" }}>
       <View style={{ backgroundColor: colors.card, borderRadius: 22, padding: 26, gap: 14 }}>
@@ -122,8 +101,5 @@ export function TeamUpdate() {
 }
 
 export function TeamUpdateRow() {
-  const release = useUpdate(s => s.release);
-  return release ? <Section header="Приложение">
-    <Row icon="download" iconBg={colors.violet} title="Установить обновление" subtitle={"Косметичка Team · 1.0." + release.build} onPress={install} />
-  </Section> : null;
+  return <UpdatePanel install={install} />;
 }
