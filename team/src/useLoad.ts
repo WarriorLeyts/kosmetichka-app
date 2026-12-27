@@ -1,3 +1,4 @@
+import { samePayload } from "@/samePayload";
 import { useResume, useReadRecovery } from "./useReadRecovery";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -37,7 +38,7 @@ export function useLoad<T>(
       const d = await run();
       if (my === seq.current) {
         loadedAt.current = Date.now();
-        setData(d);
+        setData(prev => samePayload(prev, d) ? prev : d);
         setError("");
       }
     } catch (e) {
@@ -56,11 +57,11 @@ export function useLoad<T>(
     reload();
   }, [reload]);
 
-  const first = useRef(true);
+  const lastFocusedLoad = useRef<typeof reload | null>(null);
   useFocusEffect(
     useCallback(() => {
-      if (first.current) {
-        first.current = false;
+      if (lastFocusedLoad.current !== reload) {
+        lastFocusedLoad.current = reload;
         return;
       }
       // coming back to a screen: refresh if the data is older than 20 s (saves traffic on a slow link)

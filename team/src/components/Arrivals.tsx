@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
-import { useState } from "react";
+import { memo, useMemo } from "react";
 import { useIsFocused } from "@react-navigation/native";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
 import { ProductLabels } from "./ProductLabels";
 import { router } from "@/router";
@@ -17,29 +17,28 @@ type ArrivalItem = { productId: number; name: string; imageUrl: string | null; s
  * «Новые поступления» for staff (Сводка): everything that came in the last 10 days to the warehouse
  * (приходы) or to the shop (перемещения на Мегу) and is in stock; where it came; «Новинка».
  */
-export function Arrivals() {
+export const Arrivals = memo(function Arrivals() {
   const focused = useIsFocused();
-  const [offset, setOffset] = useState(0);
-  const [width, setWidth] = useState(0);
   const c = useIOS();
   const { data, loading } = useLoad(() => get<{ days: number; items: ArrivalItem[] }>("/api/team/arrivals"), [], { refocus: true });
+  const fresh = useMemo(() => data?.items.filter(i => i.isNew).length ?? 0, [data]);
   if (loading && !data) return <Skeleton kind="strip" />;
   if (!data?.items.length) return null;
-  const fresh = data.items.filter((i) => i.isNew).length;
   return (
     <>
       <SectionTitle>
         Новые поступления · {data.items.length}
         {fresh ? ` · новинок ${fresh}` : ""}
       </SectionTitle>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}
-        onLayout={e => setWidth(e.nativeEvent.layout.width)}
-        onScroll={e => setOffset(Math.max(0, e.nativeEvent.contentOffset.x))}
-        scrollEventThrottle={64}>
-        {data.items.map((it, i) => {
-          // A horizontal ScrollView mounts the entire feed, including offscreen photos.
-          const visible = focused && width > 0 && i * 180 < offset + width && i * 180 + 170 > offset;
-          const uri = visible && it.imageUrl ? it.imageUrl.replace(/(\/api\/1c\/[^?#]+)$/, "$1?w=320") : null;
+      <FlatList horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 4 }}
+        data={data.items}
+        keyExtractor={item => String(item.productId)}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={3}
+        getItemLayout={(_, index) => ({ index, length: 170, offset: index * 180 })}
+        renderItem={({ item: it }) => {
+          const uri = focused && it.imageUrl ? it.imageUrl.replace(/(\/api\/1c\/[^?#]+)$/, "$1?w=320") : null;
           return (
           <Card key={it.productId} style={styles.card} onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(it.productId) } })}>
             <View style={styles.imgBox}>
@@ -54,11 +53,11 @@ export function Arrivals() {
             </Text>
           </Card>
           );
-        })}
-      </ScrollView>
+        }}
+      />
     </>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { width: 170, padding: 10 },

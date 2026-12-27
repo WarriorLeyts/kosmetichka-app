@@ -1,3 +1,4 @@
+import { samePayload } from "@/samePayload";
 import { useResume, useReadRecovery } from "./useReadRecovery";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -95,7 +96,15 @@ export function usePaged<T>(
       const fresh = new Map(r.items.map((x) => [key(x), x]));
       setItems((prev) => {
         const known = new Set(prev.map(key));
-        return [...r.items.filter((x) => !known.has(key(x))), ...prev.map((x) => fresh.get(key(x)) ?? x)];
+        const added = r.items.filter(x => !known.has(key(x)));
+        let changed = false;
+        const rows = prev.map(x => {
+          const next = fresh.get(key(x));
+          if (!next || samePayload(x, next)) return x;
+          changed = true;
+          return next;
+        });
+        return added.length ? [...added, ...rows] : changed ? rows : prev;
       });
     } catch {
       /* keep the list */

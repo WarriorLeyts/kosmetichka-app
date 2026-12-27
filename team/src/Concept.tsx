@@ -444,16 +444,19 @@ function Grid({
       ),
     [products],
   );
+  const ranked = useMemo(() => [...products].sort((a, b) => (b[10] || 0) - (a[10] || 0)), [products]);
+  const searchKeys = useMemo(() => ranked.map(d =>
+    [d[0], d[1], d[4], d[6], ...(d[12] ?? [])].join(" ").toLowerCase()
+  ), [ranked]);
   const results = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const arr = products.filter(
-      (d) =>
-        (!q || [d[0], d[1], d[4], d[6], ...(d[12] ?? [])].join(" ").toLowerCase().includes(q)) &&
-        (!category || d[9] === category) &&
-        (!liked || fav.includes(d[4])),
+    if (!q && !category && !liked) return ranked;
+    const favorites = liked ? new Set(fav) : null;
+    return ranked.filter((d, i) =>
+      (!category || d[9] === category) && (!favorites || favorites.has(d[4])) &&
+      (!q || searchKeys[i].includes(q))
     );
-    return arr.sort((a, b) => (b[10] || 0) - (a[10] || 0));
-  }, [products, search, category, liked, fav]);
+  }, [ranked, searchKeys, search, category, liked, fav]);
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
   }, [search, category, liked]);

@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import {
   AccessibilityInfo, Animated, BackHandler, Easing, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View,
@@ -123,10 +123,10 @@ function CategoryDrawerBase({ open, onClose, categories, selected, onSelect }: P
   const [visible, setVisible] = useState(open);
   const [stack, setStack] = useState<string[]>([]); // opened categories (levels)
   const [reduce, setReduce] = useState(false);
-  const sheetY = useRef(new Animated.Value(H)).current;
-  const fade = useRef(new Animated.Value(0)).current;
-  const level = useRef(new Animated.Value(0)).current; // 0 = grid, 1 = sub list
-  const sub = useRef(new Animated.Value(1)).current; // deeper level swap
+  const [sheetY] = useState(() => new Animated.Value(H));
+  const [fade] = useState(() => new Animated.Value(0));
+  const [level] = useState(() => new Animated.Value(0)); // 0 = grid, 1 = sub list
+  const [sub] = useState(() => new Animated.Value(1)); // deeper level swap
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {});
@@ -343,7 +343,7 @@ function SubCard({
   label, active, onPress, reduce, tileBg, activeBg, shadow, textColor,
 }: { activeBg: string; label: string; active: boolean; onPress: () => void; reduce: boolean; tileBg: string; shadow: object | null; textColor: string }) {
   // selection look appears smoothly
-  const a = useRef(new Animated.Value(active ? 1 : 0)).current;
+  const [a] = useState(() => new Animated.Value(active ? 1 : 0));
   useEffect(() => {
     Animated.timing(a, { toValue: active ? 1 : 0, duration: reduce ? 0 : 220, useNativeDriver: false }).start();
   }, [active, a, reduce]);

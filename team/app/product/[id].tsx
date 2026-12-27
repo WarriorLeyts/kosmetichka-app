@@ -1,3 +1,4 @@
+import { samePayload } from "@/samePayload";
 import { ProductLabels } from "@/components/ProductLabels";
 import { CategoryCMegaBadge } from "@/components/CategoryCMega";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -112,7 +113,7 @@ export default function ProductScreen() {
       lastStarted = Date.now();
       try {
         const fresh = await request<{ product: Product }>(`/api/admin/products/${id}`, { cache: "no-store" });
-        if (alive) setData(current => current?.product.id === fresh.product.id ? { ...current, product: fresh.product } : current);
+        if (alive) setData(current => current?.product.id === fresh.product.id && !samePayload(current.product, fresh.product) ? { ...current, product: fresh.product } : current);
       } catch { /* Keep the last successful read; retry on return, reconnect or the next interval. */ }
       finally { pending = false; }
     };

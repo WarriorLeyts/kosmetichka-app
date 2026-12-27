@@ -12,10 +12,11 @@ const FILLER = Symbol("filler");
 
 /** long lists (orders, customers, products): header + search above, endless loading, pull-to-refresh */
 export function ListScreen<T>({
-  title, loadingKind, tab, data, renderItem, keyOf, header, onRefresh, onEnd, loadingMore, empty, right,
+  title, loadingKind, singleColumn, tab, data, renderItem, keyOf, header, onRefresh, onEnd, loadingMore, empty, right,
 }: {
   title: string;
-  loadingKind: "orders" | "customers";
+  loadingKind: "orders" | "customers" | "picker";
+  singleColumn?: boolean;
   tab?: boolean;
   data: T[];
   renderItem: ListRenderItem<T>;
@@ -30,7 +31,7 @@ export function ListScreen<T>({
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   const desktop = useDesktop();
-  const cols = desktop ? 2 : 1;
+  const cols = desktop && !singleColumn ? 2 : 1;
   const [refreshing, setRefreshing] = useState(false);
   // computer: two columns of cards; an odd last card gets an empty neighbour so it stays half-width
   const rows: (T | typeof FILLER)[] = cols > 1 && data.length % 2 ? [...data, FILLER] : data;
@@ -55,7 +56,7 @@ export function ListScreen<T>({
       keyboardDismissMode="on-drag"
       onEndReachedThreshold={0.4}
       onEndReached={onEnd}
-      contentContainerStyle={{ paddingTop: insets.top + (desktop ? 12 : 0), paddingHorizontal: desktop ? 32 : 16, paddingBottom: tab ? tabSpace + 8 : insets.bottom + 24, width: "100%", maxWidth: desktop ? 1180 : 760, alignSelf: "center" }}
+      contentContainerStyle={{ paddingTop: insets.top + (desktop ? 12 : 0), paddingHorizontal: desktop ? 32 : 16, paddingBottom: tab ? tabSpace + 8 : insets.bottom + 24, width: "100%", maxWidth: desktop ? (singleColumn && !tab ? 944 : 1180) : 760, alignSelf: "center" }}
       ListHeaderComponent={
         <View>
           {tab ? <TeamHeader title={title} right={right} /> : <TitleBar title={title} />}

@@ -145,10 +145,15 @@ export function Catalog({ store, top, tab, priceType, onPriceType, onOpen, actio
       try {
         let r = await fetchCatalog(q);
         // a site without the type filter returns everything — narrow by the main fragment instead
+        if (id !== reqId.current) return;
         if (typeQ && !r.nameAnyApplied && !q.search) r = await fetchCatalog({ ...q, nameAny: undefined, search: typeQ[0] });
         if (id !== reqId.current) return;
-        Image.prefetch(r.products.map((p) => imageUrl(p.images?.[0]?.path, 480)).filter((u): u is string => !!u), "disk").catch(() => {});
-        setProducts((prev) => (mode === "append" ? [...prev, ...r.products.filter((p) => !prev.some((x) => x.id === p.id))] : r.products));
+        Image.prefetch(r.products.slice(0, 8).map((p) => imageUrl(p.images?.[0]?.path, 480)).filter((u): u is string => !!u), "disk").catch(() => {});
+        setProducts(prev => {
+          if (mode !== "append") return r.products;
+          const seen = new Set(prev.map(x => x.id));
+          return [...prev, ...r.products.filter(p => !seen.has(p.id))];
+        });
         setTotal(r.total);
         setPage(nextPage);
         setHasMore(r.hasMore);

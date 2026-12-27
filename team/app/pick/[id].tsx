@@ -1,5 +1,5 @@
 import { PerfumeBundleEditor } from "@/components/PerfumeBundleEditor";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "@/router";
@@ -80,7 +80,7 @@ export default function Pick() {
   const { data, error, loading, reload } = useLoad(() => get<PickerOrder>(`/api/team/picker/orders/${orderId}`), [orderId], { refocus: false, poll: 20_000 });
   const o = data?.order;
 
-  const changeItems = async (body: { items?: unknown[]; removeIds?: number[]; newItems?: unknown[] }) => {
+  const changeItems = useCallback(async (body: { items?: unknown[]; removeIds?: number[]; newItems?: unknown[] }) => {
     if (changing) return;
     setChanging(true);
     try {
@@ -94,7 +94,7 @@ export default function Pick() {
     } finally {
       setChanging(false);
     }
-  };
+  }, [changing, orderId, reload]);
 
   /** from the catalogue: the same product (and variant) already in the order → add the selected quantity to that line */
   const onAdd = ({ product, variant, quantity }: Picked) => {
@@ -137,11 +137,11 @@ export default function Pick() {
     [o, orderId]
   );
 
-  const onRemove = (it: { id: number; productName: string; quantity: number; giftBundleId?: string | null }) =>
+  const onRemove = useCallback((it: { id: number; productName: string; quantity: number; giftBundleId?: string | null }) =>
     Alert.alert("Убрать из заказа?", `«${it.productName}» × ${it.quantity}. ${it.giftBundleId ? "Набор 1+2 удалится целиком, вместе с подарками. " : ""} Клиенту нужно будет подтвердить изменения.`, [
       { text: "Отмена", style: "cancel" },
       { text: "Убрать", style: "destructive", onPress: () => void changeItems({ removeIds: [it.id] }) },
-    ]);
+    ]), [changeItems]);
 
   // Marks not sent yet are kept on this device: closing the app or the screen mid-assembly no longer
   // loses them. Dropped once the check is sent.
@@ -180,6 +180,7 @@ export default function Pick() {
       // keep local work (but take photos uploaded meanwhile) — unless the line's quantity changed meanwhile
       // (the manager edited it / added from the chat): then the marks were for another quantity → check again
       if (prev[it.id] && (prev[it.id].planned ?? it.quantity) === it.quantity) {
+        if (prev[it.id].planned === it.quantity && it.photos.every(p => prev[it.id].photos.includes(p.url))) continue;
         s[it.id] = { ...prev[it.id], planned: it.quantity, photos: Array.from(new Set([...prev[it.id].photos, ...it.photos.map((p) => p.url)])) };
         continue;
       }
@@ -204,34 +205,11 @@ export default function Pick() {
         planned: it.quantity,
       };
     }
-    return s;
+    return Object.keys(s).every(k => s[Number(k)] === prev[Number(k)]) ? prev : s;
     });
   }, [o, draftReady]);
 
-  const upd = (itemId: number, f: (s: State) => State) => setItems((p) => ({ ...p, [itemId]: f(p[itemId]) }));
-
-  const toggle = (itemId: number, code: Code) => {
-    upd(itemId, (s) => {
-      if (code === "ok") return { ...s, statuses: s.statuses.includes("ok") ? [] : ["ok"], statusQtys: {} };
-      const has = s.statuses.includes(code);
-      const q = { ...s.statusQtys };
-      if (has) delete q[code];
-      return { ...s, statuses: has ? s.statuses.filter((x) => x !== code) : [...s.statuses.filter((x) => x !== "ok"), code], statusQtys: q };
-    });
-    Haptics.notificationAsync(code === "ok" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => {});
-  };
-
-  // fact quantity → status, as on the site: ≥ plan = OK, 0 = out of stock, less = not enough
-  const setFact = (itemId: number, v: string, plan: number) => {
-    const t = v.replace(/\D/g, "");
-    const n = parseInt(t, 10);
-    upd(itemId, (s) => {
-      if (t === "" || isNaN(n)) return { ...s, factQty: t };
-      if (n >= plan) return { ...s, factQty: t, statuses: ["ok"], statusQtys: {}, availableQty: "" };
-      if (n === 0) return { ...s, factQty: t, statuses: ["out_of_stock"], statusQtys: {}, availableQty: "" };
-      return { ...s, factQty: t, statuses: ["insufficient_qty"], statusQtys: {}, availableQty: String(n) };
-    });
-  };
+  const upd = useCallback((itemId: number, f: (s: State) => State) => setItems((p) => ({ ...p, [itemId]: f(p[itemId]) })), []);
 
   const locate = (value: string): boolean => {
     setFind(value);
@@ -375,114 +353,11 @@ export default function Pick() {
         </Pressable>
       </View>
 
-      {o.items.map((it) => {
-        const s = items[it.id];
-        if (!s) return null;
-        const img = it.variantImageUrl || it.imageUrl;
-        return (
-          <View key={it.id} onLayout={(e) => (ys.current[it.id] = e.nativeEvent.layout.y)}>
-            <Card style={hl === it.id ? { borderWidth: 2, borderColor: VIOLET } : s.statuses.length ? { borderWidth: 1.5, borderColor: s.statuses.includes("ok") ? "rgba(22,163,74,0.5)" : "rgba(234,88,12,0.5)" } : undefined}>
-              <View style={{ flexDirection: "row", gap: 12 }}>
-                <Pressable onPress={() => img && openUrl(img)} style={styles.thumb} accessibilityRole="imagebutton" accessibilityLabel={`Фото: ${it.productName}`}>
-                  {img ? <Image source={{ uri: imageUrl(img, 320) ?? undefined }} style={{ width: "92%", height: "92%" }} contentFit="contain" /> : <Ionicons name="image-outline" size={24} color="#C7C7CC" />}
-                </Pressable>
-                <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
-                    <Text style={{ flex: 1, color: c.label, fontWeight: "600", fontSize: 15.5 }} numberOfLines={3}>
-                      {it.productName}
-                    </Text>
-                    <Pressable onPress={() => onRemove(it)} disabled={changing} hitSlop={8} style={[styles.trash, { backgroundColor: dark ? "rgba(220,38,38,0.16)" : "#FEF2F2" }]} accessibilityRole="button" accessibilityLabel={`Убрать из заказа: ${it.productName}`}>
-                      <Ionicons name="trash-outline" size={18} color="#DC2626" />
-                    </Pressable>
-                  </View>
-                  {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
-                  {it.giftRole === "paid" && it.giftBundleId ? <Pressable accessibilityRole="button" disabled={changing || submitting} onPress={() => setBundleGroup(it.giftBundleId!)} style={{ paddingVertical: 10 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Изменить ароматы</Text></Pressable> : null}
-            <CategoryCMegaBadge value={it.categoryCMega} />
-                  {it.variantName ? <Text style={{ color: VIOLET, marginTop: 2 }}>{it.variantName}</Text> : null}
-                  {barcodeList(it.barcode, it.barcodes).length ? (
-                    <Text selectable style={{ color: c.secondary, fontSize: 12.5, marginTop: 2 }}>{barcodeList(it.barcode, it.barcodes).join(" · ")}</Text>
-                  ) : null}
-                  <Text style={{ color: c.label, fontSize: 17, fontWeight: "800", marginTop: 4 }}>Нужно: {it.quantity} шт.</Text>
-                  {/* wholesale: «Брать из» already shows the shop and the warehouse — no stock line here
-                      (it.stock is both warehouses together, «Остаток в магазине» under it was wrong) */}
-                  {o.warehouses && it.warehouseSplit ? null : <StockLine stock={it.stock} need={it.quantity} byWarehouse={it.stockByWarehouse} />}
-                  {it.customerChange ? <ChangePill ch={it.customerChange} who="customer" /> : null}
-                  {it.staffChange ? <ChangePill ch={it.staffChange} who="staff" /> : null}
-                </View>
-              </View>
-
-              <View style={styles.factRow}>
-                <Text style={{ color: c.secondary }}>Факт:</Text>
-                <TextInput
-                  value={s.factQty}
-                  onChangeText={(v) => setFact(it.id, v, it.quantity)}
-                  placeholder={String(it.quantity)}
-                  placeholderTextColor={c.tertiary}
-                  keyboardType="number-pad"
-                  style={[styles.factInput, { color: c.label, borderColor: dark ? "#43295A" : "#E4E2EC" }]}
-                />
-                <Text style={{ color: c.secondary }}>шт.</Text>
-              </View>
-
-              {o.warehouses && it.warehouseSplit ? <WarehouseSplit orderId={o.id} itemId={it.id} quantity={it.quantity} split={it.warehouseSplit} labels={o.warehouses} /> : null}
-
-              <View style={styles.codes}>
-                {CODES.map((code) => {
-                  const on = s.statuses.includes(code);
-                  const okc = code === "ok";
-                  return (
-                    <Pressable
-                      key={code}
-                      onPress={() => toggle(it.id, code)}
-                      hitSlop={6}
-                      style={[styles.code, { backgroundColor: on ? (okc ? "#16A34A" : "#EA580C") : dark ? "#352044" : "#F3F1F8" }]}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: on }}
-                    >
-                      <Text style={{ color: on ? "#fff" : c.label, fontWeight: "700", fontSize: 13.5 }}>{CHECK_LABELS[code]}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              {s.statuses.filter((x) => x !== "ok").map((code) => (
-                <View key={code} style={styles.factRow}>
-                  <Text style={{ color: c.secondary, flex: 1 }}>{code === "insufficient_qty" ? "Есть в наличии:" : `${CHECK_LABELS[code]}, шт.:`}</Text>
-                  <TextInput
-                    value={code === "insufficient_qty" ? s.availableQty : s.statusQtys[code] ?? ""}
-                    onChangeText={(v) => {
-                      const t = v.replace(/\D/g, "");
-                      upd(it.id, (st) => (code === "insufficient_qty" ? { ...st, availableQty: t } : { ...st, statusQtys: { ...st.statusQtys, [code]: t } }));
-                    }}
-                    keyboardType="number-pad"
-                    style={[styles.factInput, { color: c.label, borderColor: dark ? "#43295A" : "#E4E2EC" }]}
-                  />
-                </View>
-              ))}
-
-              <TextInput
-                value={s.note}
-                onChangeText={(v) => upd(it.id, (st) => ({ ...st, note: v }))}
-                placeholder="Комментарий к позиции"
-                placeholderTextColor={c.tertiary}
-                style={[styles.note, { color: c.label, backgroundColor: dark ? "#2B193D" : "#F8F7FB" }]}
-                multiline
-              />
-
-              <View style={styles.photos}>
-                {s.photos.map((u, i) => (
-                  <Pressable key={u + i} onPress={() => openUrl(u)}>
-                    <Image source={{ uri: imageUrl(u) ?? undefined }} style={styles.photo} contentFit="cover" />
-                  </Pressable>
-                ))}
-                <Pressable onPress={() => setPhotoFor(it.id)} style={[styles.photo, styles.addPhoto, { borderColor: dark ? "#5A3D73" : "#D6D2E2" }]} accessibilityLabel="Добавить фото">
-                  {s.uploading ? <ActivityIndicator color={VIOLET} /> : <Ionicons name="camera-outline" size={26} color={VIOLET} />}
-                </Pressable>
-              </View>
-            </Card>
-          </View>
-        );
-      })}
+      {o.items.map(it => items[it.id] ? (
+        <PickRow key={it.id} it={it} s={items[it.id]} o={o} highlighted={hl === it.id}
+          changing={changing} submitting={submitting} ys={ys} upd={upd} onRemove={onRemove}
+          setBundleGroup={setBundleGroup} setPhotoFor={setPhotoFor} />
+      ) : null)}
       {o.removedItems?.length ? <RemovedItems items={o.removedItems} /> : null}
 
       <View style={{ gap: 12 }}>
@@ -526,6 +401,154 @@ export default function Pick() {
     </Screen>
   );
 }
+
+// Keep search, quantity and note keystrokes local to the affected rows.
+type PickOrder = NonNullable<PickerOrder["order"]>;
+const PickRow = memo(function PickRow({
+  it, s, o, highlighted, changing, submitting, ys, upd, onRemove, setBundleGroup, setPhotoFor,
+}: {
+  it: PickOrder["items"][number];
+  s: State;
+  o: PickOrder;
+  highlighted: boolean;
+  changing: boolean;
+  submitting: boolean;
+  ys: { current: Record<number, number> };
+  upd: (id: number, update: (state: State) => State) => void;
+  onRemove: (item: PickOrder["items"][number]) => void;
+  setBundleGroup: (group: string) => void;
+  setPhotoFor: (id: number) => void;
+}) {
+  const c = useIOS();
+  const dark = c.blurTint === "dark";
+  const toggle = (itemId: number, code: Code) => {
+    upd(itemId, (s) => {
+      if (code === "ok") return { ...s, statuses: s.statuses.includes("ok") ? [] : ["ok"], statusQtys: {} };
+      const has = s.statuses.includes(code);
+      const q = { ...s.statusQtys };
+      if (has) delete q[code];
+      return { ...s, statuses: has ? s.statuses.filter((x) => x !== code) : [...s.statuses.filter((x) => x !== "ok"), code], statusQtys: q };
+    });
+    Haptics.notificationAsync(code === "ok" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => {});
+  };
+
+  // fact quantity → status, as on the site: ≥ plan = OK, 0 = out of stock, less = not enough
+  const setFact = (itemId: number, v: string, plan: number) => {
+    const t = v.replace(/\D/g, "");
+    const n = parseInt(t, 10);
+    upd(itemId, (s) => {
+      if (t === "" || isNaN(n)) return { ...s, factQty: t };
+      if (n >= plan) return { ...s, factQty: t, statuses: ["ok"], statusQtys: {}, availableQty: "" };
+      if (n === 0) return { ...s, factQty: t, statuses: ["out_of_stock"], statusQtys: {}, availableQty: "" };
+      return { ...s, factQty: t, statuses: ["insufficient_qty"], statusQtys: {}, availableQty: String(n) };
+    });
+  };
+
+  const img = it.variantImageUrl || it.imageUrl;
+  return (
+    <View onLayout={(e) => (ys.current[it.id] = e.nativeEvent.layout.y)}>
+      <Card style={highlighted ? { borderWidth: 2, borderColor: VIOLET } : s.statuses.length ? { borderWidth: 1.5, borderColor: s.statuses.includes("ok") ? "rgba(22,163,74,0.5)" : "rgba(234,88,12,0.5)" } : undefined}>
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <Pressable onPress={() => img && openUrl(img)} style={styles.thumb} accessibilityRole="imagebutton" accessibilityLabel={`Фото: ${it.productName}`}>
+            {img ? <Image source={{ uri: imageUrl(img, 320) ?? undefined }} style={{ width: "92%", height: "92%" }} contentFit="contain" /> : <Ionicons name="image-outline" size={24} color="#C7C7CC" />}
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
+              <Text style={{ flex: 1, color: c.label, fontWeight: "600", fontSize: 15.5 }} numberOfLines={3}>
+                {it.productName}
+              </Text>
+              <Pressable onPress={() => onRemove(it)} disabled={changing} hitSlop={8} style={[styles.trash, { backgroundColor: dark ? "rgba(220,38,38,0.16)" : "#FEF2F2" }]} accessibilityRole="button" accessibilityLabel={`Убрать из заказа: ${it.productName}`}>
+                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+              </Pressable>
+            </View>
+            {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
+            {it.giftRole === "paid" && it.giftBundleId ? <Pressable accessibilityRole="button" disabled={changing || submitting} onPress={() => setBundleGroup(it.giftBundleId!)} style={{ paddingVertical: 10 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Изменить ароматы</Text></Pressable> : null}
+      <CategoryCMegaBadge value={it.categoryCMega} />
+            {it.variantName ? <Text style={{ color: VIOLET, marginTop: 2 }}>{it.variantName}</Text> : null}
+            {barcodeList(it.barcode, it.barcodes).length ? (
+              <Text selectable style={{ color: c.secondary, fontSize: 12.5, marginTop: 2 }}>{barcodeList(it.barcode, it.barcodes).join(" · ")}</Text>
+            ) : null}
+            <Text style={{ color: c.label, fontSize: 17, fontWeight: "800", marginTop: 4 }}>Нужно: {it.quantity} шт.</Text>
+            {/* wholesale: «Брать из» already shows the shop and the warehouse — no stock line here
+                (it.stock is both warehouses together, «Остаток в магазине» under it was wrong) */}
+            {o.warehouses && it.warehouseSplit ? null : <StockLine stock={it.stock} need={it.quantity} byWarehouse={it.stockByWarehouse} />}
+            {it.customerChange ? <ChangePill ch={it.customerChange} who="customer" /> : null}
+            {it.staffChange ? <ChangePill ch={it.staffChange} who="staff" /> : null}
+          </View>
+        </View>
+
+        <View style={styles.factRow}>
+          <Text style={{ color: c.secondary }}>Факт:</Text>
+          <TextInput
+            value={s.factQty}
+            onChangeText={(v) => setFact(it.id, v, it.quantity)}
+            placeholder={String(it.quantity)}
+            placeholderTextColor={c.tertiary}
+            keyboardType="number-pad"
+            style={[styles.factInput, { color: c.label, borderColor: dark ? "#43295A" : "#E4E2EC" }]}
+          />
+          <Text style={{ color: c.secondary }}>шт.</Text>
+        </View>
+
+        {o.warehouses && it.warehouseSplit ? <WarehouseSplit orderId={o.id} itemId={it.id} quantity={it.quantity} split={it.warehouseSplit} labels={o.warehouses} /> : null}
+
+        <View style={styles.codes}>
+          {CODES.map((code) => {
+            const on = s.statuses.includes(code);
+            const okc = code === "ok";
+            return (
+              <Pressable
+                key={code}
+                onPress={() => toggle(it.id, code)}
+                hitSlop={6}
+                style={[styles.code, { backgroundColor: on ? (okc ? "#16A34A" : "#EA580C") : dark ? "#352044" : "#F3F1F8" }]}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+              >
+                <Text style={{ color: on ? "#fff" : c.label, fontWeight: "700", fontSize: 13.5 }}>{CHECK_LABELS[code]}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {s.statuses.filter((x) => x !== "ok").map((code) => (
+          <View key={code} style={styles.factRow}>
+            <Text style={{ color: c.secondary, flex: 1 }}>{code === "insufficient_qty" ? "Есть в наличии:" : `${CHECK_LABELS[code]}, шт.:`}</Text>
+            <TextInput
+              value={code === "insufficient_qty" ? s.availableQty : s.statusQtys[code] ?? ""}
+              onChangeText={(v) => {
+                const t = v.replace(/\D/g, "");
+                upd(it.id, (st) => (code === "insufficient_qty" ? { ...st, availableQty: t } : { ...st, statusQtys: { ...st.statusQtys, [code]: t } }));
+              }}
+              keyboardType="number-pad"
+              style={[styles.factInput, { color: c.label, borderColor: dark ? "#43295A" : "#E4E2EC" }]}
+            />
+          </View>
+        ))}
+
+        <TextInput
+          value={s.note}
+          onChangeText={(v) => upd(it.id, (st) => ({ ...st, note: v }))}
+          placeholder="Комментарий к позиции"
+          placeholderTextColor={c.tertiary}
+          style={[styles.note, { color: c.label, backgroundColor: dark ? "#2B193D" : "#F8F7FB" }]}
+          multiline
+        />
+
+        <View style={styles.photos}>
+          {s.photos.map((u, i) => (
+            <Pressable key={u + i} onPress={() => openUrl(u)}>
+              <Image source={{ uri: imageUrl(u) ?? undefined }} style={styles.photo} contentFit="cover" />
+            </Pressable>
+          ))}
+          <Pressable onPress={() => setPhotoFor(it.id)} style={[styles.photo, styles.addPhoto, { borderColor: dark ? "#5A3D73" : "#D6D2E2" }]} accessibilityLabel="Добавить фото">
+            {s.uploading ? <ActivityIndicator color={VIOLET} /> : <Ionicons name="camera-outline" size={26} color={VIOLET} />}
+          </Pressable>
+        </View>
+      </Card>
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
   trash: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },

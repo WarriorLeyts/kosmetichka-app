@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/Skeleton";
 import { PerfumeBundleEditor } from "@/components/PerfumeBundleEditor";
 import { OrderAngiopharmAccess } from "@/components/OrderAngiopharmAccess";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, Alert, Linking, Platform, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "@/router";
@@ -686,7 +686,9 @@ export default function OrderScreen() {
           ) : (
             <>
               {o.items.map((it) => (
-                <ItemCard key={it.id} it={it} />
+                <ItemCard key={it.id} it={it} franchise={cust.priceType === "franchise"}
+                  canEditBundle={o.status === "assembly" && !o.oneCExportedAt}
+                  busy={!!busy} setBundleGroup={setBundleGroup} />
               ))}
               {o.removedItems?.length ? <RemovedItems items={o.removedItems} /> : null}
               {/* the order's lines are changed in the picking («Добавить товар», 🗑) — no «Изменить состав» here */}
@@ -761,65 +763,72 @@ export default function OrderScreen() {
       <ProductPicker chooseQuantity={catalog === "order"} open={catalog !== null} title={catalog === "order" ? "Добавить в заказ" : "Отправить товар"} actionLabel={catalog === "order" ? "Добавить" : "Отправить"} priceType={o.customer.priceTier ?? o.customer.priceType} onClose={() => setCatalog(null)} onPick={onPicked} />
     </Screen>
   );
+}
 
-  function ItemCard({ it }: { it: OrderItem }) {
-    const img = it.variantImageUrl || it.imageUrl;
-    return (
-      // tap → the product card (photos, description, stock)
-      <Card onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(it.productId) } })}>
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <View style={styles.thumb}>{img ? <Image source={{ uri: imageUrl(img, 160) ?? undefined }} style={{ width: "90%", height: "90%" }} contentFit="contain" /> : <Ionicons name="image-outline" size={22} color="#C7C7CC" />}</View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: c.label, fontWeight: "600", fontSize: 15.5 }} numberOfLines={3}>
-              {it.productName}
+const ItemCard = memo(function ItemCard({ it, franchise, canEditBundle, busy, setBundleGroup }: {
+  it: OrderItem;
+  franchise: boolean;
+  canEditBundle: boolean;
+  busy: boolean;
+  setBundleGroup: (group: string) => void;
+}) {
+  const c = useIOS();
+  const img = it.variantImageUrl || it.imageUrl;
+  return (
+    // tap → the product card (photos, description, stock)
+    <Card onPress={() => router.push({ pathname: "/product/[id]", params: { id: String(it.productId) } })}>
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <View style={styles.thumb}>{img ? <Image source={{ uri: imageUrl(img, 160) ?? undefined }} style={{ width: "90%", height: "90%" }} contentFit="contain" /> : <Ionicons name="image-outline" size={22} color="#C7C7CC" />}</View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: c.label, fontWeight: "600", fontSize: 15.5 }} numberOfLines={3}>
+            {it.productName}
+          </Text>
+          {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
+          {it.giftRole === "paid" && it.giftBundleId && canEditBundle ? <Pressable accessibilityRole="button" disabled={!!busy} onPress={e => { e.stopPropagation(); setBundleGroup(it.giftBundleId!); }} style={{ paddingVertical: 10 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Изменить ароматы</Text></Pressable> : null}
+          <CategoryCMegaBadge value={it.categoryCMega} />
+          {it.variantName ? <Text style={{ color: VIOLET, fontSize: 13.5, marginTop: 2 }}>{it.variantName}</Text> : null}
+          {barcodeList(it.barcode, it.barcodes).length ? (
+            <Text selectable style={{ color: c.secondary, fontSize: 12.5, marginTop: 2 }}>{barcodeList(it.barcode, it.barcodes).join(" · ")}</Text>
+          ) : null}
+          <View style={[styles.row, { marginTop: 6 }]}>
+            <Text style={{ color: c.secondary }}>
+              {it.quantity} × {franchise && it.price <= 0 ? "Цена не установлена" : money(it.price)}
             </Text>
-            {it.giftBundleId ? <Text style={{ color: it.giftRole === "gift" ? "#16A34A" : VIOLET, fontSize: 13, fontWeight: "700", marginTop: 4 }}>{it.giftRole === "gift" ? "Подарок по акции 1+2 · 0 ₽" : "Набор 1+2 · покупка 999 ₽"}</Text> : null}
-            {it.giftRole === "paid" && it.giftBundleId && o?.status === "assembly" && !o?.oneCExportedAt ? <Pressable accessibilityRole="button" disabled={!!busy} onPress={e => { e.stopPropagation(); setBundleGroup(it.giftBundleId!); }} style={{ paddingVertical: 10 }}><Text style={{ color: VIOLET, fontWeight: "700" }}>Изменить ароматы</Text></Pressable> : null}
-            <CategoryCMegaBadge value={it.categoryCMega} />
-            {it.variantName ? <Text style={{ color: VIOLET, fontSize: 13.5, marginTop: 2 }}>{it.variantName}</Text> : null}
-            {barcodeList(it.barcode, it.barcodes).length ? (
-              <Text selectable style={{ color: c.secondary, fontSize: 12.5, marginTop: 2 }}>{barcodeList(it.barcode, it.barcodes).join(" · ")}</Text>
-            ) : null}
-            <View style={[styles.row, { marginTop: 6 }]}>
-              <Text style={{ color: c.secondary }}>
-                {it.quantity} × {cust.priceType === "franchise" && it.price <= 0 ? "Цена не установлена" : money(it.price)}
-              </Text>
-              <Text style={{ color: c.label, fontWeight: "700" }}>{money(it.total)}</Text>
-            </View>
-            <StockLine stock={it.stock} need={it.quantity} byWarehouse={it.stockByWarehouse} pillsOnly />
-            {it.customerChange ? <ChangePill ch={it.customerChange} who="customer" /> : null}
-            {it.staffChange ? <ChangePill ch={it.staffChange} who="staff" /> : null}
+            <Text style={{ color: c.label, fontWeight: "700" }}>{money(it.total)}</Text>
           </View>
+          <StockLine stock={it.stock} need={it.quantity} byWarehouse={it.stockByWarehouse} pillsOnly />
+          {it.customerChange ? <ChangePill ch={it.customerChange} who="customer" /> : null}
+          {it.staffChange ? <ChangePill ch={it.staffChange} who="staff" /> : null}
         </View>
-        {it.check ? (
-          <View style={{ marginTop: 10, gap: 6 }}>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-              {it.check.statuses.map((s) => (
-                <View key={s} style={[styles.checkPill, { backgroundColor: s === "ok" ? "rgba(22,163,74,0.14)" : "rgba(234,88,12,0.14)" }]}>
-                  <Text style={{ color: s === "ok" ? "#16A34A" : "#EA580C", fontWeight: "700", fontSize: 12.5 }}>{CHECK_LABELS[s] ?? s}</Text>
-                </View>
-              ))}
-            </View>
-            {it.check.availableQty != null ? <Text style={{ color: c.secondary }}>Есть в наличии: {it.check.availableQty}</Text> : null}
-            {it.check.note ? <Text style={{ color: c.label }}>«{it.check.note}»</Text> : null}
-            <Text style={{ color: c.secondary, fontSize: 12 }}>
-              Проверил {it.check.picker?.name ?? "сборщик"} · {date(it.check.updatedAt)} {time(it.check.updatedAt)}
-            </Text>
-          </View>
-        ) : null}
-        {it.photos.length ? (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-            {it.photos.map((p) => (
-              <Pressable key={p.id} onPress={() => openUrl(p.url)} accessibilityLabel="Фото сборщика">
-                <Image source={{ uri: imageUrl(p.url) ?? undefined }} style={styles.photo} contentFit="cover" />
-              </Pressable>
+      </View>
+      {it.check ? (
+        <View style={{ marginTop: 10, gap: 6 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+            {it.check.statuses.map((s) => (
+              <View key={s} style={[styles.checkPill, { backgroundColor: s === "ok" ? "rgba(22,163,74,0.14)" : "rgba(234,88,12,0.14)" }]}>
+                <Text style={{ color: s === "ok" ? "#16A34A" : "#EA580C", fontWeight: "700", fontSize: 12.5 }}>{CHECK_LABELS[s] ?? s}</Text>
+              </View>
             ))}
           </View>
-        ) : null}
-      </Card>
-    );
-  }
-}
+          {it.check.availableQty != null ? <Text style={{ color: c.secondary }}>Есть в наличии: {it.check.availableQty}</Text> : null}
+          {it.check.note ? <Text style={{ color: c.label }}>«{it.check.note}»</Text> : null}
+          <Text style={{ color: c.secondary, fontSize: 12 }}>
+            Проверил {it.check.picker?.name ?? "сборщик"} · {date(it.check.updatedAt)} {time(it.check.updatedAt)}
+          </Text>
+        </View>
+      ) : null}
+      {it.photos.length ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+          {it.photos.map((p) => (
+            <Pressable key={p.id} onPress={() => openUrl(p.url)} accessibilityLabel="Фото сборщика">
+              <Image source={{ uri: imageUrl(p.url) ?? undefined }} style={styles.photo} contentFit="cover" />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </Card>
+  );
+});
 
 const styles = StyleSheet.create({
   onecError: { marginTop: 8, padding: 10, borderRadius: 12, backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FCA5A5" },

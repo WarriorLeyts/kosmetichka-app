@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, KeyboardAvoidingView, Modal, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,8 +10,8 @@ import { tap } from "../ui";
 export function Sheet({ open, onClose, title, children, avoidKeyboard = false }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; avoidKeyboard?: boolean }) {
   const c = useIOS();
   const insets = useSafeAreaInsets();
-  const y = useRef(new Animated.Value(400)).current;
-  const fade = useRef(new Animated.Value(0)).current;
+  const [y] = useState(() => new Animated.Value(400));
+  const [fade] = useState(() => new Animated.Value(0));
   const [visible, setVisible] = useState(open);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { disabled } from "../debugFlags";
 import { Pressable } from "@/components/Pressable";
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -61,7 +61,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   // a section that is not a phone tab (Товары) lives under «Ещё» — that tab is lit
   const found = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
   const activeIdx = Math.max(0, found >= 0 ? found : routes.findIndex((r) => r.name === "more"));
-  const pos = useRef(new Animated.Value(activeIdx)).current;
+  const [pos] = useState(() => new Animated.Value(activeIdx));
   // bar width from the screen size (measuring it with onLayout + state looped the layout on RN 0.88 and froze taps)
   const { width: screenW } = useWindowDimensions();
   const barW = screenW - 20; // wrap: left 10, right 10

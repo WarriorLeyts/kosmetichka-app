@@ -1,5 +1,5 @@
 import { NAV_MS, PRESS_MS, withPress } from "../pressNavigation";
-import { forwardRef, useEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { Animated, Easing, Pressable as Control, type PressableProps, type View } from "react-native";
 import { useReduceMotion } from "../useReduceMotion";
 
@@ -17,7 +17,7 @@ const feedback = { useNativeDriver: true, isInteraction: false };
 
 export const Pressable = forwardRef<View, PressableProps>(function Pressable(props, ref) {
   const reduce = useReduceMotion();
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
   const start = useRef<number | null>(null);
   const pressedAt = useRef<number | null>(null);
   const release = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

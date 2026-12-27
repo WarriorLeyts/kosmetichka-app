@@ -1,6 +1,8 @@
+const rubles = new Intl.NumberFormat("ru-RU");
+
 export function money(value: number | null | undefined): string {
   const n = Math.round(Number(value ?? 0));
-  return n.toLocaleString("ru-RU").replace(/,/g, " ") + " ₽";
+  return rubles.format(n).replace(/,/g, " ") + " ₽";
 }
 
 export function date(iso: string): string {

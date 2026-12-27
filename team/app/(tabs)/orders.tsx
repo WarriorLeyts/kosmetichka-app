@@ -1,3 +1,4 @@
+import { samePayload } from "@/samePayload";
 import { useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Alert, StyleSheet, Text, View } from "react-native";
@@ -75,7 +76,7 @@ export default function Orders() {
       if (q.trim()) p.set("customer", q.trim());
       if (customerType) p.set("customerType", customerType);
       const r = await get<OrdersPage>(`/api/team/orders?${p}`);
-      if (latest.current === mine) setMeta({ key: mine, data: r });
+      if (latest.current === mine) setMeta(prev => prev?.key === mine && samePayload(prev.data, r) ? prev : { key: mine, data: r });
       return { items: r.orders, hasMore: r.page < r.totalPages };
     },
     [status, day, period?.from, period?.to, q, customerType, summaryPeriod],

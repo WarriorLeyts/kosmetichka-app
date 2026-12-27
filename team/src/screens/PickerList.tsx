@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
-import { Screen } from "@/components/Screen";
+import { ListScreen } from "@/components/ListScreen";
 import { ActionButton, Card, Empty, ErrorState, Loading } from "@/components/kit";
 import { useLoad } from "@/useLoad";
 import { get } from "@/api";
@@ -30,12 +30,13 @@ export function PickerList({ tab }: { tab: boolean }) {
   }, [], { refocus: true, poll: 30_000, live: true });
 
   return (
-    <Screen tab={tab} title="Сборка" onRefresh={reload}>
-      {canCreate ? <View style={{ marginBottom: 16 }}><ActionButton label="Собрать заказ" icon="add-circle-outline" onPress={() => router.push("/order/new")} /></View> : null}
-      {loading && !data ? <Loading kind="picker" /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.orders.length === 0 ? (
+    <ListScreen<PickerOrderRow> tab={tab} title="Сборка" onRefresh={reload} singleColumn
+      loadingKind="picker" data={data?.orders ?? []} keyOf={o => String(o.id)}
+      header={canCreate ? <View style={{ marginBottom: 16 }}><ActionButton label="Собрать заказ" icon="add-circle-outline" onPress={() => router.push("/order/new")} /></View> : null}
+      empty={loading && !data ? <Loading kind="picker" /> : error && !data ? <ErrorState text={error} onRetry={reload} /> : data && data.orders.length === 0 ? (
         <Empty icon="basket-outline" text="Заказов на сборке нет" />
-      ) : (
-        data?.orders.map((o) => {
+      ) : null}
+      renderItem={({ item: o }) => {
           const pr = PROGRESS[o.progress] ?? PROGRESS.not_started;
           return (
             <Card key={o.id} onPress={() => router.push({ pathname: "/pick/[id]", params: { id: String(o.id) } })} style={o.isMine ? { borderWidth: 2, borderColor: "#8b3dff" } : undefined}>
@@ -73,9 +74,8 @@ export function PickerList({ tab }: { tab: boolean }) {
               {o.comment ? <Text style={{ color: c.label, marginTop: 8, fontStyle: "italic" }}>«{o.comment}»</Text> : null}
             </Card>
           );
-        })
-      )}
-    </Screen>
+      }}
+    />
   );
 }
 

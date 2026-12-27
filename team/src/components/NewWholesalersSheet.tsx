@@ -66,7 +66,7 @@ export function NewWholesalersSheet({ period, asOf, onClose }: { period: Dashboa
             <Text style={{ color: c.label, fontSize: 13, fontWeight: "700" }}>{money(data.totalAmount)}</Text>
           </View> : null}
         </View>
-        <FlatList data={data?.customers ?? []} keyExtractor={item => String(item.id)} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 10 }}
+        <FlatList windowSize={7} maxToRenderPerBatch={6} data={data?.customers ?? []} keyExtractor={item => String(item.id)} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 8, gap: 10 }}
           style={{ flex: 1 }} keyboardShouldPersistTaps="handled" initialNumToRender={10}
           ListEmptyComponent={loading ? <Skeleton kind="customers" columns={1} /> : error ? null : <Text style={[styles.state, { color: c.secondary }]}>{data?.totalCustomers === null ? "Учёт назначений ещё не запущен" : "Новых оптовиков за этот период пока нет"}</Text>}
           ListFooterComponent={<View style={{ gap: 8, paddingVertical: 8 }}>

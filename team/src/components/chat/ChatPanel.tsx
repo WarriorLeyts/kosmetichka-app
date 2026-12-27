@@ -1,7 +1,8 @@
+import { samePayload } from "@/samePayload";
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
-import { ActivityIndicator, Alert, Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, Keyboard, StyleSheet, Text, TextInput, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -60,7 +61,7 @@ export function ChatPanel({
       const m = await load();
       // a slow older poll must not overwrite a newer answer
       if (alive.current && my === seq.current) {
-        setMsgs(m);
+        setMsgs(prev => samePayload(prev, m) ? prev : m);
         setError(false);
       }
     } catch {
@@ -79,10 +80,17 @@ export function ChatPanel({
     useCallback(() => {
       refresh();
       // new messages arrive through live updates at once; the timer only covers a dropped connection
-      const t = setInterval(refresh, 20_000);
-      const off = liveOrderId ? onLiveHint((h) => h.t === "order" && h.id === liveOrderId && refresh()) : () => {};
+      const visibleRefresh = () => {
+        if (AppState.currentState === "active") void refresh();
+      };
+      const resume = AppState.addEventListener("change", state => {
+        if (state === "active") void refresh();
+      });
+      const t = setInterval(visibleRefresh, 20_000);
+      const off = liveOrderId ? onLiveHint((h) => h.t === "order" && h.id === liveOrderId && visibleRefresh()) : () => {};
       return () => {
         clearInterval(t);
+        resume.remove();
         off();
       };
     }, [refresh, liveOrderId])

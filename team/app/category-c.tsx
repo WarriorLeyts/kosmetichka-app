@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
 import { ProductImage as Image } from "@/components/ProductImage";
@@ -22,7 +22,11 @@ export default function CategoryC() {
   const { data, error, loading, reload } = useLoad(() => get<{ items: Item[]; total: number; config?: CategoryCConfig }>("/api/team/category-c"), []);
   const labels = data?.config?.selectedLabels ?? ["Декабрь"];
   const whole = data?.config?.sellEntireStock ?? true;
-  const items = data?.items.filter(p => [p.name, p.brand, p.article, ...(p.barcodes ?? [])].filter(Boolean).join(" ").toLocaleLowerCase("ru").includes(query.trim().toLocaleLowerCase("ru"))) ?? [];
+  const queryKey = query.trim().toLocaleLowerCase("ru");
+  const index = useMemo(() => data?.items.map(p =>
+    [p.name, p.brand, p.article, ...(p.barcodes ?? [])].filter(Boolean).join(" ").toLocaleLowerCase("ru")
+  ) ?? [], [data]);
+  const items = useMemo(() => (queryKey ? data?.items.filter((_, i) => index[i].includes(queryKey)) : data?.items) ?? [], [data, index, queryKey]);
   return <Screen title="Категория С" onRefresh={reload}>
     <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7, marginBottom: 14 }}>
       <Text style={{ fontSize: 12, fontWeight: "600", color: c.secondary }}>Магазин</Text>

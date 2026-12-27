@@ -179,7 +179,7 @@ export function ProductPicker({
                 {variantsFor.name}
               </Text>
             </View>
-            <FlatList
+            <FlatList windowSize={7} maxToRenderPerBatch={6}
               key={inlineSelection ? (desktop ? "inline-v4" : "inline-v2") : desktop ? "v6" : "v3"}
               data={variants}
               keyboardShouldPersistTaps="handled"
