@@ -39,11 +39,11 @@ export function CustomerGrowthSummary({ data, period, asOf }: { data: CustomerGr
         </View>
         <Text style={[styles.label, { color: c.label }]}>Новые оптовики</Text>
         <Text style={[styles.note, { color: c.secondary }]} numberOfLines={2}>
-          {data.wholesaleHistoryPartial && since ? `Учёт с ${since}` : "Заказ + новый менеджер"}
+          {data.wholesaleHistoryPartial && since ? `Учёт с ${since}` : "Заказ выгружен в 1С"}
         </Text>
         </Pressable>
         <Pressable hitSlop={4} accessibilityRole="button" accessibilityLabel="Как считаются новые оптовики" style={{ position: "absolute", right: 6, top: 6, width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
-          onPress={() => Alert.alert("Новые оптовики", `Клиенты, которым мы впервые назначили менеджера и у которых есть неотменённый оптовый заказ.${since ? ` Точный учёт ведётся с ${since} МСК. История назначений до этой даты не сохранялась.` : " Учёт назначений ещё не запущен."}`)}>
+          onPress={() => Alert.alert("Новые оптовики", `Учитываем клиентов, которым впервые назначили менеджера и у которых есть хотя бы один заказ «Опт» или «Крупный опт» в статусе «Выгружен в 1С». Каждого клиента считаем один раз.${since ? ` Точный учёт ведётся с ${since} МСК. История назначений до этой даты не сохранялась.` : " Учёт назначений ещё не запущен."}`)}>
           <Ionicons name="information-circle-outline" size={19} color={dark ? "#BA8BFF" : "#8641DD"} />
         </Pressable>
       </View>
