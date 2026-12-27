@@ -299,9 +299,9 @@ export default function Orders() {
               ListHeaderComponent={
                 <View>
                   <Text style={[styles.sideTitle, { color: c.label }]}>Мои покупки</Text>
-                  {stats && stats.totalOrders > 0 ? (
+                  {stats ? (
                     <Text style={[styles.sideStats, { color: c.secondary }]}>
-                      {stats.totalOrders} · {money(stats.totalSum)}
+                      Выполнено заказов: {stats.totalOrders} · {money(stats.totalSum)}
                     </Text>
                   ) : null}
                   <View style={styles.sideFilters}>
@@ -379,14 +379,14 @@ export default function Orders() {
             <BrandHeader title="Мои покупки" tab />
 
             {/* compact stats from the server */}
-            {stats && stats.totalOrders > 0 ? (
+            {stats ? (
               <View style={[styles.stats, { backgroundColor: c.cell }, !dark && styles.shadow]}>
                 <View style={styles.statHalf}>
                   <View style={[styles.statIcon, { backgroundColor: "rgba(139,61,255,0.1)" }]}>
                     <Ionicons name="bag-handle-outline" size={26} color={colors.brand} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[iosText.subhead, { color: c.secondary }]}>Заказов</Text>
+                    <FitText style={[iosText.subhead, { color: c.secondary }]}>Выполнено</FitText>
                     <FitText style={[styles.statValue, { color: c.label }]}>
                       {stats.totalOrders}
                     </FitText>
