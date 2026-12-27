@@ -111,9 +111,9 @@ function outline(name: IconName): IconName {
 const pinkIcon = (bg?: string) => !!bg && /^#(ff3b30|e82c87|ff2d55)$/i.test(bg);
 
 const styles = StyleSheet.create({
-  header: { fontSize: 14, fontWeight: "600", marginLeft: 22, marginBottom: 8 },
-  footer: { fontSize: 13, letterSpacing: -0.08, marginHorizontal: 22, marginTop: 7, lineHeight: 18 },
-  group: { marginHorizontal: 16, borderRadius: 20, overflow: "hidden" },
+  header: { fontSize: 14, fontWeight: "600", marginLeft: 6, marginBottom: 8 },
+  footer: { fontSize: 13, letterSpacing: -0.08, marginHorizontal: 6, marginTop: 7, lineHeight: 18 },
+  group: { borderRadius: 20, overflow: "hidden" },
   shadow: { boxShadow: "0 4px 18px rgba(31,41,55,0.07)" },
   sep: { height: StyleSheet.hairlineWidth, marginLeft: 66 },
   row: { flexDirection: "row", alignItems: "center", minHeight: 60, paddingHorizontal: 14, gap: 14 },
