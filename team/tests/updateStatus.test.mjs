@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { activationForLaunch, updateStatus } from "../src/updateStatus.ts";
+import { readActivation, activationForLaunch, updateStatus } from "../src/updateStatus.ts";
 
 test("only launching a different OTA records a new time", () => {
   assert.equal(activationForLaunch(null, "bundle", true, 10), null);
@@ -23,4 +23,15 @@ test("update actions follow the active native and OTA states", () => {
   assert.equal(action({ pending: true, build: 230 }), "install");
   for (const patch of [{ failed: true }, { checked: false }, { enabled: false }])
     assert.notEqual(updateStatus({ ...state, ...patch })[0], updateStatus(state)[0]);
+});
+
+test("keeps release notes tied to the activated bundle", () => {
+  const release = { number: "27", notes: "Исправлен чат" };
+  const active = activationForLaunch(null, "first", false, 20, release);
+  assert.deepEqual(readActivation(active), { id: "first", at: 20, ...release });
+  assert.deepEqual(activationForLaunch(active, "bundle", true, 30, release), active);
+  assert.deepEqual(activationForLaunch(active, "second", false, 40, { number: "28", notes: "Новое" }),
+    { id: "second", at: 40, number: "28", notes: "Новое" });
+  assert.deepEqual(readActivation({ id: "OLD", at: 5 }), { id: "OLD", at: 5 });
+  assert.deepEqual(readActivation({ id: "broken", at: -1 }), null);
 });

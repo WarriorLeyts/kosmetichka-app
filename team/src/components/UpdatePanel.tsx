@@ -1,3 +1,4 @@
+import { release } from "@/otaRelease";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { nativeApplicationVersion, nativeBuildVersion } from "expo-application";
 import * as Updates from "expo-updates";
@@ -5,7 +6,7 @@ import { useEffect } from "react";
 import { Alert, AppState, Platform, Text, View } from "react-native";
 import { create } from "zustand";
 import { requiredApk, type ApkRelease } from "@/apkRelease";
-import { activationForLaunch, updateStatus, type Activation } from "@/updateStatus";
+import { activationForLaunch, readActivation, updateStatus, type Activation } from "@/updateStatus";
 import { useIOS } from "@/ios";
 import { Row, Section } from "./iosui/List";
 
@@ -26,10 +27,9 @@ async function recordLaunch() {
   let prev: Activation | null = null;
   try {
     const raw = await AsyncStorage.getItem(key);
-    const saved = raw && JSON.parse(raw);
-    if (typeof saved?.id === "string" && Number.isFinite(saved.at) && saved.at > 0) prev = saved;
+    prev = readActivation(raw && JSON.parse(raw));
   } catch { /* Still show this session's active update. */ }
-  const activation = activationForLaunch(prev, Updates.updateId, Updates.isEmbeddedLaunch, started);
+  const activation = activationForLaunch(prev, Updates.updateId, Updates.isEmbeddedLaunch, started, release);
   set({ activation });
   if (activation && activation !== prev) await AsyncStorage.setItem(key, JSON.stringify(activation)).catch(() => {});
 }
@@ -115,8 +115,16 @@ export function UpdatePanel({ install }: { install: () => void }) {
         </View>
         <Text style={{ color: c.secondary }}>Версия приложения · {nativeApplicationVersion ?? "—"}</Text>
         {Updates.isEmbeddedLaunch && <Text style={{ color: c.secondary }}>Запущена встроенная версия</Text>}
-        <Text style={{ color: c.secondary }}>{date ? "Последнее обновление по воздуху · " + date :
-          activation === undefined ? "Проверяем дату…" : "Обновлений по воздуху пока не зафиксировано"}</Text>
+        {activation ? <>
+          <Text style={{ color: c.label, fontWeight: "600" }}>
+            {Updates.isEmbeddedLaunch ? "Последнее обновление по воздуху" : "Обновление по воздуху"}
+            {activation.number ? " №" + activation.number : " · " + activation.id.slice(0, 8).toUpperCase()}
+          </Text>
+          <Text style={{ color: c.secondary }}>Установлено · {date}</Text>
+          {activation.notes ? <Text style={{ color: c.label, lineHeight: 20 }}><Text style={{ fontWeight: "600" }}>Что изменилось</Text>{"\n"}{activation.notes}</Text> : null}
+        </> : <Text style={{ color: c.secondary }}>
+          {activation === undefined ? "Проверяем дату…" : "Обновлений по воздуху пока не зафиксировано"}
+        </Text>}
       </View>
       {action === "install" && <Row icon="download" title="Установить обновление" onPress={install} />}
       {action === "restart" && <Row icon="refresh" title="Перезапустить" onPress={restart} />}

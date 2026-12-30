@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ["team/**", ".github/workflows/team-update.yml"]
   workflow_dispatch:
+    inputs:
+      notes:
+        description: "Что изменилось в приложении"
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -19,12 +24,18 @@ jobs:
         working-directory: team
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: ../scripts/ci-run.sh npm run deps
       - run: npx tsc --noEmit
       - run: node --experimental-strip-types --test test/apkRelease.test.mjs
+      - name: Embed release number and notes
+        env:
+          RELEASE_NOTES: ${{ inputs.notes }}
+        run: node ../scripts/ota-release.mjs
       - name: Publish only to the staff project
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN || secrets.APP }}

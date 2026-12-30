@@ -1,3 +1,4 @@
+import { release } from "@/otaRelease";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { nativeApplicationVersion } from "expo-application";
 import * as Updates from "expo-updates";
@@ -7,7 +8,7 @@ import { create } from "zustand";
 import { checkOta } from "@/otaCheck";
 import { Pressable } from "@/components/Pressable";
 import { useIOS } from "@/ios";
-import { activationForLaunch, type Activation } from "@/updateActivation";
+import { activationForLaunch, readActivation, type Activation } from "@/updateActivation";
 
 const key = "customer-ota-activation-v1";
 const started = Date.now();
@@ -16,10 +17,9 @@ async function recordLaunch() {
   let prev: Activation | null = null;
   try {
     const raw = await AsyncStorage.getItem(key);
-    const saved = raw && JSON.parse(raw);
-    if (typeof saved?.id === "string" && Number.isFinite(saved.at) && saved.at > 0) prev = saved;
+    prev = readActivation(raw && JSON.parse(raw));
   } catch { /* The active update is still available for this session. */ }
-  const current = activationForLaunch(prev, Updates.updateId, Updates.isEmbeddedLaunch, started);
+  const current = activationForLaunch(prev, Updates.updateId, Updates.isEmbeddedLaunch, started, release);
   if (current && current !== prev) await AsyncStorage.setItem(key, JSON.stringify(current)).catch(() => {});
   return current;
 }
@@ -95,8 +95,16 @@ export function AppUpdateInfo() {
         <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: failed ? "#E55656" : pending ? "#9747FF" : Updates.isEmbeddedLaunch ? "#86868B" : "#22B573" }} />
         <Text accessibilityLiveRegion="polite" style={{ flex: 1, color: c.label }}>{status}</Text>
       </View>
-      <Text style={{ color: c.secondary }}>{date ? "Последнее обновление по воздуху · " + date :
-        activation === undefined ? "Проверяем дату…" : "Обновлений по воздуху пока не зафиксировано"}</Text>
+      {activation ? <>
+        <Text style={{ color: c.label, fontWeight: "600" }}>
+          {Updates.isEmbeddedLaunch ? "Последнее обновление по воздуху" : "Обновление по воздуху"}
+          {activation.number ? " №" + activation.number : " · " + activation.id.slice(0, 8).toUpperCase()}
+        </Text>
+        <Text style={{ color: c.secondary }}>Установлено · {date}</Text>
+        {activation.notes ? <Text style={{ color: c.label, lineHeight: 20 }}><Text style={{ fontWeight: "600" }}>Что изменилось</Text>{"\n"}{activation.notes}</Text> : null}
+      </> : <Text style={{ color: c.secondary }}>
+        {activation === undefined ? "Проверяем дату…" : "Обновлений по воздуху пока не зафиксировано"}
+      </Text>}
       {Updates.isEnabled && <Pressable accessibilityRole="button" disabled={busy}
         onPress={pending ? applyUpdate : check}
         style={{ marginTop: 6, minHeight: 46, justifyContent: "center", alignItems: "center", borderRadius: 14, backgroundColor: "#7825DB", opacity: busy ? 0.6 : 1 }}>
