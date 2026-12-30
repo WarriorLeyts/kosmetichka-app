@@ -23,5 +23,5 @@ it.each([true, false])("preserves violet and pink sign-in waves for dark=%s", da
   for (const color of ["#8d30ff", "#ff8ccb", "#9546ec", "#ff53a3"]) {
     expect(html).toContain(color);
   }
-  expect(html).toContain(dark ? "#ef419a" : "#ffe4f2");
+  expect(html).toContain(dark ? "#913AFF" : "#efe4ff");
 });

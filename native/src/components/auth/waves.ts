@@ -3,7 +3,7 @@
 export function waveHtml(dark: boolean, reduce: boolean, sky: number) {
   return `<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-  <style>body{margin:0;overflow:hidden;height:100vh;${dark ? "background: radial-gradient(ellipse at 100% 20%, #ef419a, transparent 42%), radial-gradient(ellipse at 0 15%, #912aff, transparent 54%), linear-gradient(160deg, #451384, #200d34 66%, #4a1150);" : "background: radial-gradient(ellipse at 100% 0%, #e0cafe, transparent 49%), radial-gradient(ellipse at 0 38%, #ffe4f2, transparent 42%), linear-gradient(#fff, #f8f3ff 78%, #f0e2fd);"}}canvas{display:block;width:100vw;height:${sky}px}</style>
+  <style>body{margin:0;overflow:hidden;height:100vh;${dark ? "background: radial-gradient(ellipse at 100% 20%, #913AFF, transparent 42%), radial-gradient(ellipse at 0 15%, #7615EA, transparent 54%), linear-gradient(160deg, #451384, #200d34 66%, #4a1150);" : "background: radial-gradient(ellipse at 100% 0%, #e0cafe, transparent 49%), radial-gradient(ellipse at 0 38%, #efe4ff, transparent 42%), linear-gradient(#fff, #f8f3ff 78%, #f0e2fd);"}}canvas{display:block;width:100vw;height:${sky}px}</style>
   <canvas width="1080" height="990"></canvas><script>
     const dark = ${dark}, reduce = ${reduce};
     const ctx = document.querySelector('canvas').getContext('2d');
