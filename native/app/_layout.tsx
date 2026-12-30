@@ -1,4 +1,4 @@
-import "@/components/AppUpdateInfo";
+import { ResumeUpdates } from "@/components/AppUpdateInfo";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { CartFlights } from "@/components/CartFlight";
 import { loadProofDraft } from "@/proofs/storage";
@@ -182,6 +182,7 @@ function AppRoot() {
       onTouchStart={inExpoGo ? () => console.log("[kos] touch") : undefined}
     >
       <CartFlights>
+      {Platform.OS !== "web" && <ResumeUpdates />}
       <StatusBar style={colors.statusBar} />
       <RouteHeader key={`dh-${mode}-${accentKey}`} desktop={desktop} />
       <Stack
