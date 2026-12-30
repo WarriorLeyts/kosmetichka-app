@@ -3,7 +3,7 @@ import { useReduceMotion } from "@/useReduceMotion";
 import { CatalogSearch } from "./ProductSearch";
 import { useIsFocused } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
-import { HeaderCart, ShopHeader } from "@/components/iosui/BrandHeader";
+import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
@@ -123,20 +123,29 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const hidden = sticky && compact && !error;
   const slide = useAnimatedValue(0);
   const reduced = useReduceMotion();
-  useEffect(() => {
-    const toValue = hidden ? 1 : 0;
-    if (reduced) {
-      slide.setValue(toValue);
+  // Follow the distance dragged. Only finish the remaining travel once scrolling pauses.
+  const travel = useRef(0);
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const moveToolbar = useCallback((progress: number, duration: number) => {
+    travel.current = progress;
+    setCompact(progress === 1);
+    if (reduced || duration === 0) {
+      slide.setValue(progress);
       return;
     }
-    const animation = Animated.timing(slide, {
-      toValue, duration: 245, easing: Easing.out(Easing.cubic),
-      // Margin reclaims space for the list without a second header or spacer.
+    Animated.timing(slide, {
+      toValue: progress, duration, easing: Easing.out(Easing.quad),
       useNativeDriver: false, isInteraction: false,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [slide, hidden, reduced]);
+    }).start();
+  }, [slide, reduced]);
+
+  useEffect(() => {
+    if (!sticky || error) moveToolbar(0, 0);
+    return () => {
+      if (settle.current) clearTimeout(settle.current);
+      slide.stopAnimation();
+    };
+  }, [sticky, error, slide, moveToolbar]);
   const listRef = useRef<FlatList<Product>>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -204,10 +213,11 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   useEffect(() => {
     if (needMeta) return;
     lastOffset.current = 0;
-    setCompact(false);
+    if (settle.current) clearTimeout(settle.current);
+    moveToolbar(0, 0);
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
     load(1, "replace");
-  }, [f.version, needMeta, load, pricingPolicyKey]);
+  }, [f.version, needMeta, load, pricingPolicyKey, moveToolbar]);
 
   // A preloaded list can age before the customer opens it. Revalidate it
   // on first focus, without cancelling a first page still in flight.
@@ -308,7 +318,6 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           </Text>
         ) : <View style={{ marginBottom: 6 }}>
           <ShopHeader />
-          {currentScreen && <View style={{ position: "absolute", right: 0, top: 14 }}><HeaderCart /></View>}
         </View>
       )}
 
@@ -475,17 +484,29 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
             const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
             // Ignore elastic overscroll and small changes in direction.
             const y = Math.max(0, Math.min(contentOffset.y, contentSize.height - layoutMeasurement.height));
-            if (sticky && (y === 0 || Math.abs(y - lastOffset.current) >= 14)) {
-              // Don't hide the toolbar if the extra viewport would consume all remaining scroll.
-              const hasRoom = contentSize.height - layoutMeasurement.height > toolbarHeight + 48;
-              if (y === 0 || y < lastOffset.current) setCompact(false);
-              else if (y > 36 && hasRoom) setCompact(true);
+            const delta = y - lastOffset.current;
+            if (sticky && !error && delta !== 0 && toolbarHeight > 0) {
               lastOffset.current = y;
+              if (settle.current) clearTimeout(settle.current);
+              const room = contentSize.height - layoutMeasurement.height + travel.current * toolbarHeight;
+              const next = y === 0 || room <= toolbarHeight + 48 ? 0
+                : Math.max(0, Math.min(1, travel.current + delta / toolbarHeight));
+              if (next !== travel.current) {
+                // Smooth large wheel / fling steps while keeping slow drags responsive.
+                const step = Math.abs(next - travel.current);
+                moveToolbar(next, 100 + Math.round(250 * step));
+              }
+              if (next > 0 && next < 1) {
+                settle.current = setTimeout(() => {
+                  const end = next >= 0.5 ? 1 : 0;
+                  moveToolbar(end, 160 + Math.round(200 * Math.abs(next - end)));
+                }, 145);
+              }
             }
             const far = e.nativeEvent.contentOffset.y > e.nativeEvent.layoutMeasurement.height * 1.5;
             setToTop((was) => (was === far ? was : far));
           }}
-          scrollEventThrottle={48}
+          scrollEventThrottle={sticky ? 16 : 48}
           onEndReachedThreshold={1.2}
           onEndReached={() => {
             // not during a refresh (after login): the next page would cancel the list being reloaded

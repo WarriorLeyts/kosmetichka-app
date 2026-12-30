@@ -1,4 +1,4 @@
-import { Tabs, usePathname } from "expo-router";
+import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/theme";
 import { View } from "react-native";
@@ -21,7 +21,6 @@ function icon(active: IconName, inactive: IconName) {
 export default function TabsLayout() {
 
   const desktop = useDesktop();
-  const path = usePathname();
   const insets = useSafeAreaInsets();
 
   return (
@@ -60,8 +59,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="orders" options={{ title: "Покупки", headerShown: false, tabBarIcon: icon("bag-check", "bag-check-outline") }} />
       <Tabs.Screen name="profile" options={{ title: "Профиль", headerShown: false, tabBarIcon: icon("person", "person-outline") }} />
     </Tabs>
-    {/* The catalog keeps its cart in the collapsible header. */}
-    {!desktop && path !== "/catalog" && (
+    {!desktop && (
       <View style={{ position: "absolute", right: 10, top: insets.top + 14, zIndex: 5 }}>
         <HeaderCart />
       </View>
