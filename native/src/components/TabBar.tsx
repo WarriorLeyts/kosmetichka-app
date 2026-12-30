@@ -2,8 +2,7 @@ import { useAnimatedValue } from "@/useAnimatedValue";
 import { navigateAfterPress } from "@/pressNavigation";
 import { memo, useEffect, useRef } from "react";
 import { disabled } from "../debugFlags";
-import { Pressable } from "@/components/Pressable";
-import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -16,7 +15,7 @@ import { useDesktop } from "../useDesktop";
 import { tap } from "./ui";
 import { colors, brandGradients } from "@/theme";
 import { useReduceMotion } from "@/useReduceMotion";
-import { WinterIconSnow, WinterNavSnow, useWinterMotion } from "./WinterDecor";
+import { WinterIconSnow, WinterNavSnow } from "./WinterDecor";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -83,14 +82,11 @@ export function PrepareTabs({ state, navigation }: BottomTabBarProps) {
   return null;
 }
 
-// Two synchronized native timing curves. The leading edge moves first,
-// then the trailing edge catches up and settles with a small overshoot.
-function pillSpring(t: number) {
-  return t >= 1 ? 1 : 1 - Math.exp(-7 * t) * (Math.cos(6.7 * t) + (7 / 6.7) * Math.sin(6.7 * t));
-}
-
-function pillTail(t: number) {
-  return pillSpring(Math.max(0, (t - 0.26) / 0.74));
+// Each edge travels once, with zero velocity at both ends. The delayed
+// edge stretches the pill without translating or scaling the icons.
+function edgeProgress(t: number) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
 }
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
@@ -107,14 +103,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const { width: screenW } = useWindowDimensions();
   const barW = screenW - 20; // wrap: left 10, right 10
   const reduce = useReduceMotion();
-  const moving = useWinterMotion();
-  const glint = useAnimatedValue(0);
-
-  useEffect(() => {
-    if (!moving) { glint.stopAnimation(); glint.setValue(0); }
-    return () => glint.stopAnimation();
-  }, [moving, glint]);
-
   const tail = useAnimatedValue(Math.max(0, activeIdx));
   const previous = useRef(activeIdx);
   useEffect(() => {
@@ -126,10 +114,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
       tail.setValue(activeIdx);
       return;
     }
-    const driver = { toValue: activeIdx, duration: 450, useNativeDriver: true, isInteraction: false };
+    const driver = { toValue: activeIdx, duration: 340, useNativeDriver: true, isInteraction: false };
     const motion = Animated.parallel([
-      Animated.timing(pos, { ...driver, easing: t => pillSpring(t / 0.74) }),
-      Animated.timing(tail, { ...driver, easing: pillTail }),
+      Animated.timing(pos, { ...driver, easing: t => edgeProgress(t / 0.62) }),
+      Animated.timing(tail, { ...driver, easing: t => edgeProgress((t - 0.38) / 0.62) }),
     ]);
     motion.start();
     return () => motion.stop();
@@ -174,7 +162,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             <Animated.View style={[styles.bridge, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, 8)) }] }]}>
               <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
             </Animated.View>
-            <Animated.View style={[styles.capsuleFill, { backgroundColor: "#e4d7ff", opacity: glint, transform: [{ translateX: frontX }] }]} />
           </View>
         ) : null}
 
@@ -183,14 +170,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           const focused = i === activeIdx;
           const onPress = () => {
             tap();
-            if (moving) {
-              glint.stopAnimation();
-              glint.setValue(0);
-              Animated.sequence([
-                Animated.timing(glint, { toValue: 0.22, duration: 130, useNativeDriver: true, isInteraction: false }),
-                Animated.timing(glint, { toValue: 0, duration: 420, useNativeDriver: true, isInteraction: false }),
-              ]).start();
-            }
             const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
             if (!focused && !e.defaultPrevented) navigateAfterPress(() => navigation.navigate(route.name));
           };
