@@ -4,7 +4,9 @@ import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-au
 import { useVoiceRate } from "./voiceRate";
 import { VoiceWave } from "./VoiceWave";
 import { VoicePreview } from "./VoicePreview";
-let active: { id: number; pause: () => void } | null = null;
+// Compare JS references only. Expo releases the native player before our cleanup,
+// so even reading player.id during unmount can throw on iOS.
+let active: ReturnType<typeof useAudioPlayer> | null = null;
 export function stopVoicePlayback() { active?.pause(); active = null; }
 
 export function VoicePlayer({ uri, waveform, duration = 0, color = "#222", compact = false }: { uri: string; waveform?: unknown; duration?: number; color?: string; compact?: boolean }) {
@@ -17,7 +19,7 @@ export function VoicePlayer({ uri, waveform, duration = 0, color = "#222", compa
   const loaded = useRef(false);
   const [error, setError] = useState(false);
   useEffect(() => {
-    return () => { if (active?.id === player.id) active = null; };
+    return () => { if (active === player) active = null; };
   }, [player]);
   const [pending, setPending] = useState<number | null>(null);
   useEffect(() => {
@@ -38,11 +40,12 @@ export function VoicePlayer({ uri, waveform, duration = 0, color = "#222", compa
       setError(false);
       if (status.playing) { player.pause(); return; }
       stopVoicePlayback();
-      active = { id: player.id, pause: () => player.pause() };
+      active = player;
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+      if (active !== player) return;
       if (!loaded.current) { player.replace(uri); loaded.current = true; }
       if (status.didJustFinish || (status.duration > 0 && status.currentTime >= status.duration)) await player.seekTo(0);
-      if (active?.id === player.id) {
+      if (active === player) {
         if (!compact) player.setPlaybackRate(rate);
         player.play();
       }
