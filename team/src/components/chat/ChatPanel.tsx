@@ -154,30 +154,21 @@ export function ChatPanel({
         const day = date(m.createdAt);
         const showDay = day !== lastDay;
         lastDay = day;
-        const fg = m.mine ? "#fff" : c.label;
         return (
           <View key={m.id}>
             {showDay ? <Text style={[styles.day, { color: c.secondary }]}>{day}</Text> : null}
             <View style={[styles.bubbleWrap, m.mine ? styles.mineWrap : styles.theirsWrap]}>
-              {m.mine ? (
-                <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bubble, styles.mine]}>
-                  {m.author ? <Text style={[styles.author, { color: "rgba(255,255,255,0.85)" }]}>{m.author}</Text> : null}
-                  <MessageBody id={typeof m.id === "number" ? m.id : undefined} text={m.text} color={fg} />
-                  <Text style={[styles.time, { color: "rgba(255,255,255,0.8)" }]}>{time(m.createdAt)}</Text>
-                </LinearGradient>
-              ) : (
-                <View style={[styles.bubble, styles.theirs, { backgroundColor: dark ? "#352044" : "#F2F0F8" }]}>
-                  {m.author ? <Text style={[styles.author, { color: "#e82c87" }]}>{m.author}</Text> : null}
-                  <MessageBody id={typeof m.id === "number" ? m.id : undefined} text={m.text} color={fg} />
-                  <Text style={[styles.time, { color: c.secondary }]}>{time(m.createdAt)}</Text>
-                </View>
-              )}
+              <View style={[styles.bubble, m.mine ? styles.mine : styles.theirs, { backgroundColor: m.mine ? c.sentBubble : dark ? "#352044" : "#F2F0F8" }]}>
+                {m.author ? <Text style={[styles.author, { color: m.mine ? c.secondary : "#e82c87" }]}>{m.author}</Text> : null}
+                <MessageBody id={typeof m.id === "number" ? m.id : undefined} text={m.text} color={c.label} />
+                <Text style={[styles.time, { color: c.secondary }]}>{time(m.createdAt)}</Text>
+              </View>
             </View>
           </View>
         );
       })}
       {uploading ? (
-        <View style={[styles.bubble, styles.mine, styles.mineWrap, { backgroundColor: dark ? "#352044" : "#F3ECFA", flexDirection: "row", gap: 8, alignItems: "center" }]}>
+        <View style={[styles.bubble, styles.mine, styles.mineWrap, { backgroundColor: c.sentBubble, flexDirection: "row", gap: 8, alignItems: "center" }]}>
           <ActivityIndicator size="small" color={VIOLET} />
           <Text style={{ color: c.label, flexShrink: 1 }} numberOfLines={1}>
             Отправка: {uploading}

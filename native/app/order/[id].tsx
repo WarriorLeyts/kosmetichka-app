@@ -560,10 +560,9 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
   };
 
   const panel = [styles.panel, { backgroundColor: c.cell }, !dark && styles.shadow];
-  const outBubble = dark ? "rgba(139,61,255,0.28)" : "#F6E9FB";
 
   const bubble = (key: string | number, mine: boolean, body: string, at: string, extra?: ReactNode, automatic = false) => (
-    <View key={key} style={[styles.bubble, mine ? [styles.mine, { backgroundColor: outBubble }] : [styles.theirs, { backgroundColor: dark ? "#352044" : "#F2F2F7" }]]}>
+    <View key={key} style={[styles.bubble, mine ? [styles.mine, { backgroundColor: c.sentBubble }] : [styles.theirs, { backgroundColor: dark ? "#352044" : "#F2F2F7" }]]}>
       {!mine ? <Text style={styles.from}>{automatic ? "Косметичка · автоматически" : "Менеджер"}</Text> : null}
       <MessageBody text={body} color={c.label} fromManager={!mine} />
       <View style={styles.metaRow}>
@@ -608,7 +607,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
               )
             )}
             {uploading ? (
-              <View style={[styles.bubble, styles.mine, { backgroundColor: dark ? "#352044" : "#F3ECFA", flexDirection: "row", alignItems: "center", gap: 8 }]}>
+              <View style={[styles.bubble, styles.mine, { backgroundColor: c.sentBubble, flexDirection: "row", alignItems: "center", gap: 8 }]}>
                 <ActivityIndicator size="small" color={colors.brand} />
                 <Text style={{ color: c.label, flexShrink: 1 }} numberOfLines={1}>
                   Отправка: {uploading}

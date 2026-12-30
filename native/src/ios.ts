@@ -10,6 +10,7 @@ export const iosLight = {
   cell: "#FFFFFF", // secondarySystemGroupedBackground
   cellPressed: "#D1D1D6",
   label: "#000000",
+  sentBubble: "#F6E9FB",
   secondary: "rgba(60,60,67,0.75)", // secondaryLabel, a bit darker than iOS (0.6 = contrast 3.3–3.4, now ≥ 4.8)
   tertiary: "rgba(60,60,67,0.3)",
   separator: "rgba(60,60,67,0.29)",
@@ -24,6 +25,7 @@ export const iosDark: typeof iosLight = {
   cell: "#2B193D", // cards and fields
   cellPressed: "#352044",
   label: "#FAF7FD",
+  sentBubble: "#462373",
   secondary: "#C3AECF",
   tertiary: "rgba(195,174,207,0.5)",
   separator: "rgba(200,160,255,0.16)",
