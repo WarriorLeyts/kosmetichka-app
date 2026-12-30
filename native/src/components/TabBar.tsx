@@ -3,7 +3,7 @@ import { navigateAfterPress } from "@/pressNavigation";
 import { memo, useEffect, useRef } from "react";
 import { disabled } from "../debugFlags";
 import { Pressable } from "@/components/Pressable";
-import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
 import { LinearGradient } from "expo-linear-gradient";
@@ -33,7 +33,7 @@ export const VIOLET_ACTION = brandGradients.button;
 const CAPSULE = brandGradients.capsule;
 const INACTIVE = "#515B89";
 
-const BAR_HEIGHT = 70;
+const BAR_HEIGHT = 64;
 
 /** Space a tab screen must leave at the bottom so content scrolls fully above the floating bar. */
 export function useTabBarSpace() {
@@ -83,11 +83,14 @@ export function PrepareTabs({ state, navigation }: BottomTabBarProps) {
   return null;
 }
 
-// Damped motion sampled by the native timing driver.
-function pillSpring(progress: number) {
-  const t = progress * 0.54;
-  return progress === 1 ? 1 : 1 - Math.exp(-11.8 * t) *
-    (Math.cos(13.3 * t) + (11.8 / 13.3) * Math.sin(13.3 * t));
+// Two synchronized native timing curves. The leading edge moves first,
+// then the trailing edge catches up and settles with a small overshoot.
+function pillSpring(t: number) {
+  return t >= 1 ? 1 : 1 - Math.exp(-7 * t) * (Math.cos(6.7 * t) + (7 / 6.7) * Math.sin(6.7 * t));
+}
+
+function pillTail(t: number) {
+  return pillSpring(Math.max(0, (t - 0.26) / 0.74));
 }
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
@@ -112,7 +115,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     return () => glint.stopAnimation();
   }, [moving, glint]);
 
-  const lift = useAnimatedValue(0);
+  const tail = useAnimatedValue(Math.max(0, activeIdx));
   const previous = useRef(activeIdx);
   useEffect(() => {
     const from = previous.current;
@@ -120,25 +123,32 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     if (activeIdx < 0) return;
     if (reduce || from < 0 || from === activeIdx) {
       pos.setValue(activeIdx);
-      lift.setValue(0);
+      tail.setValue(activeIdx);
       return;
     }
-    const driver = { useNativeDriver: true, isInteraction: false };
-    const arc = { ...driver, duration: 160, easing: Easing.inOut(Easing.sin) };
+    const driver = { toValue: activeIdx, duration: 450, useNativeDriver: true, isInteraction: false };
     const motion = Animated.parallel([
-      Animated.timing(pos, { ...driver, toValue: activeIdx, duration: 540, easing: pillSpring }),
-      Animated.sequence([
-        Animated.timing(lift, { ...arc, toValue: 1 }),
-        Animated.timing(lift, { ...arc, toValue: 0 }),
-      ]),
+      Animated.timing(pos, { ...driver, easing: t => pillSpring(t / 0.74) }),
+      Animated.timing(tail, { ...driver, easing: pillTail }),
     ]);
     motion.start();
     return () => motion.stop();
-  }, [activeIdx, reduce, pos, lift]);
+  }, [activeIdx, reduce, pos, tail]);
 
   const PAD = 6;
-  const itemW = barW > 0 ? (barW - PAD * 2) / routes.length : 0;
-  const n = routes.length;
+  const itemW = (barW - PAD * 2 - 2) / routes.length;
+  const pillW = Math.min(72, itemW * 0.87);
+  const x = (value: Animated.Value) => value.interpolate({
+    inputRange: [-0.04, routes.length - 0.96],
+    outputRange: [-0.04 * itemW, (routes.length - 0.96) * itemW],
+    extrapolate: "clamp",
+  });
+  const frontX = x(pos);
+  const backX = x(tail);
+  const center = Animated.multiply(Animated.add(frontX, backX), 0.5);
+  const distance = Animated.subtract(frontX, backX).interpolate({
+    inputRange: [-1, 0, 1], outputRange: [1, 0, 1],
+  });
 
   return (
     <View style={[styles.wrap, { pointerEvents: "box-none" }, { bottom: Math.max(insets.bottom, 10) }]}>
@@ -152,30 +162,20 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
         <LinearGradient colors={dark ? ["rgba(67,40,88,0.96)", "rgba(34,19,53,0.96)"] : ["rgba(255,255,255,0.96)", "rgba(238,230,251,0.96)"]}
           start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
 
-        {/* sliding capsule */}
+        {/* Two round ends joined by a stretchable strip keep the corners circular. */}
         {activeIdx >= 0 && itemW > 0 && !disabled("capsule") ? (
-          <Animated.View
-            style={[
-              styles.capsule,
-              { pointerEvents: "none" },
-              {
-                left: PAD,
-                width: itemW,
-                transform: [
-                  { translateX: pos.interpolate({
-                    inputRange: [-0.04, n - 1 + 0.04],
-                    outputRange: [-0.04 * itemW, (n - 1 + 0.04) * itemW],
-                    extrapolate: "clamp",
-                  }) },
-                  { translateY: Animated.multiply(lift, -5) },
-                  { scale: lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.032] }) },
-                ],
-              },
-            ]}
-          >
-            <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.capsuleFill} />
-            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 29, backgroundColor: "#e4d7ff", opacity: glint }]} />
-          </Animated.View>
+          <View pointerEvents="none" style={[styles.capsule, { left: PAD + (itemW - pillW) / 2, width: pillW }]}>
+            <Animated.View style={[styles.pillShadow, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, pillW)) }] }]} />
+            {[backX, frontX].map((translateX, i) => (
+              <Animated.View key={i} style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>
+                <LinearGradient colors={CAPSULE} style={styles.capsuleFill} />
+              </Animated.View>
+            ))}
+            <Animated.View style={[styles.bridge, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, 8)) }] }]}>
+              <LinearGradient colors={CAPSULE} style={StyleSheet.absoluteFill} />
+            </Animated.View>
+            <Animated.View style={[styles.capsuleFill, { backgroundColor: "#e4d7ff", opacity: glint, transform: [{ translateX: frontX }] }]} />
+          </View>
         ) : null}
 
         {routes.map((route, i) => {
@@ -206,13 +206,10 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               {disabled("fade") ? (
                 <View style={styles.content}>
                   <Ionicons name={focused ? t.active : t.icon} size={25} color={focused ? colors.brand : INACTIVE} />
-                  <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: focused ? colors.brand : INACTIVE }]}>
-                    {t.label}
-                  </Text>
                 </View>
               ) : null}
               {disabled("fade") ? null : (
-                <TabFaces name={route.name} i={i} pos={pos} lift={lift} visible={activeIdx >= 0}
+                <TabFaces name={route.name} i={i} pos={pos} visible={activeIdx >= 0}
                   dark={dark} n={route.name === "orders" ? orderNews : 0} />
               )}
             </Pressable>
@@ -236,11 +233,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     boxShadow: disabled("shadow") ? undefined : "0 8px 26px rgba(60,40,140,0.12)",
   },
-  capsule: { position: "absolute", top: 6, bottom: 6 },
-  capsuleFill: { flex: 1, borderRadius: 29, boxShadow: disabled("shadow") ? undefined : "0 6px 18px rgba(130,0,255,0.45)" },
+  capsule: { position: "absolute", top: 8, bottom: 8 },
+  capsuleFill: { flex: 1, borderRadius: 24 },
+  bridge: { position: "absolute", top: 0, bottom: 0, width: 8, alignSelf: "center" },
+  pillShadow: { ...StyleSheet.absoluteFillObject, borderRadius: 24, backgroundColor: "#7924DB",
+    boxShadow: disabled("shadow") ? undefined : "0 4px 8px rgba(89,26,145,0.32)" },
   item: { flex: 1, height: BAR_HEIGHT - 12, alignItems: "center", justifyContent: "center" },
   content: { alignItems: "center", justifyContent: "center", gap: 3 },
-  label: { fontSize: 13, fontWeight: "500" },
   badge: {
     position: "absolute",
     top: -4,
@@ -259,8 +258,8 @@ const styles = StyleSheet.create({
 });
 
 // Keep the interpolation nodes and both icon layers mounted as the capsule moves.
-const TabFaces = memo(function TabFaces({ name, i, pos, lift, visible, dark, n }: {
-  name: string; i: number; pos: Animated.Value; lift: Animated.Value; visible: boolean; dark: boolean; n: number;
+const TabFaces = memo(function TabFaces({ name, i, pos, visible, dark, n }: {
+  name: string; i: number; pos: Animated.Value; visible: boolean; dark: boolean; n: number;
 }) {
   const t = TABS[name];
   // active look fades in as the capsule arrives
@@ -279,19 +278,13 @@ const TabFaces = memo(function TabFaces({ name, i, pos, lift, visible, dark, n }
         {name === "index" ? <WinterIconSnow /> : null}
         {badge}
       </View>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: dark ? "#C3AECF" : INACTIVE }]}>
-        {t.label}
-      </Text>
     </Animated.View>
-    <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on, transform: [{ translateY: Animated.multiply(lift, -5) }] }]}>
+    <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
       <View>
         <Ionicons name={t.active} size={25} color="#fff" />
         {name === "index" ? <WinterIconSnow /> : null}
         {badge}
       </View>
-      <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={[styles.label, { color: "#fff", fontWeight: "700" }]}>
-        {t.label}
-      </Text>
     </Animated.View>
   </>;
 });
