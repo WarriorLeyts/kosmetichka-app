@@ -9,14 +9,14 @@ import { tap } from "../ui";
 import { colors } from "@/theme";
 
 /** iOS-style bottom sheet with a grabber; on a wide screen (computer) — a window in the middle. */
-export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = false, backgroundColor }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; footer?: ReactNode; avoidKeyboard?: boolean; backgroundColor?: string }) {
+export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = false, backgroundColor, compact = false }: { compact?: boolean; open: boolean; onClose: () => void; title?: string; children: ReactNode; footer?: ReactNode; avoidKeyboard?: boolean; backgroundColor?: string }) {
   const c = useIOS();
   const insets = useSafeAreaInsets();
   const y = useAnimatedValue(400);
   const fade = useAnimatedValue(0);
   const [visible, setVisible] = useState(open);
   const { width, height } = useWindowDimensions();
-  const wide = width >= 700;
+  const centered = compact || width >= 700;
 
   useEffect(() => {
     if (open) {
@@ -39,16 +39,17 @@ export function Sheet({ open, onClose, title, children, footer, avoidKeyboard = 
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)", opacity: fade }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Закрыть" />
       </Animated.View>
-      {wide ? (
+      {centered ? (
         <View style={styles.center} pointerEvents="box-none">
           <Animated.View
             style={[
               styles.dialog,
+              compact && { maxWidth: 300 },
               { backgroundColor: backgroundColor ?? c.bg, maxHeight: height - 80, opacity: fade, transform: [{ scale: fade.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] },
             ]}
           >
             <View style={styles.dialogHead}>
-              <Text style={[iosText.headline, { color: c.label, flex: 1 }]} numberOfLines={1}>
+              <Text style={[iosText.headline, compact && { fontSize: 16 }, { color: c.label, flex: 1 }]} numberOfLines={compact ? 2 : 1}>
                 {title ?? ""}
               </Text>
               <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Закрыть" hitSlop={8} style={[styles.close, { backgroundColor: c.cell }]}>

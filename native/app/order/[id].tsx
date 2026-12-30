@@ -23,7 +23,7 @@ import * as Haptics from "expo-haptics";
 import * as WebBrowser from "expo-web-browser";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
-import { Sheet, SheetOptions } from "@/components/iosui/Sheet";
+import { Sheet } from "@/components/iosui/Sheet";
 import { OrderChangeCard } from "@/components/OrderChangeCard";
 import { OrderReviewCard } from "@/components/OrderReviewCard";
 import { OrderServiceCard } from "@/components/OrderServiceCard";
@@ -460,7 +460,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       return;
     }
     // let the sheet close before the system picker opens (iOS can't show two at once)
-    await new Promise((r) => setTimeout(r, 450));
+    if (Platform.OS !== "web") await new Promise((r) => setTimeout(r, 450));
     try {
       if (how === "file") {
         const r = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, multiple: false });
@@ -1104,17 +1104,28 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       </View>
       {!split && chat ? composer : null}
 
-      <Sheet open={attachOpen} onClose={() => setAttachOpen(false)} title="Отправить менеджеру">
-        <SheetOptions
-          options={[
-            { value: "library", label: "Фото или видео из галереи" },
-            { value: "camera", label: "Снять фото или видео" },
-            { value: "file", label: "Файл (PDF, документ, таблица)" },
-            ...(canRequest ? [{ value: "product", label: "Товар из каталога — добавить в заказ" }] : []),
-          ]}
-          value=""
-          onSelect={attach}
-        />
+      <Sheet compact open={attachOpen} onClose={() => setAttachOpen(false)} title="Отправить менеджеру" backgroundColor={c.cell}>
+        <View style={{ paddingHorizontal: 14, gap: 8 }}>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {([
+              ["library", "images-outline", "Галерея", "Фото или видео из галереи"],
+              ["camera", "camera-outline", "Камера", "Снять фото или видео"],
+              ["file", "document-text-outline", "Файл", "Файл (PDF, документ, таблица)"],
+            ] as const).map(([value, icon, label, description]) => (
+              <Pressable key={value} onPress={() => attach(value)} accessibilityRole="button" accessibilityLabel={description}
+                style={{ flex: 1, minHeight: 72, paddingVertical: 10, borderRadius: 16, alignItems: "center", justifyContent: "center", gap: 5, backgroundColor: dark ? "#432460" : "#F2E9FF" }}>
+                <Ionicons name={icon} size={25} color={dark ? "#D5B4FF" : "#7722DB"} />
+                <Text style={{ color: c.label, fontSize: 13, fontWeight: "600", textAlign: "center" }}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {canRequest && (
+            <Pressable onPress={() => attach("product")} accessibilityRole="button"
+              style={{ minHeight: 44, justifyContent: "center", alignItems: "center" }}>
+              <Text style={{ color: dark ? "#D5B4FF" : "#7722DB", fontWeight: "600", textAlign: "center" }}>Добавить товар из каталога</Text>
+            </Pressable>
+          )}
+        </View>
       </Sheet>
     </KeyboardAvoidingView>
   );

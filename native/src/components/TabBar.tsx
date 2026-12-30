@@ -83,6 +83,13 @@ export function PrepareTabs({ state, navigation }: BottomTabBarProps) {
   return null;
 }
 
+// Damped motion sampled by the native timing driver.
+function pillSpring(progress: number) {
+  const t = progress * 0.54;
+  return progress === 1 ? 1 : 1 - Math.exp(-11.8 * t) *
+    (Math.cos(13.3 * t) + (11.8 / 13.3) * Math.sin(13.3 * t));
+}
+
 export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
@@ -105,11 +112,29 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
     return () => glint.stopAnimation();
   }, [moving, glint]);
 
+  const lift = useAnimatedValue(0);
+  const previous = useRef(activeIdx);
   useEffect(() => {
+    const from = previous.current;
+    previous.current = activeIdx;
     if (activeIdx < 0) return;
-    if (reduce) pos.setValue(activeIdx);
-    else Animated.timing(pos, { toValue: activeIdx, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [activeIdx, reduce, pos]);
+    if (reduce || from < 0 || from === activeIdx) {
+      pos.setValue(activeIdx);
+      lift.setValue(0);
+      return;
+    }
+    const driver = { useNativeDriver: true, isInteraction: false };
+    const arc = { ...driver, duration: 160, easing: Easing.inOut(Easing.sin) };
+    const motion = Animated.parallel([
+      Animated.timing(pos, { ...driver, toValue: activeIdx, duration: 540, easing: pillSpring }),
+      Animated.sequence([
+        Animated.timing(lift, { ...arc, toValue: 1 }),
+        Animated.timing(lift, { ...arc, toValue: 0 }),
+      ]),
+    ]);
+    motion.start();
+    return () => motion.stop();
+  }, [activeIdx, reduce, pos, lift]);
 
   const PAD = 6;
   const itemW = barW > 0 ? (barW - PAD * 2) / routes.length : 0;
@@ -136,7 +161,15 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               {
                 left: PAD,
                 width: itemW,
-                transform: [{ translateX: pos.interpolate({ inputRange: [0, Math.max(1, n - 1)], outputRange: [0, itemW * Math.max(1, n - 1)] }) }],
+                transform: [
+                  { translateX: pos.interpolate({
+                    inputRange: [-0.04, n - 1 + 0.04],
+                    outputRange: [-0.04 * itemW, (n - 1 + 0.04) * itemW],
+                    extrapolate: "clamp",
+                  }) },
+                  { translateY: Animated.multiply(lift, -5) },
+                  { scale: lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.032] }) },
+                ],
               },
             ]}
           >
@@ -179,7 +212,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
                 </View>
               ) : null}
               {disabled("fade") ? null : (
-                <TabFaces name={route.name} i={i} pos={pos} visible={activeIdx >= 0}
+                <TabFaces name={route.name} i={i} pos={pos} lift={lift} visible={activeIdx >= 0}
                   dark={dark} n={route.name === "orders" ? orderNews : 0} />
               )}
             </Pressable>
@@ -226,8 +259,8 @@ const styles = StyleSheet.create({
 });
 
 // Keep the interpolation nodes and both icon layers mounted as the capsule moves.
-const TabFaces = memo(function TabFaces({ name, i, pos, visible, dark, n }: {
-  name: string; i: number; pos: Animated.Value; visible: boolean; dark: boolean; n: number;
+const TabFaces = memo(function TabFaces({ name, i, pos, lift, visible, dark, n }: {
+  name: string; i: number; pos: Animated.Value; lift: Animated.Value; visible: boolean; dark: boolean; n: number;
 }) {
   const t = TABS[name];
   // active look fades in as the capsule arrives
@@ -250,7 +283,7 @@ const TabFaces = memo(function TabFaces({ name, i, pos, visible, dark, n }: {
         {t.label}
       </Text>
     </Animated.View>
-    <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
+    <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on, transform: [{ translateY: Animated.multiply(lift, -5) }] }]}>
       <View>
         <Ionicons name={t.active} size={25} color="#fff" />
         {name === "index" ? <WinterIconSnow /> : null}
