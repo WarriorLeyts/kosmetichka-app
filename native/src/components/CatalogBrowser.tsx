@@ -1,3 +1,5 @@
+import { useAnimatedValue } from "@/useAnimatedValue";
+import { useReduceMotion } from "@/useReduceMotion";
 import { CatalogSearch } from "./ProductSearch";
 import { useIsFocused } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
@@ -9,7 +11,7 @@ import { CardHintStrip } from "./CardHint";
 import { DESKTOP_WIDE, useDesktop } from "@/useDesktop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
-import { AppState, FlatList, Platform, RefreshControl, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Animated, Easing, AppState, FlatList, Platform, RefreshControl, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
@@ -115,10 +117,26 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const abort = useRef<AbortController | null>(null);
   const sticky = !desktop && !pick && !collection;
   const [compact, setCompact] = useState(false);
-  const [toolbarHeight, setToolbarHeight] = useState(201);
+  const [toolbarHeight, setToolbarHeight] = useState(205);
   const lastOffset = useRef(0);
   const currentScreen = useIsFocused();
-  const [atTop, setAtTop] = useState(true);
+  const hidden = sticky && compact && !error;
+  const slide = useAnimatedValue(0);
+  const reduced = useReduceMotion();
+  useEffect(() => {
+    const toValue = hidden ? 1 : 0;
+    if (reduced) {
+      slide.setValue(toValue);
+      return;
+    }
+    const animation = Animated.timing(slide, {
+      toValue, duration: 245, easing: Easing.out(Easing.cubic),
+      // Margin reclaims space for the list without a second header or spacer.
+      useNativeDriver: false, isInteraction: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [slide, hidden, reduced]);
   const listRef = useRef<FlatList<Product>>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -185,7 +203,6 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const needMeta = !!f.categoryGuid && !f.metaLoaded;
   useEffect(() => {
     if (needMeta) return;
-    setAtTop(true);
     lastOffset.current = 0;
     setCompact(false);
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
@@ -272,12 +289,11 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
 
   const toolSize = width < 360 ? 11 : width < 440 ? 13 : 15;
   const accent = dark ? "#D5ACFF" : "#7925D6";
-  const collapsed = sticky && compact && !error;
+  const offset = Animated.multiply(slide, -toolbarHeight);
   const toolbar = (
     <View onLayout={e => {
-      if (sticky && !collapsed) setToolbarHeight(e.nativeEvent.layout.height);
+      if (sticky) setToolbarHeight(e.nativeEvent.layout.height);
     }} style={{ paddingBottom: 8 }}>
-      <View style={collapsed && { display: "none" }}>
       {pick ? (
         <View style={{ paddingHorizontal: 5 }}>
           <TitleBar title={pick.title} onBack={pick.onBack} />
@@ -296,11 +312,9 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
         </View>
       )}
 
-      </View>
-      {(!desktop || pick || collection) && <View testID="catalog-search-row" style={{ marginHorizontal: 5, paddingTop: collapsed ? 6 : 0 }}>
-        <CatalogSearch paused={!currentScreen} />
+      {(!desktop || pick || collection) && <View testID="catalog-search-row" style={{ marginHorizontal: 5 }}>
+        <CatalogSearch paused={!currentScreen || hidden} />
       </View>}
-      <View style={collapsed && { display: "none" }}>
       <View style={styles.controls}>
         {!desktop && (
           <Pressable testID="catalog-category-button" onPress={() => { tap(); setCatOpen(true); }}
@@ -354,14 +368,12 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           })}
         </ScrollView>
       ) : null}
-
-      </View>
     </View>
   );
 
   const header = (
     <View>
-      {sticky ? <View style={{ height: toolbarHeight }} /> : toolbar}
+      {!sticky && toolbar}
       {showBlocks && catalogBlocks ? (
         <View style={desktop ? { marginTop: 8, marginBottom: 6 } : { marginHorizontal: -11, marginBottom: 6 }}>
           <HomeBlocks blocks={catalogBlocks} categories={f.categories} openCatalog={(patch) => f.set(patch)} desktop={desktop} arrivals={false} promo={false} />
@@ -423,12 +435,12 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: pick || collection ? insets.top : 0 }}>
+    <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: pick || collection ? insets.top : 0, overflow: "hidden" }}>
       {sticky && (
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 2, paddingHorizontal: 11,
-          backgroundColor: atTop ? "transparent" : dark ? "#211332" : "#FBF9FF" }}>
+        <Animated.View pointerEvents={hidden ? "none" : "auto"} aria-hidden={hidden}
+          style={{ marginTop: offset, paddingHorizontal: 11, flexShrink: 0 }}>
           {toolbar}
-        </View>
+        </Animated.View>
       )}
       {error && products.length === 0 ? (
         <>
@@ -460,10 +472,14 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           windowSize={9}
           removeClippedSubviews={Platform.OS === "android"}
           onScroll={(e) => {
-            const y = Math.max(0, e.nativeEvent.contentOffset.y);
-            if (sticky) setAtTop(y === 0);
-            if (sticky && (y === 0 || Math.abs(y - lastOffset.current) >= 12)) {
-              setCompact(y > 72 && y > lastOffset.current);
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+            // Ignore elastic overscroll and small changes in direction.
+            const y = Math.max(0, Math.min(contentOffset.y, contentSize.height - layoutMeasurement.height));
+            if (sticky && (y === 0 || Math.abs(y - lastOffset.current) >= 14)) {
+              // Don't hide the toolbar if the extra viewport would consume all remaining scroll.
+              const hasRoom = contentSize.height - layoutMeasurement.height > toolbarHeight + 48;
+              if (y === 0 || y < lastOffset.current) setCompact(false);
+              else if (y > 36 && hasRoom) setCompact(true);
               lastOffset.current = y;
             }
             const far = e.nativeEvent.contentOffset.y > e.nativeEvent.layoutMeasurement.height * 1.5;

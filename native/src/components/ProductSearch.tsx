@@ -34,7 +34,7 @@ function SearchHint({ paused, color }: { paused: boolean; color: string }) {
   const first = index < 0;
   const next = examples[(index + 1) % examples.length];
   const line = (entering: boolean, text: string) => (
-    <Animated.Text numberOfLines={1} style={[styles.hint, {
+    <Animated.Text numberOfLines={1} style={[styles.hintText, styles.hint, {
       color,
       opacity: entering ? progress : Animated.subtract(1, progress),
       transform: [{ translateY: progress.interpolate({
@@ -44,7 +44,7 @@ function SearchHint({ paused, color }: { paused: boolean; color: string }) {
   );
   return (
     <View pointerEvents="none" aria-hidden style={styles.hintRow}>
-      {!first && <Text style={{ color, fontSize: 16 }}>Попробуйте </Text>}
+      {!first && <Text numberOfLines={1} style={[styles.hintText, { color }]}>Попробуйте </Text>}
       <View style={{ flex: 1, height: 22, overflow: "hidden" }}>
         {line(false, first ? "Поиск" : `«${examples[index]}»…`)}
         {line(true, `${first ? "Попробуйте " : ""}«${next}»…`)}
@@ -133,7 +133,8 @@ const styles = StyleSheet.create({
   field: { height: 44, flexDirection: "row", alignItems: "center", borderRadius: 22, borderWidth: 1, paddingLeft: 15, paddingRight: 4 },
   input: { height: 42, fontSize: 16, paddingHorizontal: 9, paddingVertical: 0, backgroundColor: "transparent" },
   hintRow: { ...StyleSheet.absoluteFillObject, paddingHorizontal: 9, flexDirection: "row", alignItems: "center" },
-  hint: { position: "absolute", left: 0, right: 0, fontSize: 16, lineHeight: 22 },
+  hintText: { fontSize: 16, lineHeight: 22, height: 22, includeFontPadding: false },
+  hint: { position: "absolute", top: 0, left: 0, right: 0 },
   clear: { height: 42, width: 36, alignItems: "center", justifyContent: "center" },
   scan: { height: 42, width: 44, alignItems: "center", justifyContent: "center" },
 });
