@@ -519,6 +519,9 @@ export const api = {
   }> {
     return request("/api/orders/status");
   },
+  unreadMessages(orderId: number) {
+    return request<{ unread: number }>(`/api/orders/${seg(orderId)}/messages?unread=1`);
+  },
   messages(orderId: number): Promise<{ messages: ChatMessage[] }> {
     return calmGet<{ messages: ChatMessage[] }>(`/api/orders/${seg(orderId)}/messages`);
   },

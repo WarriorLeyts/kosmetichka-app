@@ -89,7 +89,7 @@ export default function NotificationsScreen() {
       setUnread(unread - 1);
       api.notificationsRead([n.id]).then((r) => setUnread(r.unread)).catch(() => {});
     }
-    if (n.link) openNotificationLink(n.link);
+    if (n.link) openNotificationLink(n.kind === "chat" && /^\/order\/\d+$/.test(n.link) ? n.link + "?tab=chat" : n.link);
   };
 
   const readAll = () => {

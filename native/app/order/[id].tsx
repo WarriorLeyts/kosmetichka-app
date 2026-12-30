@@ -6,7 +6,7 @@ import { OrderPromotionCard } from "@/components/OrderPromotionCard";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import {
-  ActivityIndicator, Alert, AppState, Keyboard, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View,
+  Animated, ActivityIndicator, Alert, AppState, Keyboard, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View,
   type NativeScrollEvent, type NativeSyntheticEvent,
   Share,
 } from "react-native";
@@ -176,8 +176,42 @@ function MessageBody({ text, color, fromManager }: { text: string; color: string
  * `split` (computer orders page): the chat is drawn as its own column on the right of the order,
  * not under it.
  */
+function OrderTabs({ pos, chat, dark, unread, select, locked }: {
+  pos: Animated.Value; chat: boolean; dark: boolean; unread: number; select: (chat: boolean) => void; locked: boolean;
+}) {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const animation = Animated.timing(pos, { toValue: chat ? 1 : 0, duration: 190, useNativeDriver: Platform.OS !== "web" });
+    animation.start();
+    return () => animation.stop();
+  }, [chat, pos]);
+  return (
+    <View style={[styles.wrap, { paddingVertical: 10 }]}>
+      <View onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        style={{ flexDirection: "row", backgroundColor: dark ? "#39234E" : "#F1E4FC", borderRadius: 16 }}>
+        <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: "50%",
+          transform: [{ translateX: pos.interpolate({ inputRange: [0, 1], outputRange: [0, width / 2] }) }] }}>
+          <LinearGradient colors={["#913AFF", "#7615EA"]} style={{ flex: 1, borderRadius: 16 }} />
+        </Animated.View>
+        {[false, true].map(isChat => {
+          const active = chat === isChat;
+          const color = active ? "#fff" : dark ? "#DBBDFF" : "#7324C7";
+          return <Pressable key={String(isChat)} accessibilityRole="tab" accessibilityState={{ selected: active, disabled: locked }}
+            disabled={locked} onPress={() => !active && select(isChat)}
+            style={{ flex: 1, minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 }}>
+            <Ionicons name={isChat ? "chatbubble-ellipses-outline" : "cube-outline"} size={21} color={color} />
+            <Text style={{ color, fontSize: 16, fontWeight: "600" }}>{isChat ? "Чат" : "Товары"}</Text>
+            {isChat && unread > 0 && !active ? <Text style={{ color: "white", backgroundColor: "#D91468", fontSize: 12,
+              minWidth: 20, lineHeight: 20, borderRadius: 10, overflow: "hidden", paddingHorizontal: 4, textAlign: "center", fontWeight: "700" }}>{unread > 99 ? "99+" : unread}</Text> : null}
+          </Pressable>;
+        })}
+      </View>
+    </View>
+  );
+}
+
 export default function OrderScreen({ id: idProp, split = false }: { id?: string; split?: boolean } = {}) {
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; tab?: string }>();
   const id = idProp ?? params.id;
   // beside the orders list on a computer: no logo / «back» bar — the list is the way back
   const embedded = useEmbedded();
@@ -216,8 +250,25 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
   // taps that arrive before the re-render (double tap) must not add the order to the cart twice
   const repeatBusy = useRef(false);
   const actionBusy = useRef(false);
+  const [chat, setChat] = useState(params.tab === "chat");
+  const [unread, setUnread] = useState(0);
+  const pos = useRef(new Animated.Value(chat ? 1 : 0)).current;
+  const showingChat = split || chat;
+  const request = useRef(0);
+  const visible = useRef(false);
+  const currentChat = useRef(showingChat);
+  currentChat.current = showingChat;
+  const productOffset = useRef(0);
+  const productScroll = useRef<ScrollView>(null);
   const scrollRef = useRef<ScrollView>(null);
   const nearBottom = useRef(true);
+  function selectTab(next: boolean) {
+    if (split) return scrollRef.current?.scrollToEnd({ animated: true });
+    Keyboard.dismiss();
+    nearBottom.current = true;
+    setChat(next);
+  }
+  useEffect(() => { setChat(params.tab === "chat"); }, [orderId, params.tab]);
   const lastCount = useRef(0);
 
   useEffect(() => {
@@ -263,8 +314,17 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       setChatLoading(false);
       return false;
     }
+    if (!visible.current || AppState.currentState === "background" || showingChat !== currentChat.current) return false;
     try {
+      const token = ++request.current;
+      if (!showingChat) {
+        const result = await api.unreadMessages(orderId);
+        if (token === request.current) setUnread(result.unread ?? 0);
+        return true;
+      }
       const r = await api.messages(orderId);
+      if (token !== request.current) return false;
+      setUnread(0);
       const list = Array.isArray(r?.messages) ? r.messages : [];
       setMessages((prev) =>
         prev.length === list.length && prev[prev.length - 1]?.id === list[list.length - 1]?.id ? prev : list
@@ -280,9 +340,9 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       setChatError(true);
       return false;
     } finally {
-      setChatLoading(false);
+      if (showingChat) setChatLoading(false);
     }
-  }, [orderId]);
+  }, [orderId, showingChat]);
 
   useEffect(() => {
     loadOrder();
@@ -294,13 +354,14 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
   const editingRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
+      visible.current = true;
       loadMessages();
       const t = setInterval(() => {
         if (AppState.currentState !== "active") return;
         loadMessages();
         if (!editingRef.current) loadOrder(true);
       }, 20_000);
-      return () => clearInterval(t);
+      return () => { visible.current = false; clearInterval(t); };
     }, [loadMessages, loadOrder])
   );
 
@@ -673,8 +734,16 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
       )}
       <View style={split ? styles.splitRow : { flex: 1 }}>
       <ScrollView
-        ref={split ? undefined : scrollRef}
-        onScroll={split ? undefined : onScroll}
+        key={showingChat && !split ? "chat" : "products"}
+        stickyHeaderIndices={split ? undefined : [1]}
+        ref={chat && !split ? scrollRef : productScroll}
+        onScroll={chat && !split ? onScroll : e => { productOffset.current = e.nativeEvent.contentOffset.y; }}
+        onContentSizeChange={() => {
+          if (chat && !split && nearBottom.current) scrollRef.current?.scrollToEnd({ animated: false });
+        }}
+        onLayout={() => {
+          if (!chat && productOffset.current > 0) productScroll.current?.scrollTo({ y: productOffset.current, animated: false });
+        }}
         style={{ flex: 1 }}
         scrollEventThrottle={64}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16 }}
@@ -696,10 +765,16 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             )}
             <Text style={[iosText.subhead, { color: c.secondary }]}>от {dateLong(order.createdAt)}</Text>
           </View>
+        </View>
+        {split ? null : <View>
+          <OrderTabs pos={pos} chat={chat} dark={dark} unread={unread} select={selectTab} locked={voiceOpen || !!uploading} />
+        </View>}
+        <View style={styles.wrap}>
+          {chat && !split ? chatList : <>
           {order.angiopharmAccess && canRequest ? <OrderAngiopharmCard orderId={order.id} /> : null}
           {order.status === "exported" ? <OrderDone /> : null}
           {order.status !== "cancelled" ? <OrderPromotionCard participation={order.promotionParticipation} orderId={order.id} /> : null}
-          {order.service && !needsConfirm && !["paused", "done", "cancelled"].includes(order.service.phase) ? <OrderServiceCard service={order.service} onChat={() => scrollRef.current?.scrollToEnd({ animated: true })} /> : null}
+          {order.service && !needsConfirm && !["paused", "done", "cancelled"].includes(order.service.phase) ? <OrderServiceCard service={order.service} onChat={() => selectTab(true)} /> : null}
           {order.status === "no_contact" ? <View style={[panel, { gap: 6 }]}>
             <Text style={[iosText.headline, { color: c.label }]}>Ожидаем связи с вами</Text>
             <Text style={[iosText.subhead, { color: c.secondary }]}>Обработка заказа приостановлена. Напишите менеджеру в чате заказа, чтобы продолжить.</Text>
@@ -714,7 +789,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
                 </Text>
               </View>
               <GradientButton title="Подтвердить заказ" icon="checkmark-done" loading={busy === "confirm"} onPress={confirm} />
-              <Pressable accessibilityRole="button" accessibilityLabel="Перейти в чат заказа" onPress={() => scrollRef.current?.scrollToEnd({ animated: true })} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 10, minHeight: 44 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Перейти в чат заказа" onPress={() => selectTab(true)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 10, minHeight: 44 }}>
                 <Ionicons name="chatbubble-ellipses-outline" size={19} color={colors.brand} />
                 <Text style={{ fontWeight: "600", fontSize: 15, color: colors.brand }}>Написать менеджеру</Text>
               </Pressable>
@@ -1003,12 +1078,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             </Pressable>
           ) : null}
 
-          {split ? null : (
-          <View style={[panel, { marginTop: 16 }]}>
-            {chatHead}
-            {chatList}
-          </View>
-          )}
+          </>}
         </View>
       </ScrollView>
       {split ? (
@@ -1031,7 +1101,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
         </View>
       ) : null}
       </View>
-      {split ? null : composer}
+      {!split && chat ? composer : null}
 
       <Sheet open={attachOpen} onClose={() => setAttachOpen(false)} title="Отправить менеджеру">
         <SheetOptions
