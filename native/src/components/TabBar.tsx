@@ -168,11 +168,11 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             <Animated.View style={[styles.pillShadow, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, pillW)) }] }]} />
             {[backX, frontX].map((translateX, i) => (
               <Animated.View key={i} style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>
-                <LinearGradient colors={CAPSULE} style={styles.capsuleFill} />
+                <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.capsuleFill} />
               </Animated.View>
             ))}
             <Animated.View style={[styles.bridge, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, 8)) }] }]}>
-              <LinearGradient colors={CAPSULE} style={StyleSheet.absoluteFill} />
+              <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
             </Animated.View>
             <Animated.View style={[styles.capsuleFill, { backgroundColor: "#e4d7ff", opacity: glint, transform: [{ translateX: frontX }] }]} />
           </View>
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
   },
   capsule: { position: "absolute", top: 8, bottom: 8 },
   capsuleFill: { flex: 1, borderRadius: 24 },
-  bridge: { position: "absolute", top: 0, bottom: 0, width: 8, alignSelf: "center" },
+  bridge: { position: "absolute", top: 0, height: "100%", width: 8, left: "50%", marginLeft: -4 },
   pillShadow: { ...StyleSheet.absoluteFillObject, borderRadius: 24, backgroundColor: "#7924DB",
     boxShadow: disabled("shadow") ? undefined : "0 4px 8px rgba(89,26,145,0.32)" },
   item: { flex: 1, height: BAR_HEIGHT - 12, alignItems: "center", justifyContent: "center" },
