@@ -1,4 +1,5 @@
-import { brandFill } from "@/brandFill";
+import { ProductSearch } from "@/components/ProductSearch";
+import { useIsFocused } from "@react-navigation/native";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
@@ -11,10 +12,8 @@ import { useCampaign } from "@/useCampaign";
 import { useEffect, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { Animated, ScrollView, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "@/router";
 import { useDesktop } from "@/useDesktop";
-import { BRAND_VIOLET } from "@/components/Wordmark";
 import { Ionicons } from "@expo/vector-icons";
 import { colors, radius, themed, useTheme } from "@/theme";
 import { useCatalog, type Quick } from "@/store/catalog";
@@ -33,6 +32,19 @@ import { ArrivalsRow, HomeBlocks, PromoHero, useSiteHome } from "@/components/ho
 import { saleFirst, useLivePromo } from "@/promo";
 
 const QUICK_ICONS: Record<Quick, keyof typeof Ionicons.glyphMap> = { promo:"flash-outline", new: "sparkles-outline", back: "refresh-outline", sale: "pricetag-outline", gift: "gift-outline" };
+
+function HomeSearch() {
+  const [query, setQuery] = useState("");
+  const focused = useIsFocused();
+  return <ProductSearch label="Поиск: название, бренд, артикул" paused={!focused}
+    value={query} onChange={setQuery} onScan={() => router.push("/scanner")}
+    onSubmit={() => {
+      useCatalog.getState().reset();
+      useCatalog.getState().set({ search: query.trim() });
+      setQuery("");
+      router.navigate("/catalog");
+    }} />;
+}
 
 export default function Home() {
   const bottomSpace = useTabBarSpace();
@@ -74,6 +86,7 @@ export default function Home() {
   return (
     <>
     <Animated.ScrollView
+      keyboardShouldPersistTaps="handled"
       style={{ flex: 1, backgroundColor: "transparent" }}
       contentContainerStyle={{ paddingBottom: bottomSpace }}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
@@ -85,33 +98,7 @@ export default function Home() {
           Сеть магазинов косметики и парфюмерии
         </FitText>
 
-        {desktop ? null : (
-        <View style={styles.searchRow}>
-          <Pressable
-            style={[styles.search, dark ? styles.searchDark : styles.searchLight]}
-            onPress={() => openCatalog({})}
-            accessibilityRole="search"
-            accessibilityLabel="Поиск: название, бренд, артикул"
-          >
-            <Ionicons name="search-outline" size={20} color={dark ? "#FAF7FD" : BRAND_VIOLET} />
-            <Text style={[styles.searchText, { color: dark ? "#C3AECF" : "#8A7CA6" }]} numberOfLines={1}>
-              Название, бренд, артикул
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              tap();
-              router.push("/scanner");
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Сканировать штрихкод"
-          >
-            <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.scan}>
-              <Ionicons name="barcode-outline" size={26} color="#fff" />
-            </LinearGradient>
-          </Pressable>
-        </View>
-        )}
+        <HomeSearch />
         <HomeBrands openCatalog={openCatalog} />
         <Stories openCatalog={openCatalog} />
         <YourRestocks />
@@ -185,12 +172,6 @@ export default function Home() {
 const styles = themed(() => ({
   hero: { paddingHorizontal: 18, paddingBottom: 18, overflow: "hidden" },
   subtitle: { fontSize: 14, fontWeight: "500", textAlign: "center", marginTop: 4, marginBottom: 18 },
-  searchRow: { flexDirection: "row", gap: 10, alignItems: "center" },
-  search: { flex: 1, height: 52, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, borderWidth: 1 },
-  searchLight: { backgroundColor: "rgba(250,247,255,0.85)", borderColor: "rgba(121,37,214,0.22)", boxShadow: "0 8px 20px rgba(121,37,214,0.08)" },
-  searchDark: { backgroundColor: "rgba(255,255,255,0.09)", borderColor: "rgba(200,160,255,0.35)" },
-  searchText: { fontSize: 16, flexShrink: 1 },
-  scan: { width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(169,59,242,0.32)" },
   loginBanner: {
     margin: 16, marginBottom: 0, padding: 14, borderRadius: radius.lg, backgroundColor: colors.violetSoft,
     flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: colors.violetBorder,

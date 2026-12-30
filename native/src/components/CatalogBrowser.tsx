@@ -1,6 +1,7 @@
-import { brandFill } from "@/brandFill";
+import { CatalogSearch } from "./ProductSearch";
+import { useIsFocused } from "@react-navigation/native";
 import { useNavigation } from "expo-router";
-import { ShopHeader } from "@/components/iosui/BrandHeader";
+import { HeaderCart, ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
@@ -8,12 +9,10 @@ import { CardHintStrip } from "./CardHint";
 import { DESKTOP_WIDE, useDesktop } from "@/useDesktop";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
-import { AppState, FlatList, Platform, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { AppState, FlatList, Platform, RefreshControl, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
-import { BRAND_VIOLET } from "@/components/Wordmark";
 import { ApiError, api, imageUrl } from "@/api";
 import { Image } from "expo-image";
 import { useCatalogStore } from "@/store/catalog";
@@ -23,7 +22,6 @@ import { useFavorites } from "@/store/favorites";
 import { effectivePriceType } from "@/pricing";
 import { iosText, useIOS } from "@/ios";
 import { CatalogCard } from "@/components/CatalogCard";
-import { ClearX } from "@/components/ClearX";
 import { TitleBar } from "@/components/iosui/TitleBar";
 import { useTabBarSpace } from "@/components/TabBar";
 import { CatalogSort } from "./CatalogSort";
@@ -39,55 +37,6 @@ import { saleFirst, useLivePromo } from "@/promo";
 import { colors, themed } from "@/theme";
 
 const EMPTY: Product[] = [];
-
-/** Search field with its own state: typing re-renders only this field, not the whole catalog. */
-function SearchInput() {
-  const c = useIOS();
-  const { store } = useCatalogStore();
-  const search = store((s) => s.search);
-  const [query, setQuery] = useState(search);
-
-  // keep in sync when search is set from elsewhere (home, scanner, reset); not while typing ("крем " keeps its space)
-  useEffect(() => {
-    setQuery((q) => (q.trim() === search ? q : search));
-  }, [search]);
-
-  // debounce typing; meanwhile the list shows «loading» at once (typing flag), not the old results
-  useEffect(() => {
-    const pending = query.trim() !== store.getState().search;
-    if (store.getState().typing !== pending) store.setState({ typing: pending });
-    if (!pending) return;
-    const t = setTimeout(() => store.getState().set({ search: query.trim() }), 250);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query]);
-  useEffect(() => () => store.setState({ typing: false }), [store]);
-
-  return (
-    <>
-    <TextInput
-      value={query}
-      onChangeText={setQuery}
-      placeholder="Название, бренд, артикул"
-      placeholderTextColor={c.blurTint === "dark" ? "#C3AECF" : "#8A7CA6"}
-      style={[styles.searchInput, { color: c.label }]}
-      returnKeyType="search"
-      onSubmitEditing={() => store.getState().set({ search: query.trim() })}
-      autoCorrect={false}
-      accessibilityLabel="Поиск по каталогу"
-      keyboardAppearance={c.blurTint}
-    />
-    <ClearX
-      value={query}
-      color={c.secondary}
-      onClear={() => {
-        setQuery("");
-        store.getState().set({ search: "" });
-      }}
-    />
-    </>
-  );
-}
 
 /** «Добавить товар» to an order: the cards pick products instead of putting them into the cart. */
 export type CatalogPick = {
@@ -164,6 +113,12 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const loadedAt = useRef(0);
   const reqId = useRef(0);
   const abort = useRef<AbortController | null>(null);
+  const sticky = !desktop && !pick && !collection;
+  const [compact, setCompact] = useState(false);
+  const [toolbarHeight, setToolbarHeight] = useState(201);
+  const lastOffset = useRef(0);
+  const currentScreen = useIsFocused();
+  const [atTop, setAtTop] = useState(true);
   const listRef = useRef<FlatList<Product>>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -230,6 +185,9 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const needMeta = !!f.categoryGuid && !f.metaLoaded;
   useEffect(() => {
     if (needMeta) return;
+    setAtTop(true);
+    lastOffset.current = 0;
+    setCompact(false);
     listRef.current?.scrollToOffset({ offset: 0, animated: false });
     load(1, "replace");
   }, [f.version, needMeta, load, pricingPolicyKey]);
@@ -313,8 +271,13 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const dark = c.blurTint === "dark";
 
   const toolSize = width < 360 ? 11 : width < 440 ? 13 : 15;
-  const header = (
-    <View>
+  const accent = dark ? "#D5ACFF" : "#7925D6";
+  const collapsed = sticky && compact && !error;
+  const toolbar = (
+    <View onLayout={e => {
+      if (sticky && !collapsed) setToolbarHeight(e.nativeEvent.layout.height);
+    }} style={{ paddingBottom: 8 }}>
+      <View style={collapsed && { display: "none" }}>
       {pick ? (
         <View style={{ paddingHorizontal: 5 }}>
           <TitleBar title={pick.title} onBack={pick.onBack} />
@@ -327,59 +290,37 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           <Text style={[iosText.largeTitle, styles.title, { color: c.label, marginTop: 34 }]} accessibilityRole="header">
             Каталог
           </Text>
-        ) : <View style={{ marginBottom: 12 }}><ShopHeader /></View>
+        ) : <View style={{ marginBottom: 6 }}>
+          <ShopHeader />
+          {currentScreen && <View style={{ position: "absolute", right: 0, top: 14 }}><HeaderCart /></View>}
+        </View>
       )}
 
-      {/* search */}
-      <View testID="catalog-search-row" style={styles.searchRow}>
-        {desktop ? null : (
-        <Pressable
-          testID="catalog-category-button"
-          onPress={() => { tap(); setCatOpen(true); }}
-          accessibilityRole="button"
-          accessibilityLabel="Все категории"
-          style={[styles.categoryButton, c.blurTint === "dark" ? styles.searchDark : styles.searchLight]}
-        >
-          <Ionicons name="apps-outline" size={22} color={c.blurTint === "dark" ? "#E7D9FF" : BRAND_VIOLET} />
-        </Pressable>
-        )}
-        <View testID="catalog-search-field" style={[styles.search, c.blurTint === "dark" ? styles.searchDark : styles.searchLight]}>
-          <Ionicons name="search-outline" size={20} color={c.blurTint === "dark" ? "#FAF7FD" : BRAND_VIOLET} />
-          <SearchInput />
-        </View>
-        <Pressable
-          testID="catalog-scanner-button"
-          onPress={() => { tap(); router.push(`/scanner${routeSuffix}`); }}
-          accessibilityRole="button"
-          accessibilityLabel="Сканировать штрихкод"
-          style={[styles.scannerButton]}
-        >
-          <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.scan}>
-            <Ionicons name="barcode-outline" size={26} color="#fff" />
-          </LinearGradient>
-        </Pressable>
       </View>
-
-      {showBlocks && catalogBlocks ? (
-        <View style={desktop ? { marginTop: 8, marginBottom: 6 } : { marginHorizontal: -11, marginBottom: 6 }}>
-          <HomeBlocks blocks={catalogBlocks} categories={f.categories} openCatalog={(patch) => f.set(patch)} desktop={desktop} arrivals={false} promo={false} />
-        </View>
-      ) : null}
-
-      {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
+      {(!desktop || pick || collection) && <View testID="catalog-search-row" style={{ marginHorizontal: 5, paddingTop: collapsed ? 6 : 0 }}>
+        <CatalogSearch paused={!currentScreen} />
+      </View>}
+      <View style={collapsed && { display: "none" }}>
       <View style={styles.controls}>
+        {!desktop && (
+          <Pressable testID="catalog-category-button" onPress={() => { tap(); setCatOpen(true); }}
+            accessibilityRole="button" accessibilityLabel="Все категории" style={styles.tool}>
+            <Ionicons name="grid-outline" size={width < 360 ? 16 : 19} color={accent} />
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.toolText, { fontSize: toolSize, color: c.label }]}>Категории</Text>
+          </Pressable>
+        )}
         <Pressable onPress={() => setBrandOpen(true)} accessibilityRole="button"
           accessibilityLabel={f.brandGuids.length ? `Бренды, выбрано ${f.brandGuids.length}` : "Бренды"}
-          style={[styles.tool, { backgroundColor: c.cell }]}>
-          <Text style={{ fontSize: toolSize, color: c.label }}>Бренды</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.brand} />
+          style={styles.tool}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.toolText, { fontSize: toolSize, color: c.label }]}>Бренды</Text>
+          <Ionicons name="chevron-down" size={14} color={accent} />
           {!!f.brandGuids.length && <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{f.brandGuids.length}</Text></View>}
         </Pressable>
         <Pressable onPress={() => { tap(); router.push(`/filters${routeSuffix}`); }}
           accessibilityRole="button" accessibilityLabel={filterCount > 0 ? `Фильтры, выбрано ${filterCount}` : "Фильтры"}
-          style={[styles.tool, { backgroundColor: c.cell }]}>
-          <Ionicons name="options-outline" size={15} color={colors.brand} />
-          <Text style={{ fontSize: toolSize, color: c.label }}>Фильтры</Text>
+          style={styles.tool}>
+          <Ionicons name="options-outline" size={20} color={accent} />
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.toolText, { fontSize: toolSize, color: c.label }]}>Фильтры</Text>
           {filterCount > 0 && <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{filterCount}</Text></View>}
         </Pressable>
         <CatalogSort value={f.sort} onChange={sort => f.set({ sort })} />
@@ -387,7 +328,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
 
       {/* quick filters from the admin panel («Новинки», «Со скидкой»…) as chips */}
       {quickChips.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.types} style={styles.typesWrap}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.quickRow} style={{ marginHorizontal: -11 }}>
           {quickChips.map((q) => {
             const on = f.quick.includes(q.key);
             return (
@@ -401,14 +342,11 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
                 accessibilityLabel={q.label}
-                style={[
-                  styles.typeChip,
-                  on
-                    ? { backgroundColor: colors.brand, borderColor: colors.brand }
-                    : { backgroundColor: c.cell, borderColor: dark ? "rgba(255,255,255,0.12)" : "rgba(139,61,255,0.18)" },
-                ]}
+                style={[styles.quickChip, { paddingHorizontal: width < 360 ? 9 : 13,
+                  backgroundColor: on ? "#7925D6" : dark ? "rgba(255,255,255,0.12)" : "#F0E8FB" }]}
               >
-                <Text style={[styles.typeChipText, { color: on ? "#fff" : c.label }]} numberOfLines={1}>
+                {q.key === "promo" && <Ionicons name="pricetag-outline" size={16} color={on ? "#fff" : dark ? "#FF85BA" : "#CC146B"} />}
+                <Text style={{ fontSize: toolSize, fontWeight: "500", color: on ? "#fff" : c.label }} numberOfLines={1}>
                   {q.label}
                 </Text>
               </Pressable>
@@ -417,6 +355,20 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
         </ScrollView>
       ) : null}
 
+      </View>
+    </View>
+  );
+
+  const header = (
+    <View>
+      {sticky ? <View style={{ height: toolbarHeight }} /> : toolbar}
+      {showBlocks && catalogBlocks ? (
+        <View style={desktop ? { marginTop: 8, marginBottom: 6 } : { marginHorizontal: -11, marginBottom: 6 }}>
+          <HomeBlocks blocks={catalogBlocks} categories={f.categories} openCatalog={(patch) => f.set(patch)} desktop={desktop} arrivals={false} promo={false} />
+        </View>
+      ) : null}
+
+      {collection && !pick ? <View style={{ paddingVertical: 12, gap: 4 }}><Text style={{ color: c.secondary, fontSize: 14 }}>Товары в наличии, доступные вам к заказу</Text></View> : null}
       {selectedCat ? (
         <Pressable
           onPress={() => { tap(); f.set({ categoryGuid: null }); }}
@@ -472,6 +424,12 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
 
   return (
     <View style={{ flex: 1, backgroundColor: "transparent", paddingTop: pick || collection ? insets.top : 0 }}>
+      {sticky && (
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 2, paddingHorizontal: 11,
+          backgroundColor: atTop ? "transparent" : dark ? "#211332" : "#FBF9FF" }}>
+          {toolbar}
+        </View>
+      )}
       {error && products.length === 0 ? (
         <>
           <View style={{ paddingHorizontal: 11 }}>{header}</View>
@@ -494,6 +452,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           contentContainerStyle={[{ paddingHorizontal: 11, paddingBottom: bottomSpace }, desktop && { paddingHorizontal: 0, paddingBottom: 40 }]}
           ListHeaderComponent={header}
           keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           renderItem={renderItem}
           // keep fewer cards mounted on mid-range phones
           initialNumToRender={8}
@@ -501,10 +460,16 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           windowSize={9}
           removeClippedSubviews={Platform.OS === "android"}
           onScroll={(e) => {
+            const y = Math.max(0, e.nativeEvent.contentOffset.y);
+            if (sticky) setAtTop(y === 0);
+            if (sticky && (y === 0 || Math.abs(y - lastOffset.current) >= 12)) {
+              setCompact(y > 72 && y > lastOffset.current);
+              lastOffset.current = y;
+            }
             const far = e.nativeEvent.contentOffset.y > e.nativeEvent.layoutMeasurement.height * 1.5;
             setToTop((was) => (was === far ? was : far));
           }}
-          scrollEventThrottle={100}
+          scrollEventThrottle={48}
           onEndReachedThreshold={1.2}
           onEndReached={() => {
             // not during a refresh (after login): the next page would cancel the list being reloaded
@@ -573,17 +538,11 @@ const styles = themed(() => ({
   typeChip: { height: 36, paddingHorizontal: 15, borderRadius: 18, borderWidth: 1, justifyContent: "center" },
   typeChipText: { fontSize: 15, fontWeight: "500" },
   title: { paddingHorizontal: 5, marginTop: 14, marginBottom: 12 },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 5 },
-  search: { flex: 1, minWidth: 0, height: 52, borderRadius: 26, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18, borderWidth: 1 },
-  searchLight: { backgroundColor: "rgba(250,247,255,0.85)", borderColor: "rgba(121,37,214,0.22)", boxShadow: "0 8px 20px rgba(121,37,214,0.08)" },
-  searchDark: { backgroundColor: "rgba(255,255,255,0.09)", borderColor: "rgba(200,160,255,0.35)" },
-  // minWidth 0: on the web the input would otherwise push the scanner button off the field
-  searchInput: { flex: 1, minWidth: 0, fontSize: 16, height: "100%", paddingVertical: 0 },
-  categoryButton: { flexShrink: 0, width: 52, height: 52, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  scannerButton: { flexShrink: 0, width: 52, height: 52, borderRadius: 18 },
-  scan: { flexShrink: 0, width: 52, height: 52, borderRadius: 18, alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(169,59,242,0.32)" },
-  controls: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 5, marginTop: 12, marginBottom: 8, maxWidth: 600 },
-  tool: { flex: 1, height: 42, borderRadius: 21, flexDirection: "row", gap: 4, alignItems: "center", justifyContent: "center", boxShadow: "0 2px 9px rgba(57,29,103,0.07)" },
+  controls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 4, paddingLeft: 5, marginTop: 3, maxWidth: 480 },
+  tool: { minHeight: 44, flexShrink: 1, flexDirection: "row", gap: 4, alignItems: "center" },
+  toolText: { flexShrink: 1, fontWeight: "600" },
+  quickRow: { paddingHorizontal: 16, gap: 6 },
+  quickChip: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, minHeight: 34, borderRadius: 18 },
   filterBadge: {
     position: "absolute",
     top: -3,

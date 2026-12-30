@@ -1,7 +1,7 @@
 import { HeaderCart } from "./iosui/BrandHeader";
 import { useState } from "react";
 import { Pressable } from "@/components/Pressable";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { router } from "@/router";
 import { usePathname } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,7 +13,7 @@ import { useCatalog } from "@/store/catalog";
 import { useIOS } from "@/ios";
 import { colors, themed } from "@/theme";
 import { DESKTOP_WIDE } from "@/useDesktop";
-import { ClearX } from "@/components/ClearX";
+import { CatalogSearch, ProductSearch } from "./ProductSearch";
 
 /** violet text on the dark theme's violet backgrounds: #8b3dff gives 2.6–3.4 : 1, this one ≥ 5 : 1 (audit UX-01) */
 
@@ -68,6 +68,7 @@ export function DesktopHeader() {
 
   const search = () => {
     const s = q.trim();
+    setQ("");
     useCatalog.getState().reset();
     useCatalog.getState().set({ search: s });
     router.navigate("/catalog");
@@ -101,19 +102,9 @@ export function DesktopHeader() {
           })}
         </View>
 
-        <View style={[styles.search, { backgroundColor: dark ? "rgba(255,255,255,0.08)" : "#F3EEFA" }]}>
-          <Ionicons name="search-outline" size={19} color={dark ? "#C3AECF" : "#8A7CA6"} />
-          <TextInput
-            value={q}
-            onChangeText={setQ}
-            onSubmitEditing={search}
-            placeholder="Название, бренд, артикул"
-            placeholderTextColor={dark ? "#9C88AE" : "#8A7CA6"}
-            returnKeyType="search"
-            style={[styles.searchInput, { color: c.label }]}
-            accessibilityLabel="Поиск товаров"
-          />
-          <ClearX value={q} onClear={() => setQ("")} color={dark ? "#C3AECF" : "#8A7CA6"} size={18} />
+        <View style={styles.search}>
+          {path === "/catalog" ? <CatalogSearch /> : <ProductSearch label="Поиск товаров" value={q} onChange={setQ} onSubmit={search}
+            onScan={() => router.push("/scanner")} />}
         </View>
 
         <View style={styles.actions}>
@@ -139,8 +130,7 @@ const styles = themed(() => ({
   nav: { flexDirection: "row", gap: 4, marginRight: 20 },
   navItem: { paddingHorizontal: 14, height: 40, borderRadius: 20, justifyContent: "center" },
   navText: { fontSize: 17 },
-  search: { flex: 1, height: 44, borderRadius: 22, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, maxWidth: 560 },
-  searchInput: { flex: 1, fontSize: 15, height: 44, outlineStyle: "none" } as object,
+  search: { flex: 1, minWidth: 0, maxWidth: 560 },
   actions: { flexDirection: "row", alignItems: "center", gap: 6, marginLeft: "auto", paddingLeft: 16 },
   icon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   badge: { position: "absolute", top: 4, right: 2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: PINK, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },

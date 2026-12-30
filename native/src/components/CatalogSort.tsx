@@ -34,15 +34,19 @@ export function CatalogSort({ value, onChange, summary = false }: {
     });
   };
   return (
-    <View ref={anchor} collapsable={false} style={summary ? { marginTop: 16 } : { flex: 1.56, minWidth: 0 }}
+    <View ref={anchor} collapsable={false} style={summary ? { marginTop: 16 } : { width: 40 }}
       onLayout={() => { if (position) close(); }}>
       <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`Сортировка: ${SORT_LABELS[value]}`}
         accessibilityState={{ expanded: !!position }}
-        style={[styles.trigger, { backgroundColor: summary || position ? tint : c.cell }, summary && { borderRadius: 13, justifyContent: "flex-start", paddingHorizontal: 12 }]}>
-        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.9} style={{ color: summary || position ? accent : c.label, fontSize: summary ? 14 : width < 340 ? 11 : width < 374 ? 12 : width < 440 ? 13 : 15, flexShrink: 1 }}>
-          {summary ? "Сортировка · " : ""}{SORT_LABELS[value]}
-        </Text>
-        <Ionicons name={position ? "chevron-up" : "chevron-down"} color={accent} size={14} />
+        style={summary ? [styles.trigger, { backgroundColor: tint, borderRadius: 13, justifyContent: "flex-start", paddingHorizontal: 12 }]
+          : { height: 44, alignItems: "center", justifyContent: "center" }}>
+        {summary ? <>
+          <Text numberOfLines={1} style={{ color: accent, fontSize: 14, flexShrink: 1 }}>Сортировка · {SORT_LABELS[value]}</Text>
+          <Ionicons name={position ? "chevron-up" : "chevron-down"} color={accent} size={14} />
+        </> : <>
+          <Ionicons name="swap-vertical-outline" color={accent} size={23} />
+          {value !== "popularity" && <View style={{ position: "absolute", right: 3, top: 8, width: 6, height: 6, borderRadius: 3, backgroundColor: accent }} />}
+        </>}
       </Pressable>
       {position && <Modal transparent statusBarTranslucent animationType={reduced ? "none" : "fade"} onRequestClose={close}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Закрыть сортировку" />
