@@ -1,4 +1,5 @@
 import { createElement, useEffect, useRef, useState } from "react";
+import { useVoiceRate } from "./voiceRate";
 import { VoiceWave } from "./VoiceWave";
 import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
@@ -11,6 +12,14 @@ export function VoicePlayer({ uri, waveform, duration = 0, color = "#222", compa
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false), [current, setCurrent] = useState(0), [length, setLength] = useState(duration);
   useEffect(() => { const audio = media.current; return () => { audio?.pause(); audio?.removeAttribute("src"); }; }, [uri, attempt]);
+  const rate = useVoiceRate();
+  useEffect(() => {
+    const audio = media.current;
+    if (!audio || compact) return;
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
+    audio.preservesPitch = true;
+  }, [rate, compact, attempt, uri]);
   const toggle = () => {
     const audio = media.current;
     if (!audio) return;
@@ -31,7 +40,7 @@ export function VoicePlayer({ uri, waveform, duration = 0, color = "#222", compa
   return (
     <View style={{ minWidth: 0, maxWidth: "100%" }}>
       {compact ? <VoicePreview playing={playing} current={current} duration={length} color={color} onToggle={toggle} />
-        : <VoiceWave waveform={waveform} playing={playing} current={current} duration={length} color={color} onToggle={toggle} onSeek={seek} />}
+        : <VoiceWave rate={rate} advancing={playing} media={media} waveform={waveform} playing={playing} current={current} duration={length} color={color} onToggle={toggle} onSeek={seek} />}
       {createElement("audio", {
         ref: media,
         key: uri + attempt, src: uri, controls: false, preload: compact || !duration ? "metadata" : "none", "aria-label": "Голосовое сообщение",
