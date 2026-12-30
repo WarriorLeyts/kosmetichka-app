@@ -24,7 +24,7 @@ function startClock() {
     if (!users || AppState.currentState === "background" || AppState.currentState === "inactive") return;
     progress.setValue(0);
     loop = Animated.loop(Animated.timing(progress, {
-      toValue: 1, duration: 1550, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
+      toValue: 1, duration: 1900, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
     }));
     loop.start();
   };
@@ -65,7 +65,7 @@ function Block({ width, height, radius, accent }: BlockProps) {
         <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: x }] }]}>
           <LinearGradient style={StyleSheet.absoluteFill}
             colors={dark ? ["#80649b00", "#80649b", "#80649b00"] : ["#ffffff00", "#ffffffed", "#ffffff00"]}
-            start={{ x: 0.22, y: 0.42 }} end={{ x: 0.78, y: 0.58 }} />
+            start={{ x: 0.22, y: 0.5 }} end={{ x: 0.78, y: 0.5 }} />
         </Animated.View>
       )}
     </View>

@@ -19,8 +19,8 @@
 }
 .ks-loading .ks-block::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(105deg,transparent 23%,var(--shine) 50%,transparent 77%);
-  animation: ks-to-right 1.55s linear infinite;
+  background: linear-gradient(90deg,transparent 23%,var(--shine) 50%,transparent 77%);
+  animation: ks-to-right 1.9s linear infinite;
 }
 @keyframes ks-to-right {
   from { transform: translateX(-100%); }
