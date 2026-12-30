@@ -13,7 +13,7 @@ import { useOrderUpdates } from "../unread";
 import { useIOS } from "../ios";
 import { useDesktop } from "../useDesktop";
 import { tap } from "./ui";
-import { colors, brandGradients } from "@/theme";
+import { brandGradients } from "@/theme";
 import { useReduceMotion } from "@/useReduceMotion";
 import { WinterIconSnow, WinterNavSnow } from "./WinterDecor";
 
@@ -28,9 +28,18 @@ const TABS: Record<string, { label: string; icon: IconName; active: IconName }> 
 
 /** Order tab violet — buttons, chips */
 export const VIOLET_ACTION = brandGradients.button;
-/** Active tab capsule — same violet as the buttons */
-const CAPSULE = brandGradients.capsule;
-const INACTIVE = "#515B89";
+const LIGHT_NAV = {
+  background: ["#F9F7FD", "#F8F4FD"],
+  pill: ["#E8DAFA", "#E7D8FB"],
+  inactive: "#40115D",
+  active: "#8821F9",
+} as const;
+const DARK_NAV = {
+  background: ["#502B83", "#2E1656"],
+  pill: ["#FFFFFF", "#FDFDFD"],
+  inactive: "#FFFFFF",
+  active: "#7916EB",
+} as const;
 
 const BAR_HEIGHT = 64;
 
@@ -93,6 +102,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const c = useIOS();
   const dark = c.blurTint === "dark";
+  const palette = dark ? DARK_NAV : LIGHT_NAV;
   const signedIn = useAuth((s) => !!s.customer);
   // orders with a new manager message or a changed stage
   const orderNews = useOrderUpdates(signedIn);
@@ -147,20 +157,20 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           experimentalBlurMethod={Platform.OS === "android" ? "dimezisBlurView" : undefined}
           style={StyleSheet.absoluteFill}
         />}
-        <LinearGradient colors={dark ? ["rgba(67,40,88,0.96)", "rgba(34,19,53,0.96)"] : ["rgba(255,255,255,0.96)", "rgba(238,230,251,0.96)"]}
+        <LinearGradient colors={palette.background}
           start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
 
         {/* Two round ends joined by a stretchable strip keep the corners circular. */}
         {activeIdx >= 0 && itemW > 0 && !disabled("capsule") ? (
           <View pointerEvents="none" style={[styles.capsule, { left: PAD + (itemW - pillW) / 2, width: pillW }]}>
-            <Animated.View style={[styles.pillShadow, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, pillW)) }] }]} />
+            <Animated.View style={[styles.pillShadow, { backgroundColor: palette.pill[1], transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, pillW)) }] }]} />
             {[backX, frontX].map((translateX, i) => (
               <Animated.View key={i} style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>
-                <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.capsuleFill} />
+                <LinearGradient colors={palette.pill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.capsuleFill} />
               </Animated.View>
             ))}
             <Animated.View style={[styles.bridge, { transform: [{ translateX: center }, { scaleX: Animated.add(1, Animated.divide(distance, 8)) }] }]}>
-              <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
+              <LinearGradient colors={palette.pill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
             </Animated.View>
           </View>
         ) : null}
@@ -184,7 +194,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
             >
               {disabled("fade") ? (
                 <View style={styles.content}>
-                  <Ionicons name={focused ? t.active : t.icon} size={25} color={focused ? colors.brand : INACTIVE} />
+                  <Ionicons name={focused ? t.active : t.icon} size={25} color={focused ? palette.active : palette.inactive} />
                 </View>
               ) : null}
               {disabled("fade") ? null : (
@@ -215,7 +225,7 @@ const styles = StyleSheet.create({
   capsule: { position: "absolute", top: 8, bottom: 8 },
   capsuleFill: { flex: 1, borderRadius: 24 },
   bridge: { position: "absolute", top: 0, height: "100%", width: 8, left: "50%", marginLeft: -4 },
-  pillShadow: { ...StyleSheet.absoluteFillObject, borderRadius: 24, backgroundColor: "#7924DB",
+  pillShadow: { ...StyleSheet.absoluteFillObject, borderRadius: 24,
     boxShadow: disabled("shadow") ? undefined : "0 4px 8px rgba(89,26,145,0.32)" },
   item: { flex: 1, height: BAR_HEIGHT - 12, alignItems: "center", justifyContent: "center" },
   content: { alignItems: "center", justifyContent: "center", gap: 3 },
@@ -241,6 +251,7 @@ const TabFaces = memo(function TabFaces({ name, i, pos, visible, dark, n }: {
   name: string; i: number; pos: Animated.Value; visible: boolean; dark: boolean; n: number;
 }) {
   const t = TABS[name];
+  const palette = dark ? DARK_NAV : LIGHT_NAV;
   // active look fades in as the capsule arrives
   const on = !visible ? 0 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: "clamp" });
   const off = !visible ? 1 : pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [1, 0, 1], extrapolate: "clamp" });
@@ -253,14 +264,14 @@ const TabFaces = memo(function TabFaces({ name, i, pos, visible, dark, n }: {
   return <>
     <Animated.View style={[styles.content, { opacity: off }]}>
       <View>
-        <Ionicons name={t.icon} size={25} color={dark ? "#C3AECF" : INACTIVE} />
+        <Ionicons name={t.icon} size={25} color={palette.inactive} />
         {name === "index" ? <WinterIconSnow /> : null}
         {badge}
       </View>
     </Animated.View>
     <Animated.View style={[styles.content, StyleSheet.absoluteFill, { opacity: on }]}>
       <View>
-        <Ionicons name={t.active} size={25} color="#fff" />
+        <Ionicons name={t.active} size={25} color={palette.active} />
         {name === "index" ? <WinterIconSnow /> : null}
         {badge}
       </View>
