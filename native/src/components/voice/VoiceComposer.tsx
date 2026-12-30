@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { VoicePlayer } from "./VoicePlayer";
 import { useVoiceRecording } from "./useVoiceRecording";
-import { voiceTime, type VoiceFile } from "./types";
+import { voiceTime, voiceEnvelope, type VoiceFile } from "./types";
 
 /** One tap records in the chat input; stopping opens a local preview, never sends automatically. */
 export function VoiceComposer({ onClose, onSend, dark = false }: { onClose: () => void; onSend: (file: VoiceFile) => Promise<void>; dark?: boolean }) {
@@ -14,18 +14,20 @@ export function VoiceComposer({ onClose, onSend, dark = false }: { onClose: () =
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
   const [bars, setBars] = useState<number[]>(() => Array(18).fill(3));
+  const samples = useRef<number[]>([]);
   const sendingRef = useRef(false), alive = useRef(true), close = useRef(onClose);
   close.current = onClose;
   const color = dark ? "#FAF7FD" : "#201729", accent = dark ? "#D5B5FF" : "#8b3dff";
   useEffect(() => { alive.current = true; void start(); return () => { alive.current = false; }; }, [start]);
   useFocusEffect(useCallback(() => () => { if (!sendingRef.current) close.current(); }, []));
   useEffect(() => {
+    if (phase === "recording" && Number.isFinite(level)) samples.current.push(Math.max(0, level));
     if (phase === "recording") setBars(previous => [...previous.slice(1), 3 + Math.min(1, Math.sqrt(Math.max(0, level))) * 23]);
   }, [phase, elapsed, level]);
   const send = async () => {
     if (phase !== "ready" || !file || sendingRef.current) return;
     sendingRef.current = true; setSending(true); setSendError("");
-    try { await onSend(file); if (alive.current) onClose(); }
+    try { await onSend({ ...file, waveform: voiceEnvelope(samples.current) }); if (alive.current) onClose(); }
     catch (e) { if (alive.current) setSendError(e instanceof Error ? e.message : "Не отправлено. Попробуйте ещё раз."); }
     finally { sendingRef.current = false; if (alive.current) setSending(false); }
   };

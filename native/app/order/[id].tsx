@@ -84,7 +84,7 @@ function MessageBody({ text, color, fromManager }: { text: string; color: string
     // attachments: from either side, but only files uploaded to our own server
     const fileUrl = chatFileUrl(obj?.url);
     const own = fileUrl !== null;
-    if (own && obj._t === "audio") return <VoicePlayer uri={fileUrl} duration={Number(obj.duration) || 0} color={color} />;
+    if (own && obj._t === "audio") return <VoicePlayer waveform={obj.waveform} uri={fileUrl} duration={Number(obj.duration) || 0} color={color} />;
     if (own && obj._t === "img") {
       return (
         <Pressable onPress={() => openAttachment(obj.url)} accessibilityRole="imagebutton" accessibilityLabel="Фото, открыть">
@@ -627,7 +627,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
         <View style={[styles.wrap, { flexDirection: "row", alignItems: "flex-end", gap: 10 }]}>
           {voiceOpen ? <VoiceComposer dark={dark} onClose={() => setVoiceOpen(false)} onSend={async (file) => {
             const up = await api.uploadChat(file);
-            await api.sendMessage(orderId, JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration }));
+            await api.sendMessage(orderId, JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration, waveform: file.waveform }));
             await loadMessages();
             setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 80);
           }} /> : <>

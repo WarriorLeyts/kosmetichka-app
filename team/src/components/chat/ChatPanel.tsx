@@ -197,7 +197,7 @@ export function ChatPanel({
       <View style={styles.composer}>
         {voiceOpen ? <VoiceComposer dark={dark} onClose={() => setVoiceOpen(false)} onSend={async (file) => {
           const up = await uploadChat(file);
-          await send(JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration }));
+          await send(JSON.stringify({ _t: "audio", url: up.url, name: up.name, size: up.size, duration: file.duration, waveform: file.waveform }));
           await refresh();
         }} /> : <>
         <Pressable

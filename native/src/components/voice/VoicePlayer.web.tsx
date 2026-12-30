@@ -1,33 +1,56 @@
 import { createElement, useEffect, useRef, useState } from "react";
-import { voiceTime } from "./types";
+import { VoiceWave } from "./VoiceWave";
 import { Pressable } from "@/components/Pressable";
 import { Text, View } from "react-native";
 import { VoicePreview } from "./VoicePreview";
 
-export function VoicePlayer({ uri, duration = 0, color = "#222", compact = false }: { uri: string; duration?: number; color?: string; compact?: boolean }) {
+export function VoicePlayer({ uri, waveform, duration = 0, color = "#222", compact = false }: { uri: string; waveform?: unknown; duration?: number; color?: string; compact?: boolean }) {
   const media = useRef<HTMLAudioElement | null>(null);
+  const pending = useRef<number | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false), [current, setCurrent] = useState(0), [length, setLength] = useState(duration);
   useEffect(() => { const audio = media.current; return () => { audio?.pause(); audio?.removeAttribute("src"); }; }, [uri, attempt]);
+  const toggle = () => {
+    const audio = media.current;
+    if (!audio) return;
+    if (audio.paused) { setFailed(false); void audio.play().catch(() => setFailed(true)); } else audio.pause();
+  };
+  const seek = (seconds: number) => {
+    const audio = media.current;
+    if (!audio) return;
+    setCurrent(seconds);
+    if (!audio.readyState) {
+      pending.current = seconds;
+      audio.preload = "metadata";
+      if (audio.networkState !== 2) audio.load();
+      return;
+    }
+    try { audio.currentTime = seconds; } catch { setFailed(true); }
+  };
   return (
-    <View style={{ ...(compact ? { minWidth: 0 } : { width: 230, maxWidth: "100%" }), gap: 5 }}>
-      {compact ? <VoicePreview playing={playing} current={current} duration={length} color={color} onToggle={() => {
-        const audio = media.current;
-        if (!audio) return;
-        if (audio.paused) { setFailed(false); void audio.play().catch(() => setFailed(true)); } else audio.pause();
-      }} /> : <Text style={{ color, fontSize: 12 }}>Голосовое сообщение{duration > 0 ? ` · ${voiceTime(duration)}` : ""}</Text>}
+    <View style={{ minWidth: 0, maxWidth: "100%" }}>
+      {compact ? <VoicePreview playing={playing} current={current} duration={length} color={color} onToggle={toggle} />
+        : <VoiceWave waveform={waveform} playing={playing} current={current} duration={length} color={color} onToggle={toggle} onSeek={seek} />}
       {createElement("audio", {
         ref: media,
-        key: attempt, src: uri, controls: !compact, preload: compact ? "metadata" : "none", "aria-label": "Голосовое сообщение",
-        style: compact ? { display: "none" } : { width: "100%", height: 42 },
+        key: uri + attempt, src: uri, controls: false, preload: compact || !duration ? "metadata" : "none", "aria-label": "Голосовое сообщение",
+        style: { display: "none" },
         onPlay: (e: { currentTarget: HTMLAudioElement }) => { setPlaying(true); document.querySelectorAll("audio").forEach((a) => { if (a !== e.currentTarget) a.pause(); }); },
-        onPause: () => setPlaying(false), onEnded: () => setPlaying(false),
-        onTimeUpdate: (e: { currentTarget: HTMLAudioElement }) => setCurrent(e.currentTarget.currentTime),
-        onLoadedMetadata: (e: { currentTarget: HTMLAudioElement }) => { const n = e.currentTarget.duration; if (Number.isFinite(n) && n > 0) setLength(n); },
+        onPause: () => setPlaying(false), onEnded: () => { setPlaying(false); setCurrent(0); },
+        onTimeUpdate: (e: { currentTarget: HTMLAudioElement }) => { if (pending.current === null) setCurrent(e.currentTarget.ended ? 0 : e.currentTarget.currentTime); },
+        onLoadedMetadata: (e: { currentTarget: HTMLAudioElement }) => {
+          const n = e.currentTarget.duration;
+          if (Number.isFinite(n) && n > 0) setLength(n);
+          if (pending.current !== null) {
+            const seconds = pending.current;
+            pending.current = null;
+            seek(seconds);
+          }
+        },
         onError: () => setFailed(true),
       })}
-      {failed ? <Pressable accessibilityRole="button" onPress={() => { setFailed(false); setAttempt((n) => n + 1); }}><Text style={{ color, fontSize: 12 }}>Не удалось воспроизвести. Повторить</Text></Pressable> : null}
+      {failed ? <Pressable style={{ marginTop: compact ? 4 : 18 }} accessibilityRole="button" onPress={() => { setFailed(false); setAttempt((n) => n + 1); }}><Text style={{ color, fontSize: 12 }}>Не удалось воспроизвести. Повторить</Text></Pressable> : null}
     </View>
   );
 }

@@ -57,7 +57,7 @@ export function MessageBody({ id, text, color }: { id?: number; text: string; co
     if ((o?._t === "img" || o?._t === "video" || o?._t === "audio" || o?._t === "file") && !file) {
       return <Text style={{ color, fontSize: 15, fontStyle: "italic", opacity: 0.75 }}>Вложение недоступно</Text>;
     }
-    if (o?._t === "audio" && file) return <VoicePlayer uri={file} duration={Number(o.duration) || 0} color={color} />;
+    if (o?._t === "audio" && file) return <VoicePlayer waveform={o.waveform} uri={file} duration={Number(o.duration) || 0} color={color} />;
     if (o?._t === "img" && file) {
       return (
         <Pressable onPress={() => openChatFile(file)} accessibilityRole="imagebutton" accessibilityLabel="Фото, открыть">
