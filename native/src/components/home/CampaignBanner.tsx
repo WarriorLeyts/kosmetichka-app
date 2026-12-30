@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { useSyncExternalStore } from "react";
 import { useFonts, Inter_900Black } from "@expo-google-fonts/inter";
 import { getPricingCampaign, campaignRevision, subscribeCampaign } from "@/campaignRuntime";
@@ -77,7 +78,7 @@ export function CampaignBanner({ desktop = false }: { desktop?: boolean }) {
           </Pressable> : null}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 3 }}>
             <Pressable onPress={open} accessibilityRole="button" accessibilityLabel="Смотреть все акционные товары" style={{ flex: 1, minHeight: 48, padding: 10, borderRadius: 26, backgroundColor: "#f0e6fa", alignItems: "center", justifyContent: "center" }}><FitText style={{ color: "#9f3bc0", fontSize: wide ? 16 : 12, fontWeight: "800" }}>Все акции →</FitText></Pressable>
-            {perfumeBundleActive(campaign) ? <Pressable onPress={() => router.push("/perfume-offer")} accessibilityRole="button" accessibilityLabel="Купить 1+2 за 999 рублей" style={{ flex: 1.7 }}><LinearGradient colors={["#9430ff", "#ec2389"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ minHeight: 48, borderRadius: 26, padding: 10, alignItems: "center", justifyContent: "center" }}><FitText style={{ color: "white", fontSize: wide ? 16 : 12, fontWeight: "800" }}>Купить 1+2 за 999 ₽</FitText></LinearGradient></Pressable> : null}
+            {perfumeBundleActive(campaign) ? <Pressable onPress={() => router.push("/perfume-offer")} accessibilityRole="button" accessibilityLabel="Купить 1+2 за 999 рублей" style={{ flex: 1.7 }}><LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ minHeight: 48, borderRadius: 26, padding: 10, alignItems: "center", justifyContent: "center" }}><FitText style={{ color: "white", fontSize: wide ? 16 : 12, fontWeight: "800" }}>Купить 1+2 за 999 ₽</FitText></LinearGradient></Pressable> : null}
           </View>
           <Text style={{ color: "#a080b1", fontSize: 10, textAlign: "center", marginTop: 4 }}>На акционные товары дополнительная скидка не действует.</Text>
         </View>

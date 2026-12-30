@@ -60,7 +60,7 @@ export function Button({ title, onPress, loading, disabled, icon, variant = "pri
       style={({ pressed }) => [{ opacity: inactive ? 0.55 : pressed ? 0.85 : 1 }, style]}
     >
       {variant === "primary" ? (
-        <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.md }}>
+        <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ borderRadius: radius.md }}>
           {content}
         </LinearGradient>
       ) : (

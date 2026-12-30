@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -192,7 +193,7 @@ export default function OrderAddScreen() {
       {/* back to the order with what was picked */}
       <View style={[styles.bottom, { paddingBottom: bottomPad, backgroundColor: dark ? "rgba(33,16,50,0.97)" : "rgba(255,255,255,0.97)" }]}>
         <Pressable testID={collection ? "send-to-existing-order" : undefined} disabled={sending} onPress={done} accessibilityRole="button" style={[styles.wrap, { paddingHorizontal: 16 }]}>
-          <LinearGradient colors={[colors.brand, "#e82c87"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+          <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
             <Ionicons name="checkmark" size={22} color="#fff" />
             {sending ? <ActivityIndicator color="#fff" /> : null}
             <Text style={styles.ctaText}>

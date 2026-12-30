@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
@@ -42,7 +43,7 @@ export function VoiceComposer({ onClose, onSend, dark = false }: { onClose: () =
         <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.wave}>{bars.map((height, i) => <View key={i} style={{ flex: 1, maxWidth: 4, height, borderRadius: 2, backgroundColor: accent }} />)}</View>
       </View>}
       {phase === "recording" || phase === "ready" || phase === "idle" ? <Pressable onPress={phase === "recording" ? () => void stop() : phase === "ready" ? () => void send() : () => void start()} disabled={sending} accessibilityRole="button" accessibilityLabel={phase === "recording" ? "Остановить запись" : phase === "ready" ? "Отправить голосовое сообщение" : "Повторить запись"} accessibilityState={{ disabled: sending, busy: sending }} style={{ opacity: sending ? 0.6 : 1 }}>
-        <LinearGradient colors={["#8b3dff", "#e82c87"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primary}>
+        <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.primary}>
           {sending ? <ActivityIndicator color="#fff" /> : <Ionicons name={phase === "recording" ? "stop" : phase === "ready" ? "paper-plane-outline" : "mic-outline"} size={18} color="#fff" />}
           <Text style={styles.white}>{sending ? "…" : phase === "recording" ? "Стоп" : phase === "ready" ? "Отправить" : "Повторить"}</Text>
         </LinearGradient>

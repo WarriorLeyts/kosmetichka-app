@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { night, nightAmount } from "@/nightPrices";
 import { PricePanel } from "@/components/PricePanel";
 import { CardRetailPrices } from "@/components/CardRetailPrices";
@@ -41,7 +42,7 @@ import { WholesalePriceComparison } from "@/components/WholesalePriceComparison"
 import { CatalogCard } from "@/components/CatalogCard";
 import { Description } from "@/components/Description";
 import { Wordmark } from "@/components/Wordmark";
-import { VIOLET_PINK } from "@/components/TabBar";
+import { VIOLET_ACTION } from "@/components/TabBar";
 import { ErrorView, tap } from "@/components/ui";
 import { useIOS } from "@/ios";
 import { useAddToCart } from "@/useAddToCart";
@@ -54,7 +55,6 @@ import { SafeImage } from "@/components/SafeImage";
 import { productTitle, usePageTitle } from "@/pageTitle";
 import { colors } from "@/theme";
 
-const PINK = "#e82c87";
 // the price panel is light in both themes: a deeper pink for the text (audit UX-01)
 const PRICE_COLORS = ["#c71f75", "#8b3dff"];
 const STOCK = {
@@ -820,7 +820,7 @@ function Qty({
         <Text style={{ fontSize: 17, fontWeight: "600", color: c.label }}>{value}</Text>
       </View>
       <Pressable onPress={onPlus} disabled={plusDisabled} hitSlop={6} accessibilityLabel="Увеличить количество" style={{ opacity: plusDisabled ? 0.4 : 1 }}>
-        <LinearGradient colors={[colors.brand, "#b832e0"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center" }}>
+        <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center" }}>
           <Ionicons name="add" size={24} color="#fff" />
         </LinearGradient>
       </Pressable>
@@ -843,7 +843,7 @@ function GradientButton({
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
       style={({ pressed }) => [{ flex: 1, opacity: disabled ? 0.5 : pressed ? 0.9 : 1 }]}
     >
-      <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+      <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
         {loading ? <ActivityIndicator color="#fff" /> : icon ? <Ionicons name={icon} size={22} color="#fff" /> : null}
         <FitText style={styles.ctaText}>
           {title}

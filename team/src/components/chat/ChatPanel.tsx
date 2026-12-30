@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { samePayload } from "@/samePayload";
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,7 +20,7 @@ import { onLiveHint } from "../../live";
 import { VoiceComposer } from "../voice/VoiceComposer";
 
 const VIOLET = "#8b3dff";
-const GRAD = ["#8b3dff", "#b832e0", "#e82c87"] as const;
+const GRAD = brandFill;
 
 export type ChatMsg = { id: number | string; text: string; createdAt: string; mine: boolean; author?: string | null };
 
@@ -214,7 +215,7 @@ export function ChatPanel({
           style={[styles.input, { backgroundColor: dark ? "#2B193D" : "#F2F2F7", color: c.label }]}
         />
         <Pressable onPress={text.trim() ? sendText : () => { Keyboard.dismiss(); setVoiceOpen(true); }} disabled={sending || !!uploading} accessibilityRole="button" accessibilityLabel={text.trim() ? "Отправить" : "Записать голосовое сообщение"}>
-          <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.round}>
+          <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.round}>
             {sending ? <ActivityIndicator color="#fff" /> : <Ionicons name={text.trim() ? "paper-plane-outline" : "mic-outline"} size={22} color="#fff" />}
           </LinearGradient>
         </Pressable>

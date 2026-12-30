@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-nati
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIOS } from "../ios";
-import { VIOLET_PINK } from "./TabBar";
+import { VIOLET_ACTION } from "./TabBar";
 import { tap } from "./ui";
 
 /** Quantity stays on the product card; once picked, the counter edits the order directly. */
@@ -28,7 +28,7 @@ export function InlineQuantity({ name, quantity, selected, onChange, onAdd, busy
       <Pressable disabled={busy || !valid || amount >= maxQuantity} accessibilityRole="button" accessibilityLabel={`Увеличить: ${name}`} onPress={e => { e.stopPropagation(); tap(); change(String(amount + 1)); }} style={[styles.step, { opacity: busy || !valid || amount >= maxQuantity ? 0.35 : 1 }]}><Ionicons name="add" size={20} color="#8B3DFF" /></Pressable>
     </View>
     {!valid ? <Text style={{ color: c.secondary, fontSize: 11, textAlign: "center" }}>От 1 до {maxQuantity.toLocaleString("ru-RU")} шт.</Text> : null}
-    {!selected ? <Pressable disabled={busy || !valid} accessibilityRole="button" accessibilityLabel={`${actionLabel}: ${name}`} onPress={e => { e.stopPropagation(); tap(); onAdd(); }} style={{ opacity: busy || !valid ? 0.4 : 1 }}><LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.button}>{busy ? <ActivityIndicator color="#fff" /> : <><Ionicons name="add-circle-outline" size={18} color="#fff" /><Text numberOfLines={1} style={styles.buttonText}>{actionLabel}</Text></>}</LinearGradient></Pressable> : null}
+    {!selected ? <Pressable disabled={busy || !valid} accessibilityRole="button" accessibilityLabel={`${actionLabel}: ${name}`} onPress={e => { e.stopPropagation(); tap(); onAdd(); }} style={{ opacity: busy || !valid ? 0.4 : 1 }}><LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.button}>{busy ? <ActivityIndicator color="#fff" /> : <><Ionicons name="add-circle-outline" size={18} color="#fff" /><Text numberOfLines={1} style={styles.buttonText}>{actionLabel}</Text></>}</LinearGradient></Pressable> : null}
   </View>;
 }
 const styles = StyleSheet.create({

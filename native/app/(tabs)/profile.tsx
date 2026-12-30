@@ -15,7 +15,7 @@ import { useFavorites } from "@/store/favorites";
 import { useWaitlistStore } from "@/store/waitlist";
 import { iosText, useIOS } from "@/ios";
 import { BrandHeader } from "@/components/iosui/BrandHeader";
-import { useTabBarSpace, VIOLET_PINK } from "@/components/TabBar";
+import { useTabBarSpace, VIOLET_ACTION } from "@/components/TabBar";
 import { tap } from "@/components/ui";
 import { FavHeart } from "@/components/FavHeart";
 import { EmptyLoyaltyCard, LoyaltyCardPanel } from "@/components/LoyaltyCard";
@@ -261,7 +261,7 @@ export default memo(function Profile() {
             accessibilityLabel="Войти"
             style={({ pressed }) => [{ marginTop: 22, opacity: pressed ? 0.9 : 1 }]}
           >
-            <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.login}>
+            <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.login}>
               <Ionicons name="log-in-outline" size={22} color="#fff" />
               <Text style={styles.loginText}>Войти</Text>
             </LinearGradient>

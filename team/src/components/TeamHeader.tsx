@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Wordmark } from "./Wordmark";
@@ -9,7 +10,7 @@ export function TeamMark({ size = 19 }: { size?: number }) {
   return (
     <View style={styles.mark} accessible accessibilityLabel="Косметичка Team">
       <Wordmark size={size} />
-      <LinearGradient colors={["#8b3dff", "#b832e0", "#e82c87"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.chip}>
+      <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.chip}>
         <Text style={styles.chipText}>TEAM</Text>
       </LinearGradient>
     </View>

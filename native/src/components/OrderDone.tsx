@@ -1,15 +1,15 @@
 import { StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { VIOLET_PINK } from "./TabBar";
+import { VIOLET_ACTION } from "./TabBar";
 
 /** «Выполнен» on the order screen: a big brand-gradient banner the customer can't miss. */
 export function OrderDone() {
   return (
     <LinearGradient
-      colors={VIOLET_PINK}
+      colors={VIOLET_ACTION}
       start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
+      end={{ x: 0, y: 1 }}
       style={st.banner}
       accessible
       accessibilityRole="summary"

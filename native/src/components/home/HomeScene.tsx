@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { useCallback, useEffect, useRef } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -46,9 +47,9 @@ const PRODUCTS: { src: number; w: number; h: number; a: Pose; b: Pose; c: Pose; 
 ];
 
 const TEXTS: { a: string; b: string; bColors: readonly [string, string, ...string[]]; sub: string }[] = [
-  { a: "Всё для вашей", b: "красоты", bColors: ["#6a2bf0", "#b62ee6", "#f0388f"], sub: "Косметика и парфюмерия для себя и бизнеса" },
-  { a: "Собираем", b: "ваш заказ", bColors: ["#d81fa8", "#f0388f"], sub: "Любимые средства — вместе. Каждая деталь с заботой" },
-  { a: "Выбирайте", b: "любимое", bColors: ["#6a2bf0", "#b62ee6", "#f0388f"], sub: "Для себя, в подарок и для вашего бизнеса" },
+  { a: "Всё для вашей", b: "красоты", bColors: brandFill, sub: "Косметика и парфюмерия для себя и бизнеса" },
+  { a: "Собираем", b: "ваш заказ", bColors: brandFill, sub: "Любимые средства — вместе. Каждая деталь с заботой" },
+  { a: "Выбирайте", b: "любимое", bColors: brandFill, sub: "Для себя, в подарок и для вашего бизнеса" },
 ];
 
 
@@ -200,7 +201,7 @@ export function HomeScene({
             accessibilityLabel="Перейти в каталог"
             style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }]}
           >
-            <LinearGradient colors={brandGradients.scene} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+            <LinearGradient colors={brandGradients.scene} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
               <Text style={styles.ctaText}>Перейти в каталог</Text>
               <Ionicons name="arrow-forward" size={24} color="#fff" />
             </LinearGradient>

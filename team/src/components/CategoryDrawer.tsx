@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import {
@@ -14,7 +15,7 @@ import { useDesktop } from "../useDesktop";
 
 const VIOLET = "#8b3dff";
 const PINK = "#e82c87";
-const GRADIENT = ["#a020f0", "#c21ae8", "#e82c87"] as const;
+const GRADIENT = brandFill;
 
 type Props = {
   open: boolean;
@@ -274,7 +275,7 @@ function CategoryDrawerBase({ open, onClose, categories, selected, onSelect }: P
           <Animated.View style={[StyleSheet.absoluteFill, gridStyle, { pointerEvents: stack.length ? "none" : "auto" }]}>
             <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: insets.bottom + 24 }} showsVerticalScrollIndicator={false}>
               <ScalePress onPress={() => select(null)} label="Все товары">
-                <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.all}>
+                <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.all}>
                   <Image source={ICONS.all} style={styles.allIcon} contentFit="contain" />
                   <Text style={styles.allText}>Все товары</Text>
                   <Ionicons name="chevron-forward" size={22} color="#fff" />

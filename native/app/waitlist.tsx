@@ -15,7 +15,7 @@ import { stockLabel } from "@/format";
 import { useWaitlistStore } from "@/store/waitlist";
 import { ErrorView, tap } from "@/components/ui";
 import { TitleBar } from "@/components/iosui/TitleBar";
-import { VIOLET_PINK } from "@/components/TabBar";
+import { VIOLET_ACTION } from "@/components/TabBar";
 import { useIOS } from "@/ios";
 import { useReduceMotion } from "@/useReduceMotion";
 import type { Product } from "@/types";
@@ -176,7 +176,7 @@ export default function Waitlist() {
               Сюда попадают товары, которых нет в наличии, — добавить их можно кнопкой «Сообщить о поступлении» в карточке товара
             </Text>
             <Pressable onPress={() => router.navigate("/catalog")} accessibilityRole="button" style={{ alignSelf: "stretch", marginTop: 18 }}>
-              <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+              <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
                 <Text style={styles.ctaText}>Перейти в каталог</Text>
               </LinearGradient>
             </Pressable>

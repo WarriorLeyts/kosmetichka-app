@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "@/router";
 import { useAuth } from "../store/auth";
 import { useWaitlistStore } from "../store/waitlist";
-import { VIOLET_PINK } from "./TabBar";
+import { VIOLET_ACTION } from "./TabBar";
 import { tap } from "./ui";
 
 export function RestockButton({ productId }: { productId: number }) {
@@ -16,7 +16,7 @@ export function RestockButton({ productId }: { productId: number }) {
   return <Pressable style={({ pressed }) => ({ opacity: pressed ? 0.88 : 1 })} accessibilityRole="button" accessibilityLabel={title}
     accessibilityHint="Указать нужное количество. Это не бронь: товар не резервируется."
     onPress={event => { event.stopPropagation(); tap(); router.push(customerId ? `/wait-request?id=${productId}` : "/login"); }}>
-    <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.button}>
+    <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.button}>
       <Ionicons name={waiting ? "notifications" : "notifications-outline"} size={16} color="#fff" />
       <Text style={styles.text} numberOfLines={2}>{title}</Text>
     </LinearGradient>

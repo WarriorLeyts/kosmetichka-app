@@ -14,7 +14,7 @@ import { useAuth } from "@/store/auth";
 import { ErrorView } from "@/components/ui";
 import { TitleBar } from "@/components/iosui/TitleBar";
 import { IOSField } from "@/components/iosui/Field";
-import { VIOLET_PINK } from "@/components/TabBar";
+import { VIOLET_ACTION } from "@/components/TabBar";
 import { useIOS } from "@/ios";
 import { useReduceMotion } from "@/useReduceMotion";
 import type { Customer } from "@/types";
@@ -315,7 +315,7 @@ export default function EditProfile() {
           accessibilityState={{ busy: saving }}
           style={({ pressed }) => [styles.wrap, { opacity: saving ? 0.85 : pressed ? 0.9 : 1 }]}
         >
-          <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+          <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
             {saving ? <ActivityIndicator color="#fff" /> : null}
             <Text style={styles.ctaText}>{saving ? "Сохранение…" : "Сохранить изменения"}</Text>
           </LinearGradient>

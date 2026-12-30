@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text, View } from "react-native";
@@ -7,7 +8,6 @@ import { useIOS } from "@/ios";
 import { VIOLET } from "@/components/kit";
 import type { CustomersPage } from "@/types";
 
-const PINK = "#e82c87";
 
 /** status tiles: label, dot, line under the number; `urgent` — a decision is waiting (coloured border) */
 const TILES: { value: string; label: string; dot: string; sub: (n: number) => string; urgent?: boolean }[] = [
@@ -69,7 +69,7 @@ export function CustomerTiles({
   const all = (
     <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }}>
       {status === "" ? (
-        <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.gradTile, { padding: small ? 12 : 15 }]}>
+        <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[st.tile, small && st.tileSmall, st.gradTile, { padding: small ? 12 : 15 }]}>
           <Text style={[st.label, small && st.labelSmall, { color: "#fff" }]}>Все клиенты</Text>
           {pending ? <View style={{ width: 90, marginVertical: 6 }}><Skeleton kind="count" /></View> : <Text style={[st.count, small && st.countSmall, { color: "#fff" }]}>{n(counts?.all)}</Text>}
           <Text style={[st.sub, small && st.subSmall, { color: "rgba(255,255,255,0.88)" }]} numberOfLines={1}>

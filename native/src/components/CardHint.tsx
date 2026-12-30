@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { FitText } from "./FitText";
 import { Pressable } from "@/components/Pressable";
 import { StyleSheet, Text, View } from "react-native";
@@ -69,7 +70,7 @@ export function CardHintStrip() {
   if (!useCardHint()) return null;
   return (
     <Pressable onPress={free ? () => router.push("/cart") : openLink} accessibilityRole="button" accessibilityLabel="Карта Косметичка — привязать или оформить" style={({ pressed }) => [{ opacity: pressed ? 0.85 : 1 }]}>
-      <LinearGradient colors={[colors.brand, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.strip}>
+      <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.strip}>
         <Ionicons name="card-outline" size={19} color="#fff" />
         <Text style={styles.stripText} numberOfLines={2}>
           <Text style={{ fontWeight: "800" }}>Карта «Косметичка»</Text>{free ? " — бесплатно по акции, перейти в корзину" : " — привязать или оформить за 990 ₽"}

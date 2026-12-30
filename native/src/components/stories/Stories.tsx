@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -46,7 +47,7 @@ export function Stories({ openCatalog }: { openCatalog: OpenCatalog }) {
   return <>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 12 }} accessibilityLabel="Новости и акции">
       {visible.map(s => <Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`Открыть сторис: ${s.title}`} onPress={() => mark(s)} style={{ width: 76, gap: 7, alignItems: "center" }}>
-        <LinearGradient colors={seen[s.id] === s.updatedAt ? ["#9b8aa7", "#9b8aa7"] : ["#8b3dff", "#f12b91"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 76, height: 76, padding: 3, borderRadius: 38 }}>
+        <LinearGradient colors={seen[s.id] === s.updatedAt ? ["#9b8aa7", "#9b8aa7"] : brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ width: 76, height: 76, padding: 3, borderRadius: 38 }}>
           <View style={{ padding: 3, backgroundColor: c.bg, borderRadius: 36 }}><Image source={{ uri: storyMediaUrl(s.coverUrl)! }} contentFit="cover" style={{ width: 64, height: 64, borderRadius: 32 }} /></View>
         </LinearGradient>
         <Text numberOfLines={2} style={{ color: c.label, fontSize: 12, fontWeight: "600", textAlign: "center", lineHeight: 16 }}>{s.title}</Text>

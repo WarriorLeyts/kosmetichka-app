@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 /**
  * Light / dark palettes. `colors` is a live object: when the user switches the
  * theme, its values are replaced and the app re-mounts (see app/_layout.tsx),
@@ -74,7 +75,7 @@ export type ThemeMode = "light" | "dark";
 export const colors: Palette = { ...light };
 
 /** Brand gradient (buttons, hero) — the same in both themes. */
-export const gradient = ["#e82c87", "#8b3dff", "#0036b8"] as const;
+export const gradient = brandFill;
 
 export const radius = { sm: 10, md: 14, lg: 20, xl: 28 };
 

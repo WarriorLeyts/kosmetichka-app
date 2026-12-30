@@ -15,7 +15,7 @@ import { orderCache } from "@/orderCache";
 import { ErrorView, tap } from "@/components/ui";
 import { LoginRequired } from "@/components/LoginRequired";
 import { BrandHeader } from "@/components/iosui/BrandHeader";
-import { useTabBarSpace, VIOLET_PINK } from "@/components/TabBar";
+import { useTabBarSpace, VIOLET_ACTION } from "@/components/TabBar";
 import { iosText, useIOS } from "@/ios";
 import { statusLook } from "@/orderStatus";
 import type { Order, OrdersPage } from "@/types";
@@ -350,7 +350,7 @@ export default function Orders() {
                 <Ionicons name="receipt-outline" size={32} color={colors.brand} />
                 <Text style={[iosText.headline, { color: c.label, marginTop: 12 }]}>Заказов пока нет</Text>
                 <Pressable onPress={() => router.navigate("/catalog")} style={{ marginTop: 18, alignSelf: "stretch" }}>
-                  <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+                  <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
                     <Text style={styles.ctaText}>Перейти в каталог</Text>
                   </LinearGradient>
                 </Pressable>
@@ -423,7 +423,7 @@ export default function Orders() {
                     accessibilityState={{ selected: on }}
                   >
                     {on ? (
-                      <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.chip, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}>
+                      <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[styles.chip, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}>
                         <Text style={[styles.chipText, { color: "#fff", fontWeight: "600" }]}>{f.label}</Text>
                       </LinearGradient>
                     ) : (
@@ -451,7 +451,7 @@ export default function Orders() {
                 <>
                   <Text style={[iosText.subhead, { color: c.secondary, marginTop: 4, textAlign: "center" }]}>Оформите первый заказ в каталоге</Text>
                   <Pressable onPress={() => router.navigate("/catalog")} style={{ marginTop: 18, alignSelf: "stretch" }}>
-                    <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+                    <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
                       <Text style={styles.ctaText}>Перейти в каталог</Text>
                     </LinearGradient>
                   </Pressable>

@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { YourRestocks } from "@/components/home/YourRestocks";
 import { Stories } from "@/components/stories/Stories";
@@ -28,7 +29,6 @@ import { saleFirst, useLivePromo } from "@/promo";
 import { useCatalog } from "@/store/catalog";
 import { colors, themed } from "@/theme";
 
-const PINK = "#e82c87";
 const QUICK_ICONS: Record<Quick, keyof typeof Ionicons.glyphMap> = { promo:"flash-outline", new: "sparkles-outline", back: "refresh-outline", sale: "pricetag-outline", gift: "gift-outline" };
 
 /**
@@ -88,7 +88,7 @@ export function DesktopHome({
         ) : (
           <>
         {promo?.banners.length ? <PromoHero desktop openCatalog={openCatalog} /> : snowCampaign ? null : (
-        <LinearGradient testID="desktop-box-hero" colors={[colors.brand, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <LinearGradient testID="desktop-box-hero" colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.hero}>
           <View style={{ flex: 1 }}>
             <Text style={styles.heroTitle}>Собираем ваш заказ</Text>
             <Text style={styles.heroText}>Сеть магазинов косметики и парфюмерии. Любимые средства — вместе, каждая деталь с заботой</Text>

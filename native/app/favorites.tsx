@@ -14,7 +14,7 @@ import { useFavorites } from "@/store/favorites";
 import { effectivePriceType } from "@/pricing";
 import { CatalogCard } from "@/components/CatalogCard";
 import { TitleBar } from "@/components/iosui/TitleBar";
-import { VIOLET_PINK } from "@/components/TabBar";
+import { VIOLET_ACTION } from "@/components/TabBar";
 import { useIOS } from "@/ios";
 import { useReduceMotion } from "@/useReduceMotion";
 import { useAddToCart } from "@/useAddToCart";
@@ -122,7 +122,7 @@ export default function Favorites() {
             <Text style={[styles.emptyTitle, { color: c.label }]}>В избранном пусто</Text>
             <Text style={[styles.emptyText, { color: c.secondary }]}>Нажимайте на сердечко у товаров, чтобы вернуться к ним позже</Text>
             <Pressable onPress={() => router.navigate("/catalog")} accessibilityRole="button" style={{ alignSelf: "stretch", marginTop: 18 }}>
-              <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+              <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
                 <Text style={styles.ctaText}>Перейти в каталог</Text>
               </LinearGradient>
             </Pressable>

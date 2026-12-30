@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { campaignActive } from "@/campaign";
 import { useCampaign } from "@/useCampaign";
@@ -318,7 +319,7 @@ export function HomeBlocks({
             </View>
           );
           return accent ? (
-            <LinearGradient key={b.id} colors={[colors.brand, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.info, !desktop && { marginHorizontal: 16 }]}>
+            <LinearGradient key={b.id} colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[styles.info, !desktop && { marginHorizontal: 16 }]}>
               {body}
             </LinearGradient>
           ) : (

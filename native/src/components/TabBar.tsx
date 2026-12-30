@@ -27,9 +27,9 @@ const TABS: Record<string, { label: string; icon: IconName; active: IconName }> 
   profile: { label: "Профиль", icon: "person-outline", active: "person" },
 };
 
-/** Brand violet → pink (exact project colors) — buttons, chips */
-export const VIOLET_PINK = brandGradients.button;
-/** Active tab capsule — magenta at the edges, deep violet in the middle (as on the mockup) */
+/** Order tab violet — buttons, chips */
+export const VIOLET_ACTION = brandGradients.button;
+/** Active tab capsule — same violet as the buttons */
 const CAPSULE = brandGradients.capsule;
 const INACTIVE = "#515B89";
 
@@ -140,7 +140,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               },
             ]}
           >
-            <LinearGradient colors={CAPSULE} locations={[0, 0.42, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.capsuleFill} />
+            <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.capsuleFill} />
             <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 29, backgroundColor: "#e4d7ff", opacity: glint }]} />
           </Animated.View>
         ) : null}

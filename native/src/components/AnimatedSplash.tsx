@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -167,7 +168,7 @@ function Scene({ onEnd }: { onEnd: () => void }) {
         {dark ? (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: "#170D25" }]}>
             <LinearGradient
-              colors={["rgba(214,48,150,0.42)", "rgba(23,13,37,0)", "rgba(110,32,210,0.5)"]}
+              colors={["rgba(145,58,255,0.42)", "rgba(23,13,37,0)", "rgba(118,21,234,0.5)"]}
               locations={[0, 0.5, 1]}
               start={{ x: 0, y: 0.65 }}
               end={{ x: 1, y: 0.35 }}
@@ -180,7 +181,7 @@ function Scene({ onEnd }: { onEnd: () => void }) {
             />
           </View>
         ) : (
-          <LinearGradient colors={["#a020f0", "#c21ae8", "#e82c87"]} locations={[0, 0.45, 1]} start={{ x: 0.32, y: 0 }} end={{ x: 0.68, y: 1 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
         )}
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? "#170D25" : "#C322CA", opacity: flat }]} />
         <Animated.View style={{ position: "absolute", left: cx - 210, top: cy - 210, width: 420, height: 420, opacity: glow }}>

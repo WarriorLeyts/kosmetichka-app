@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { navigateAfterPress } from "@/pressNavigation";
 import { Skeleton } from "@/components/Skeleton";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -723,9 +724,9 @@ function Grid({
               ) : (
                 <Pressable onPress={() => start(d)}>
                   <LinearGradient
-                    colors={["#923afe", "#ed238c"]}
+                    colors={brandFill}
                     start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
+                    end={{ x: 0, y: 1 }}
                     style={[
                       s.row,
                       {
@@ -1021,9 +1022,9 @@ export function Concept({
       style={{ opacity: disabled ? 0.45 : 1 }}
     >
       <LinearGradient
-        colors={main ? ["#8436ff", "#e72590"] : ["#ede3ff", "#f4eaff"]}
+        colors={main ? brandFill : ["#ede3ff", "#f4eaff"]}
         start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
+        end={{ x: 0, y: 1 }}
         style={s.btn}
       >
         <Text
@@ -1094,9 +1095,9 @@ export function Concept({
       onPress={() => camera(true)}
     >
       <LinearGradient
-        colors={["#8436ff", "#e72590"]}
+        colors={brandFill}
         start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
+        end={{ x: 0, y: 1 }}
         style={[
           s.row,
           {

@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { useNavigation } from "expo-router";
 import { ShopHeader } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
@@ -12,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "@/router";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { BRAND_PINK, BRAND_VIOLET } from "@/components/Wordmark";
+import { BRAND_VIOLET } from "@/components/Wordmark";
 import { ApiError, api, imageUrl } from "@/api";
 import { Image } from "expo-image";
 import { useCatalogStore } from "@/store/catalog";
@@ -353,7 +354,7 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
           accessibilityLabel="Сканировать штрихкод"
           style={[styles.scannerButton]}
         >
-          <LinearGradient colors={[BRAND_PINK, "#A93BF2"]} start={{ x: 0, y: 0.3 }} end={{ x: 1, y: 0.9 }} style={styles.scan}>
+          <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.scan}>
             <Ionicons name="barcode-outline" size={26} color="#fff" />
           </LinearGradient>
         </Pressable>

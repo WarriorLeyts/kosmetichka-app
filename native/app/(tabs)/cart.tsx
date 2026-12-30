@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { perfumeBundleActive } from "@/perfumeBundle";
 import { loadCartProducts } from "@/cartAssortment";
@@ -29,7 +30,7 @@ import {
 } from "@/pricing";
 import { iosText, useIOS } from "@/ios";
 import { BrandHeader } from "@/components/iosui/BrandHeader";
-import { useTabBarSpace, VIOLET_PINK } from "@/components/TabBar";
+import { useTabBarSpace, VIOLET_ACTION } from "@/components/TabBar";
 import { tap } from "@/components/ui";
 import type { CartItem, Product } from "@/types";
 import { BONUS_SPEND } from "@/siteMode";
@@ -472,7 +473,7 @@ export default function Cart() {
             </Pressable>
             <Text style={[styles.deskQty, { color: c.label }]}>{item.quantity}</Text>
             <Pressable onPress={plus} disabled={atMax} accessibilityLabel="Увеличить количество" style={{ opacity: atMax ? 0.4 : 1 }}>
-              <LinearGradient colors={[colors.brand, "#b832e0"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.deskPlus}>
+              <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.deskPlus}>
                 <Ionicons name="add" size={20} color="#fff" />
               </LinearGradient>
             </Pressable>
@@ -524,7 +525,7 @@ export default function Cart() {
                 <Text style={[li.qty, { color: c.label }]}>{item.quantity}</Text>
               </View>
               <Pressable onPress={plus} disabled={atMax} hitSlop={6} accessibilityLabel="Увеличить количество" style={{ opacity: atMax ? 0.4 : 1 }}>
-                <LinearGradient colors={[colors.brand, "#b832e0"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={li.plus}>
+                <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={li.plus}>
                   <Ionicons name="add" size={24 * lk} color="#fff" />
                 </LinearGradient>
               </Pressable>
@@ -789,7 +790,7 @@ export default function Cart() {
           accessibilityLabel={`К оформлению, итого ${pendingFranchisePrices && checkoutTotal <= 0 ? "Уточняется" : money(checkoutTotal)}`}
           style={[styles.jump, { bottom: bottomSpace + 6 }]}
         >
-          <LinearGradient colors={[colors.brand, "#b832e0", PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.jumpInner}>
+          <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.jumpInner}>
             <Text style={styles.jumpText}>К оформлению · {pendingFranchisePrices && checkoutTotal <= 0 ? "Уточняется" : money(checkoutTotal)}</Text>
             <Ionicons name="arrow-down" size={18} color="#fff" />
           </LinearGradient>
@@ -816,7 +817,7 @@ function GradientButton({
       accessibilityState={{ busy: !!loading, disabled: !!disabled }}
       style={({ pressed }) => [{ opacity: disabled ? 0.45 : pressed || loading ? 0.9 : 1 }, style]}
     >
-      <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+      <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
         {loading ? <ActivityIndicator color="#fff" /> : icon ? <Ionicons name={icon} size={22} color="#fff" /> : null}
         <Text style={styles.ctaText}>{title}</Text>
       </LinearGradient>

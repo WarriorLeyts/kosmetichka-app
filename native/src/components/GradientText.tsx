@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { createElement } from "react";
 import { Platform, Text, TextStyle } from "react-native";
 import { disabled } from "../debugFlags";
@@ -6,15 +7,14 @@ import { LinearGradient } from "expo-linear-gradient";
 
 /**
  * Text filled with a gradient — the site's `bg-gradient-to-r ... bg-clip-text text-transparent`.
- * Default colors: from-pink-500 via-purple-500 to-blue-700.
+ * Default colors match the order tabs.
  */
-/** var(--gradient) on the site: #e82c87 → #8b3dff → #0036b8 */
-export const BRAND_GRADIENT = ["#e82c87", "#8b3dff", "#0036b8"] as const;
+export const BRAND_GRADIENT = brandFill;
 
 export function GradientText({
   children,
   style,
-  colors = ["#ec4899", "#a855f7", "#1d4ed8"],
+  colors = brandFill,
 }: {
   children: string | number;
   style?: TextStyle | TextStyle[];
@@ -29,7 +29,7 @@ export function GradientText({
           "span",
           {
             style: {
-              backgroundImage: `linear-gradient(90deg, ${colors.join(", ")})`,
+              backgroundImage: `linear-gradient(180deg, ${colors.join(", ")})`,
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
               color: "transparent",
@@ -44,7 +44,7 @@ export function GradientText({
   if (disabled("mask")) return <Text style={[style as TextStyle, { color: colors[0] }]}>{children}</Text>;
   return (
     <MaskedView style={{ alignSelf: "flex-start" }} maskElement={<Text style={style}>{children}</Text>}>
-      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}>
+      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }}>
         <Text style={[style as TextStyle, { opacity: 0 }]}>{children}</Text>
       </LinearGradient>
     </MaskedView>

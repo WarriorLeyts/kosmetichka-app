@@ -24,7 +24,7 @@ import { money, stockLabel } from "../format";
 import { useIOS } from "../ios";
 import { priceRows } from "./Price";
 import { WholesalePriceComparison } from "./WholesalePriceComparison";
-import { VIOLET_PINK } from "./TabBar";
+import { VIOLET_ACTION } from "./TabBar";
 import { tap } from "./ui";
 import type { PriceType } from "../pricing";
 import type { Customer, Product } from "../types";
@@ -211,9 +211,9 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
           style={({ pressed }) => [{ opacity: out && !questionMode ? 0.45 : pressed ? 0.88 : 1 }]}
         >
           <LinearGradient
-            colors={out && !questionMode ? ["#AEAEB2", "#AEAEB2"] : VIOLET_PINK}
+            colors={out && !questionMode ? ["#AEAEB2", "#AEAEB2"] : VIOLET_ACTION}
             start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
+            end={{ x: 0, y: 1 }}
             style={[styles.button, !out && { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}
           >
             {picking ? (
@@ -335,9 +335,9 @@ function Stepper({ qty, dark, label, atCap, minusLabel, onMinus, onPlus, side }:
         style={({ pressed }) => [{ width: compact ? buttonSize : 75, opacity: pressed ? 0.88 : 1 }]}
       >
         <LinearGradient
-          colors={VIOLET_PINK}
+          colors={VIOLET_ACTION}
           start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
+          end={{ x: 0, y: 1 }}
           style={[styles.button, styles.inCartBtn, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}
         >
           {compact ? (

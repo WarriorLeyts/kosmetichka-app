@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { type ReactNode } from "react";
 import { Pressable } from "@/components/Pressable";
 import { ActivityIndicator, View, StyleSheet, Text, type ViewStyle } from "react-native";
@@ -7,7 +8,7 @@ import { tap } from "../ui";
 import { FitText } from "../FitText";
 import { useTheme } from "../../theme";
 
-const GRAD = ["#8b1ee6", "#c21ad0", "#f0388f"] as const; // violet → magenta → pink, as on the mockups
+const GRAD = brandFill; // violet → magenta → pink, as on the mockups
 
 
 /** Wide violet-pink gradient button with loading state (taps are ignored while loading/disabled). */
@@ -29,7 +30,7 @@ export function GradientButton({
       style={style}
     >
       <View style={{ opacity: disabled ? 0.5 : 1 }}>
-        <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.grad}>
+        <LinearGradient colors={GRAD} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.grad}>
           {loading ? <ActivityIndicator color="#fff" /> : icon ? <Ionicons name={icon} size={20} color="#fff" /> : null}
           <Text style={styles.gradText} numberOfLines={1}>
             {title}

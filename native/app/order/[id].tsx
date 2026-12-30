@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { expandBundleRemovals } from "@/perfumeBundle";
 import { PRODUCT_REQUEST_STATUSES } from "@/orderProductSelection";
@@ -39,7 +40,7 @@ import { priceFor, resolveCustomerPriceType } from "@/pricing";
 import { ErrorView, tap } from "@/components/ui";
 import { BackBar } from "@/components/iosui/BrandHeader";
 import { useEmbedded } from "@/embedded";
-import { VIOLET_PINK } from "@/components/TabBar";
+import { VIOLET_ACTION } from "@/components/TabBar";
 import { iosText, useIOS } from "@/ios";
 import { statusLook } from "@/orderStatus";
 import { OrderDone } from "@/components/OrderDone";
@@ -191,7 +192,7 @@ function OrderTabs({ pos, chat, dark, unread, select, locked }: {
         style={{ flexDirection: "row", backgroundColor: dark ? "#39234E" : "#F1E4FC", borderRadius: 16 }}>
         <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: "50%",
           transform: [{ translateX: pos.interpolate({ inputRange: [0, 1], outputRange: [0, width / 2] }) }] }}>
-          <LinearGradient colors={["#913AFF", "#7615EA"]} style={{ flex: 1, borderRadius: 16 }} />
+          <LinearGradient colors={brandFill} style={{ flex: 1, borderRadius: 16 }} />
         </Animated.View>
         {[false, true].map(isChat => {
           const active = chat === isChat;
@@ -714,7 +715,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
             maxLength={2000}
           />
           <Pressable onPress={text.trim() ? () => send(text) : () => { Keyboard.dismiss(); setVoiceOpen(true); }} disabled={!!uploading} accessibilityRole="button" accessibilityLabel={text.trim() ? "Отправить" : "Записать голосовое сообщение"}>
-            <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.send}>
+            <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.send}>
               <Ionicons name={text.trim() ? "paper-plane-outline" : "mic-outline"} size={22} color="#fff" />
             </LinearGradient>
           </Pressable>
@@ -799,7 +800,7 @@ export default function OrderScreen({ id: idProp, split = false }: { id?: string
           {/* the manager collects the order: he calls about the payment and the delivery */}
           {!order.service && !needsConfirm && (order.status === "assembly" || order.status === "consultation" || order.status === "payment") ? (
             // a bright card: the customer must not miss it
-            <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.contactCard}>
+            <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.contactCard}>
               <View style={styles.contactIcon}>
                 <Ionicons name="call" size={26} color={colors.brand} />
               </View>
@@ -1220,7 +1221,7 @@ function GradientButton({ title, icon, onPress, loading }: { title: string; icon
       accessibilityLabel={title}
       style={({ pressed }) => [{ flex: 1, opacity: pressed ? 0.9 : 1 }]}
     >
-      <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
+      <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.cta}>
         {loading ? <ActivityIndicator color="#fff" /> : <Ionicons name={icon} size={22} color="#fff" />}
         <Text style={styles.ctaText} numberOfLines={1}>
           {title}

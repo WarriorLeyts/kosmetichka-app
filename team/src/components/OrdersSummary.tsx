@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { useState } from "react";
 import { Pressable } from "@/components/Pressable";
@@ -235,7 +236,7 @@ export function StatusTiles({ counts, status, onChange, desktop, pending }: { pe
   const all = (
     <Pressable onPress={() => pick("")} accessibilityRole="button" accessibilityState={{ selected: status === "" }} style={desktop ? { flex: 2, marginRight: gap } : undefined}>
       {status === "" ? (
-        <LinearGradient colors={[VIOLET, PINK]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[st.tile, small && st.tileSmall, st.allTile, { borderWidth: 0, padding: small ? 11 : 15 }]}>
+        <LinearGradient colors={brandFill} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[st.tile, small && st.tileSmall, st.allTile, { borderWidth: 0, padding: small ? 11 : 15 }]}>
           <AllContent pending={pending} counts={counts} small={small} on />
         </LinearGradient>
       ) : (

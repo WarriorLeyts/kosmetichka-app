@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "@/router";
 import { orderStatus } from "@/unread";
 import { onLiveHint } from "@/live";
-import { VIOLET_PINK } from "@/components/TabBar";
+import { VIOLET_ACTION } from "@/components/TabBar";
 import { colors } from "@/theme";
 
 /** Orders still in work (not «Выполнен» / «Отменён»), newest first, with their stage; follows live changes. */
@@ -85,7 +85,7 @@ export function PendingOrderNote({ orders, wide }: { orders: Active[]; wide?: bo
       accessibilityLabel={`${title}. ${sub}`}
       style={[st.wrap, wide && { maxWidth: "100%", marginTop: 0 }]}
     >
-      <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.card}>
+      <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={st.card}>
         <View style={st.head}>
           <View style={st.icon}>
             <Ionicons name={needsConfirm ? "hand-left" : status === "pending" ? "time" : status === "assembly" ? "cube" : status === "consultation" ? "chatbubble-ellipses" : "checkmark-circle"} size={24} color={colors.brand} />

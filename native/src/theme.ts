@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 /**
  * Light / dark palettes. `colors` is a live object: when the user switches the
  * theme, its values are replaced and the app re-mounts (see app/_layout.tsx),
@@ -81,7 +82,7 @@ export type ThemeMode = "light" | "dark";
 export const colors: Palette = { ...light };
 
 /** Brand gradient (buttons, hero) — the same in both themes. */
-export const gradient = ["#e82c87", "#8b3dff", "#0036b8"] as const;
+export const gradient = brandFill;
 
 export const radius = { sm: 10, md: 14, lg: 20, xl: 28 };
 
@@ -97,15 +98,11 @@ let version = 0;
 let accent: string | null = null;
 
 /** Gradients of the main buttons and the active tab — live like `colors` (a promo repaints them, setAccent) */
-const BASE_GRADIENTS = {
-  button: ["#8b3dff", "#b832e0", "#e82c87"],
-  capsule: ["#c400fb", "#7a05fd", "#5a06f6", "#b80dfc"],
-  scene: ["#6a2bf0", "#b62ee6", "#f0388f"],
-};
+const BASE_GRADIENTS = { button: brandFill, capsule: brandFill, scene: brandFill };
 export const brandGradients = {
-  button: [...BASE_GRADIENTS.button] as [string, string, string],
-  capsule: [...BASE_GRADIENTS.capsule] as [string, string, string, string],
-  scene: [...BASE_GRADIENTS.scene] as [string, string, string],
+  button: [...brandFill] as [string, string],
+  capsule: [...brandFill] as [string, string],
+  scene: [...brandFill] as [string, string],
 };
 
 /** hex → the same colour mixed with white (t = 0…1) */
@@ -119,9 +116,7 @@ function paint(mode: ThemeMode) {
   Object.assign(colors, mode === "dark" ? dark : light);
   for (const k of Object.keys(BASE_GRADIENTS) as (keyof typeof BASE_GRADIENTS)[]) {
     const base = BASE_GRADIENTS[k];
-    // the promo colour: light at the edges, deep in the middle — the same shape as the usual ones
-    const promo = [tint(accent ?? "#000000", 0.18), accent ?? "", tint(accent ?? "#000000", 0.18), accent ?? ""].slice(0, base.length);
-    brandGradients[k].splice(0, base.length, ...(accent ? (k === "button" ? [accent, tint(accent, 0.15), accent] : promo) : base));
+    brandGradients[k].splice(0, base.length, ...(accent ? [tint(accent, 0.15), accent] : base));
   }
   if (accent) {
     colors.brand = accent;

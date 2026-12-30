@@ -10,7 +10,7 @@ import { money } from "../format";
 import { useIOS } from "../ios";
 import { priceOf, type PriceType } from "../products";
 import { pricesOf, type CatalogProduct } from "../catalog";
-import { VIOLET_PINK } from "./TabBar";
+import { VIOLET_ACTION } from "./TabBar";
 import { FitText } from "./FitText";
 import { tap } from "./ui";
 import { useWarehouseStock } from "../warehouseStock";
@@ -105,7 +105,7 @@ function CatalogCardBase({ product, priceType, onPress, actionLabel, onAction, b
           }}
           style={({ pressed }) => [{ opacity: pressed ? 0.88 : 1 }]}
         >
-          <LinearGradient colors={VIOLET_PINK} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.button, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}>
+          <LinearGradient colors={VIOLET_ACTION} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={[styles.button, { boxShadow: "0 4px 12px rgba(139,61,255,0.3)" }]}>
             {busy ? (
               <ActivityIndicator color="#fff" />
             ) : (

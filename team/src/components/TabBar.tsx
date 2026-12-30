@@ -1,3 +1,4 @@
+import { brandFill } from "@/brandFill";
 import { useEffect, useState } from "react";
 import { disabled } from "../debugFlags";
 import { Pressable } from "@/components/Pressable";
@@ -30,10 +31,10 @@ export function tabsFor(_role?: Role) {
   return ["index", "orders", "picker", "customers", "more"];
 }
 
-/** Brand violet → pink (exact project colors) — buttons, chips */
-export const VIOLET_PINK = ["#8b3dff", "#b832e0", "#e82c87"] as const;
-/** Active tab capsule — magenta at the edges, deep violet in the middle (as on the mockup) */
-const CAPSULE = ["#c400fb", "#7a05fd", "#5a06f6", "#b80dfc"] as const;
+/** Order tab violet — buttons, chips */
+export const VIOLET_ACTION = brandFill;
+/** Active tab capsule — same violet as the buttons */
+const CAPSULE = brandFill;
 const INACTIVE = "#515B89";
 
 const BAR_HEIGHT = 70;
@@ -103,7 +104,7 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               },
             ]}
           >
-            <LinearGradient colors={CAPSULE} locations={[0, 0.42, 0.62, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.capsuleFill} />
+            <LinearGradient colors={CAPSULE} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={styles.capsuleFill} />
           </Animated.View>
         ) : null}
 

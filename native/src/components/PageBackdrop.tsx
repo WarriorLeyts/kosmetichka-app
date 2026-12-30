@@ -7,8 +7,8 @@ import { WinterFrame } from "./WinterDecor";
 
 /**
  * Page background of every screen — the same as the home header:
- * light theme — white with a soft pink glow on the left and lavender on the right;
- * dark theme — deep plum with a pink glow on the left and violet on the right (the dark header mockup).
+ * light theme — white with a soft violet glow on the left and lavender on the right;
+ * dark theme — deep plum with a violet glow on the left and violet on the right (the dark header mockup).
  */
 export const PageBackdrop = memo(function PageBackdrop() {
   const dark = useTheme((s) => s.mode) === "dark";
@@ -16,7 +16,7 @@ export const PageBackdrop = memo(function PageBackdrop() {
     return (
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "#170D25", pointerEvents: "none" }]}>
         <LinearGradient
-          colors={["rgba(214,48,150,0.42)", "rgba(23,13,37,0)", "rgba(110,32,210,0.5)"]}
+          colors={["rgba(145,58,255,0.42)", "rgba(23,13,37,0)", "rgba(118,21,234,0.5)"]}
           locations={[0, 0.5, 1]}
           start={{ x: 0, y: 0.65 }}
           end={{ x: 1, y: 0.35 }}
@@ -34,7 +34,7 @@ export const PageBackdrop = memo(function PageBackdrop() {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: "#FFFFFF", pointerEvents: "none" }]}>
       <LinearGradient
-        colors={["rgba(239,65,154,0.13)", "rgba(255,255,255,0)", "rgba(155,110,240,0.16)"]}
+        colors={["rgba(145,58,255,0.13)", "rgba(255,255,255,0)", "rgba(118,21,234,0.16)"]}
         locations={[0, 0.5, 1]}
         start={{ x: 0, y: 0.6 }}
         end={{ x: 1, y: 0.4 }}
