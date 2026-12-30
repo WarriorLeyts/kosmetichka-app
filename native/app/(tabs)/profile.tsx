@@ -1,3 +1,4 @@
+import { AppUpdateInfo } from "@/components/AppUpdateInfo";
 import { UI_SIZES, uiScale } from "@/uiScale";
 import { Skeleton } from "@/components/Skeleton";
 import { LoyaltyActions } from "@/components/LoyaltyActions";
@@ -230,6 +231,8 @@ export default memo(function Profile() {
             </Pressable>
           ))}
         </View>
+
+        {Platform.OS !== "web" && <AppUpdateInfo />}
 
         {/* sign in (guest) / sign out (signed-in, existing logic) */}
         {customer ? (

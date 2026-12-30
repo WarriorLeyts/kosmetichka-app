@@ -1,3 +1,4 @@
+import "@/components/AppUpdateInfo";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { CartFlights } from "@/components/CartFlight";
 import { loadProofDraft } from "@/proofs/storage";
