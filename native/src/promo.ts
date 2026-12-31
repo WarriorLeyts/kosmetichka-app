@@ -1,4 +1,4 @@
-import { LEGACY_CAMPAIGN, type Campaign } from "./campaign";
+import { LEGACY_CAMPAIGN, SNOW_END, capSnowEnd, type Campaign } from "./campaign";
 import { setPricingCampaign } from "./campaignRuntime";
 /**
  * The promotion's look (admin panel → Акция): its colour instead of the brand violet, a strip on top,
@@ -48,6 +48,7 @@ let pendingColour = false;
 
 function refresh(promo: SitePromo | null, colourNow = false) {
   setPricingCampaign(usePromo.getState().campaign ?? LEGACY_CAMPAIGN);
+  if (promo) promo = capSnowEnd(promo);
   const live = promoLive(promo);
   const want = live && promo ? promo.accent : null;
   // a re-mount right after start is harmless (nothing typed yet); later it waits for a return to the app
@@ -79,15 +80,19 @@ async function load() {
 export function startPromo() {
   if (started) return;
   started = true;
+  const remaining = SNOW_END - Date.now();
+  if (remaining > 0 && remaining < 2_147_483_647) {
+    setTimeout(() => refresh(usePromo.getState().promo), remaining + 1);
+  }
   load();
   setInterval(() => {
     if (Date.now() - lastFetch > 60_000) load();
     else refresh(usePromo.getState().promo);
   }, 30_000);
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!document.hidden) { refresh(usePromo.getState().promo); load(); } });
   AppState.addEventListener("change", (st) => {
     if (st !== "active") return;
-    if (pendingColour) refresh(usePromo.getState().promo, true);
+    refresh(usePromo.getState().promo, pendingColour);
     if (Date.now() - lastFetch > 60_000) load();
   });
 }

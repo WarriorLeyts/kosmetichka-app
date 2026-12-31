@@ -1,3 +1,4 @@
+import { campaignActive } from "@/campaign";
 import { night, nightAmount } from "@/nightPrices";
 import { PricePanel } from "@/components/PricePanel";
 import { increaseCart, useCartFlight } from "./CartFlight";
@@ -70,6 +71,7 @@ const STOCK = {
 /** Product card for the iOS-style catalog grid (fixed-height blocks keep rows aligned). */
 function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, onAdd, onOpen, onFavorite, pickMode, questionMode, picked = 0, picking, onPickStep, strip = false, homeCardHeight }: Props) {
   const campaign = useCampaign();
+  const showPromo = campaignActive(campaign) && campaign.usePromoPrices;
   const bundleOffer = perfumeBundleActive(campaign) && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === product.id);
   const inBundles = useCartStore(s => s.items.filter(i => i.id === product.id && i.giftBundleId).reduce((sum, i) => sum + i.quantity, 0));
   const k = useCardScale();
@@ -88,9 +90,9 @@ function CatalogCardBase({ product, customer, activePrice, inCart, isFavorite, o
   const shock = retail && (promotionalPrice(product, "retail") !== null || promotionalPrice(product, "discount") !== null);
   const promoted = shock || wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion;
   const rows = priceRows(product, customer, activePrice).slice(0, 3);
-  const shared = retail && sharedPromoPrice(shock || !!product.labels?.includes("promotion"), rows[0].value, rows[1].value);
+  const shared = retail && sharedPromoPrice(shock || showPromo && !!product.labels?.includes("promotion"), rows[0].value, rows[1].value);
   const back = !product.assortmentEnabled && product.labels?.includes("back") && !product.labels.includes("new") && !out;
-  const labels = product.labels?.filter(label => label !== "back" || (!back && !out));
+  const labels = product.labels?.filter(label => (showPromo || label !== "promotion") && (label !== "back" || (!back && !out)));
   const brand = product.brand?.name ?? "";
   const caption = cardCaption(product.name, product.assortmentEnabled ? "" : brand, !back && !product.assortmentEnabled);
   const badge = promoted || labels?.some(label => ["new", "promotion", "hit", "back"].includes(label));

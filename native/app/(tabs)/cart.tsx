@@ -1,3 +1,4 @@
+import { snowEnded } from "@/campaign";
 import { brandFill } from "@/brandFill";
 import { Skeleton } from "@/components/Skeleton";
 import { perfumeBundleActive } from "@/perfumeBundle";
@@ -109,6 +110,7 @@ export default function Cart() {
     // the profile address as the default, until the customer types his own
     if (!addressTouched.current) setAddress(customer?.address ?? "");
   }, [customer?.address]);
+  const snowNotice = useCartStore(s => s.snowNotice) && snowEnded();
   const storedItems = useCartStore((s) => s.items);
   const giftCard = useAutomaticGiftCard();
   const items = useMemo(() => storedItems.map(i => i.cardRegistration ? cardProductPrice(i, i.cardRegistration.free || giftCard.offer.eligible ? 0 : CARD_PRICE) : i), [storedItems, giftCard.offer.eligible]);
@@ -126,7 +128,7 @@ export default function Cart() {
       if (alive) useCartStore.getState().refreshProducts(fresh, new Set(ids));
     }).catch(() => {});
     return () => { alive = false; };
-  }, [priceKey, productIdsKey]));
+  }, [priceKey, productIdsKey, pricingPolicyKey]));
   const cardInCart = items.find((i) => i.cardRegistration);
   const cartCustomer = cardPricingCustomer(items, customer);
   const setQty = useCartStore((s) => s.setQuantity);
@@ -303,6 +305,10 @@ export default function Cart() {
       const state = useCartStore.getState();
       const lines = state.items.filter((i) => Number.isInteger(i.quantity) && i.quantity > 0);
       const currentPolicy = getPricingCampaign();
+      if (pricingPolicyKey !== JSON.stringify([currentPolicy, campaignActive(currentPolicy)])) {
+        setError("Условия покупки изменились. Проверьте сумму и подтвердите заказ ещё раз.");
+        return;
+      }
       if (!lines.some(i => i.cardRegistration) && freeCardOffer(lines, customer, Date.now(), currentPolicy).eligible
         && /^(7|8)\d{10}$/.test(customer.phone?.replace(/\D/g, "") ?? "")
         && state.freeCardDeclinedFor !== cardPromotionKey(currentPolicy)) {
@@ -760,6 +766,15 @@ export default function Cart() {
         ListHeaderComponent={
           <View style={desktop ? undefined : styles.wrap}>
             <BrandHeader title="Корзина" />
+            {snowNotice && items.length > 0 && (
+              <View accessibilityLiveRegion="polite" style={{ backgroundColor: c.cell, borderRadius: 16, padding: 16, gap: 8, marginBottom: 12 }}>
+                <Text style={{ color: c.label, fontWeight: "700" }}>Снежная акция завершилась</Text>
+                <Text style={{ color: c.label }}>Цены в корзине пересчитаны. В наборе «1+2» теперь оплачивается каждый флакон. Проверьте сумму перед оформлением.</Text>
+                <Pressable onPress={() => useCartStore.setState({ snowNotice: false })} accessibilityRole="button" hitSlop={8}>
+                  <Text style={{ color: colors.brand, fontWeight: "600", paddingVertical: 6 }}>Понятно</Text>
+                </Pressable>
+              </View>
+            )}
           </View>
         }
         ListFooterComponent={

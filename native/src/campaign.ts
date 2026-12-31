@@ -16,6 +16,15 @@ export const LEGACY_CAMPAIGN: Campaign = {
   usePromoPrices: true, wholesaleMin: 5000, bigWholesaleMin: 25000,
   discountSteps: [{ from: 40000, percent: 2 }, { from: 100000, percent: 3 }, { from: 300000, percent: 5 }],
 };
+export const SNOW_END = Date.parse("2026-12-31T18:30:00+03:00");
+export function snowEnded(now = Date.now()) { return now >= SNOW_END; }
+
+// Devices may still have the published midnight deadline cached while offline.
+export function capSnowEnd<T extends Pick<Campaign, "name" | "startsAt" | "endsAt">>(c: T): T {
+  return c.name === "Снежная акция" && c.startsAt?.startsWith("2026-12-") &&
+    (!c.endsAt || Date.parse(c.endsAt) > SNOW_END) ? { ...c, endsAt: new Date(SNOW_END).toISOString() } : c;
+}
+
 export function campaignActive(c: Campaign, now = Date.now()) {
   return c.enabled && (!c.startsAt || now >= Date.parse(c.startsAt)) && (!c.endsAt || now < Date.parse(c.endsAt));
 }

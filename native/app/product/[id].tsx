@@ -7,7 +7,7 @@ import { useAnimatedValue } from "@/useAnimatedValue";
 import { increaseCart, useCartFlight } from "@/components/CartFlight";
 import { HeaderCart, shopWordmarkSize } from "@/components/iosui/BrandHeader";
 import { Skeleton } from "@/components/Skeleton";
-import { useCampaign } from "@/useCampaign";
+import { usePromoPrices } from "@/useCampaign";
 import { onBrowserOnline } from "@/browserOnline";
 import { useAssortmentPicker } from "@/components/AssortmentPicker";
 import { retailPricePromotion } from "@/retailPricePromotion";
@@ -79,7 +79,7 @@ function volumeOf(name: string) {
 }
 
 export default function ProductScreen() {
-  useCampaign();
+  const showPromo = usePromoPrices();
   const { id: rawId, pick } = useLocalSearchParams<{ id: string; pick?: string }>();
   // /product/12 и /product/12-shampun-fino (ЧПУ из админ-панели) — один товар: ключ — число в начале
   const id = String(rawId ?? "").match(/^(\d+)(?:-[a-z0-9-]*)?$/)?.[1] ?? String(rawId ?? "");
@@ -348,7 +348,7 @@ export default function ProductScreen() {
   const priceRole = resolveCustomerPriceType(customer);
   const retailView = priceRole === "retail" || priceRole === "discount" || priceRole === "guest";
   const shockPrice = retailView && (promotionalPrice(product, "retail") !== null || promotionalPrice(product, "discount") !== null);
-  const sharedPrice = retailView && sharedPromoPrice(shockPrice || !!product.labels?.includes("promotion"), rows[0].value, rows[1].value);
+  const sharedPrice = retailView && sharedPromoPrice(shockPrice || showPromo && !!product.labels?.includes("promotion"), rows[0].value, rows[1].value);
   const volume = volumeOf(product.name);
   const shownQty = inCart > 0 ? inCart : qty;
 
@@ -505,7 +505,7 @@ export default function ProductScreen() {
   const fullText = composeDescription(product);
   const descriptionBlock = (
     <>
-          <ProductLabels promotion={shockPrice || wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion} labels={product.labels} inline />
+          <ProductLabels promotion={shockPrice || wholesalePriceComparison(product, customer)?.onSale || !!retailPromotion} labels={showPromo ? product.labels : product.labels?.filter(key => key !== "promotion")} inline />
           {/* description right on the page */}
           {fullText ? (
             <View style={{ marginTop: 18 }}>

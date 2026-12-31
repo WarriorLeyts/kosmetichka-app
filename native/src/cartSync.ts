@@ -1,3 +1,5 @@
+import { SNOW_END } from "./campaign";
+import { unpackSnowCart } from "./snowCart";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState, Platform } from "react-native";
 import { api } from "./api";
@@ -39,18 +41,18 @@ function saveMeta() {
 
 export function mergeCarts(local: CartItem[], saved: CartItem[]): CartItem[] {
   const out = new Map<string, CartItem>();
-  for (const l of saved) out.set(l.cartKey, l);
-  for (const l of local) {
+  for (const l of unpackSnowCart(saved)) out.set(l.cartKey, l);
+  for (const l of unpackSnowCart(local)) {
     const s = out.get(l.cartKey);
     out.set(l.cartKey, s ? { ...s, ...l, quantity: Math.max(s.quantity, l.quantity) } : l);
   }
   return [...out.values()];
 }
 
-function apply(items: CartItem[], comment: string) {
+function apply(items: CartItem[], comment: string, previousCart: boolean) {
   applying = true;
   try {
-    useCartStore.setState({ items, comment });
+    useCartStore.setState({ items, comment, snowNotice: previousCart || useCartStore.getState().snowNotice });
   } finally {
     applying = false;
   }
@@ -80,11 +82,12 @@ export function syncCart(): Promise<void> {
     }
     const saved = await api.cartGet();
     if (useAuth.getState().customer?.id !== customerId) return;
+    const previousCart = !!saved.updatedAt && Date.parse(saved.updatedAt) < SNOW_END && saved.items.length > 0;
     const local = useCartStore.getState();
     if (meta.owner !== customerId) {
       // first time with this account here: keep both
       const items = mergeCarts(local.items, saved.items);
-      apply(items, local.comment || saved.comment);
+      apply(items, local.comment || saved.comment, previousCart);
       if (items.length || saved.updatedAt) await push(customerId);
       else { meta = { owner: customerId, syncedAt: null, dirty: false }; saveMeta(); }
       return;
@@ -92,10 +95,10 @@ export function syncCart(): Promise<void> {
     const newer = !!saved.updatedAt && (!meta.syncedAt || saved.updatedAt > meta.syncedAt);
     if (newer) {
       if (meta.dirty) {
-        apply(mergeCarts(local.items, saved.items), local.comment || saved.comment);
+        apply(mergeCarts(local.items, saved.items), local.comment || saved.comment, previousCart);
         await push(customerId);
       } else {
-        apply(saved.items, saved.comment);
+        apply(saved.items, saved.comment, previousCart);
         meta = { ...meta, syncedAt: saved.updatedAt };
         saveMeta();
       }

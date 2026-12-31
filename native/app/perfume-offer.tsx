@@ -49,13 +49,18 @@ export default function PerfumeOffer() {
       router.replace("/(tabs)/cart");
     } catch (e) { busy.current = false; setError(e instanceof Error ? e.message : "Не удалось добавить набор"); }
   };
+  if (!active) return <View style={{ paddingTop: insets.top, paddingHorizontal: 18 }}>
+    <TitleBar title="Предложение завершено" />
+    <Pressable onPress={() => router.replace("/catalog")} accessibilityRole="button">
+      <Text style={{ color: c.label, paddingVertical: 16 }}>Перейти в каталог</Text>
+    </Pressable>
+  </View>;
   return <View style={{ flex: 1 }}>
     <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: 18, paddingBottom: 24, maxWidth: 650, width: "100%", alignSelf: "center", gap: 12 }}>
       <TitleBar title="1+2 в подарок" />
       <Text style={{ color: c.label, fontWeight: "800", fontSize: 25 }}>Любые 3 аромата за 999 ₽</Text>
       <Text style={{ color: c.secondary, fontSize: 16, lineHeight: 23 }}>Zielinski & Rozen · 30 мл. Один флакон за 999 ₽, ещё два — в подарок. Можно выбрать разные ароматы или повторить любимый.</Text>
       {packs > 1 ? <Text style={{ color: c.secondary }}>Наборов: {packs}. Выбранные ароматы сохранятся в каждом наборе.</Text> : null}
-      {!active ? <Text style={{ color: "#DC2626" }}>Акция завершена.</Text> : null}
       {loading ? <Skeleton kind="bundle" /> : PERFUME_BUNDLE_PRODUCTS.map(offer => {
         const p = products.find(x => x.id === offer.id);
         const quantity = selected.filter(id => id === offer.id).length;

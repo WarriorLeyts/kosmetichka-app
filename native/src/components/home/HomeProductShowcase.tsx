@@ -35,7 +35,9 @@ export function HomeProductShowcase({ desktop, openCatalog }: { desktop: boolean
   const addToCart = useAddToCart();
   const activePrice = effectivePriceType(cart, customer);
   const scope = JSON.stringify([customer?.id ?? 0, customer?.priceType, customer?.hasCard, customer?.angiopharmAccess, campaign, campaignActive(campaign)]);
-  const [tab, setTab] = useState<Tab>("new");
+  const showPromo = campaignActive(campaign) && campaign.usePromoPrices;
+  const [selected, setTab] = useState<Tab>("new");
+  const tab = !showPromo && selected === "promo" ? "new" : selected;
   const [revision, setRevision] = useState(0);
   const [data, setData] = useState<State>({ scope: "", tab: "new", items: [], loading: true, error: "" });
   const cache = useRef<{ scope: string; entries: Partial<Record<Tab, Entry>> }>({ scope: "", entries: {} });
@@ -71,7 +73,7 @@ export function HomeProductShowcase({ desktop, openCatalog }: { desktop: boolean
   const tall = perfumeBundleActive(campaign) && items.some(p => PERFUME_BUNDLE_PRODUCTS.some(b => b.id === p.id));
   return <View testID="home-product-showcase" style={{ gap: 12 }}>
     <View accessibilityRole="tablist" accessibilityLabel="Разделы товаров" style={{ flexDirection: "row", alignItems: "center", gap: width < 380 ? 6 : 8, paddingHorizontal: desktop ? 0 : 16 }}>
-      {TABS.map(t => <HomePill key={t.key} testID={`home-product-tab-${t.key}`} title={t.title} icon={t.icon} role="tab" selected={tab === t.key} compact={width < 380} onPress={() => setTab(t.key)} />)}
+      {TABS.filter(t => showPromo || t.key !== "promo").map(t => <HomePill key={t.key} testID={`home-product-tab-${t.key}`} title={t.title} icon={t.icon} role="tab" selected={tab === t.key} compact={width < 380} onPress={() => setTab(t.key)} />)}
     </View>
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: desktop ? 0 : 16 }}>
       <Text testID="home-product-heading" accessibilityRole="header" style={{ fontSize: 24, fontWeight: "700", color: c.label, flexShrink: 1 }}>{title}</Text>

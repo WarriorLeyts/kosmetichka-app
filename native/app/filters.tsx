@@ -1,3 +1,4 @@
+import { usePromoPrices } from "@/useCampaign";
 import { CatalogSort } from "@/components/CatalogSort";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { useReduceMotion } from "@/useReduceMotion";
@@ -44,7 +45,8 @@ export default function Filters() {
   const { store } = useLocalSearchParams<{ store?: string }>();
   const s = catalogStoreByName(store)();
   // names and order from the admin panel; a hidden one stays here while it is switched on
-  const QUICK = s.quickFilters.filter((q) => q.visible || s.quick.includes(q.key));
+  const showPromo = usePromoPrices();
+  const QUICK = s.quickFilters.filter(q => (showPromo || q.key !== "promo") && (q.visible || s.quick.includes(q.key)));
   const [sort, setSort] = useState<Sort>(s.sort);
   const [onlyStock, setOnlyStock] = useState(s.onlyStock);
   const [quick, setQuick] = useState<Quick[]>(s.quick);
@@ -59,7 +61,7 @@ export default function Filters() {
     let max = to ? Number(to) : null;
     if (min !== null && max !== null && min > max) [min, max] = [max, min];
     // brands are chosen with «Бренд» in the catalogue, not here
-    s.set({ sort, onlyStock, quick, categoryGuid: category, priceMin: min || null, priceMax: max || null });
+    s.set({ sort, onlyStock, quick: showPromo ? quick : quick.filter(key => key !== "promo"), categoryGuid: category, priceMin: min || null, priceMax: max || null });
     router.back();
   };
 

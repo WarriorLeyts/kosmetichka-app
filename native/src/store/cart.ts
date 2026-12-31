@@ -1,3 +1,5 @@
+import { unpackSnowCart } from "../snowCart";
+import { snowEnded } from "../campaign";
 import { autoPerfumeBundles } from "../autoPerfumeBundles";
 import { PERFUME_BUNDLE_PRODUCTS } from "../perfumeBundle";
 import { addPerfumeBundle, removeBundleLine } from "../perfumeBundleCart";
@@ -15,6 +17,7 @@ import { cardProductPrice, CARD_PRICE } from "../cardPurchase";
 export const cartQuiet = { n: 0 };
 
 type CartState = {
+  snowNotice: boolean;
   items: CartItem[];
   /** «Комментарий к заказу» — kept while the cart changes, cleared after checkout */
   comment: string;
@@ -49,6 +52,7 @@ export const useCartStore = create<CartState>()(
       });
       return ({
       items: [],
+      snowNotice: false,
       comment: "",
       freeCardDeclinedFor: null,
       setFreeCardDeclined: (freeCardDeclinedFor) => set({ freeCardDeclinedFor }),
@@ -192,14 +196,14 @@ export const useCartStore = create<CartState>()(
     {
       name: "kosmetichka-cart",
       storage: persistStorage,
-      partialize: (s) => ({ items: s.items, comment: s.comment, freeCardDeclinedFor: s.freeCardDeclinedFor }),
+      partialize: (s) => ({ snowNotice: s.snowNotice, items: s.items, comment: s.comment, freeCardDeclinedFor: s.freeCardDeclinedFor }),
       // saved data from an older version / a broken write: keep only lines that can be ordered
       merge: (saved, current) => {
         const p = (saved ?? {}) as Partial<CartState>;
         const items = Array.isArray(p.items)
           ? p.items.filter((i) => i && typeof i.id === "number" && typeof i.cartKey === "string" && Number.isInteger(i.quantity) && i.quantity > 0)
           : current.items;
-        return { ...current, items, comment: typeof p.comment === "string" ? p.comment : current.comment,
+        return { ...current, items, snowNotice: !!items.length && (p.snowNotice ?? true), comment: typeof p.comment === "string" ? p.comment : current.comment,
           freeCardDeclinedFor: typeof p.freeCardDeclinedFor === "string" ? p.freeCardDeclinedFor : null };
       },
     }
@@ -215,12 +219,13 @@ if (typeof window !== "undefined" && typeof window.addEventListener === "functio
 }
 
 function normalizeBundles(items: CartItem[]) {
-  return autoPerfumeBundles(items, getPricingCampaign(), item => !item.assortmentEnabled && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === item.id));
+  return autoPerfumeBundles(unpackSnowCart(items), getPricingCampaign(), item => !item.assortmentEnabled && PERFUME_BUNDLE_PRODUCTS.some(p => p.id === item.id));
 }
 function normalizeSavedBundles() {
-  const current = useCartStore.getState().items;
-  const items = normalizeBundles(current);
-  if (items !== current) useCartStore.setState({ items });
+  const state = useCartStore.getState();
+  const items = normalizeBundles(state.items);
+  const snowNotice = items.length > 0 && (state.snowNotice || !snowEnded() || items !== state.items);
+  if (items !== state.items || snowNotice !== state.snowNotice) useCartStore.setState({ items, snowNotice });
 }
 useCartStore.subscribe(normalizeSavedBundles);
 useCartStore.persist.onFinishHydration(normalizeSavedBundles);

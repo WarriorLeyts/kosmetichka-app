@@ -1,3 +1,5 @@
+import { snowEnded } from "@/campaign";
+import { useCampaign } from "@/useCampaign";
 import { Pressable } from "@/components/Pressable";
 import { Linking, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,7 +11,8 @@ import type { OrderPromotion } from "@/types";
 /** The order proves the qualifying purchase; the digital drum is operated in the shop. */
 export function OrderPromotionCard({ participation, orderId }: { participation?: OrderPromotion | null; orderId: number }) {
   const c = useIOS();
-  if (!participation || participation.campaignId !== "mega-december-2026" || participation.qualifyingSubtotal < 3990 || Date.now() >= Date.parse(participation.endsAt)) return null;
+  useCampaign();
+  if (snowEnded() || !participation || participation.campaignId !== "mega-december-2026" || participation.qualifyingSubtotal < 3990 || Date.now() >= Date.parse(participation.endsAt)) return null;
   return <View testID="order-december-draw" style={{ padding: 20, borderRadius: 24, backgroundColor: c.cell, gap: 14, marginVertical: 16 }}>
     <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}><Ionicons name="sparkles-outline" size={27} color={colors.brand} /><Text accessibilityRole="header" style={{ color: c.label, fontSize: 21, fontWeight: "800", flex: 1 }}>Снежная акция — ваш заказ участвует в розыгрыше!</Text></View>
     <Text style={{ color: c.secondary, fontSize: 15, lineHeight: 22 }}>Ваш заказ подходит под условия акции от 3 990 ₽. Сумма учитывается до скидки по карте.</Text>

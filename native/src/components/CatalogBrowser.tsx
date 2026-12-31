@@ -79,7 +79,13 @@ export function CatalogBrowser({ pick, collection, showAllBrands = false, showAl
   const clean = !f.search && !f.categoryGuid && !f.quick.length && !f.brandGuids.length && !f.typing;
   const showBlocks = !collection && !pick && clean && !!catalogBlocks?.length;
   const promo = useLivePromo();
-  const quickChips = !pick ? [{key:"promo" as const,label:"Акции",visible:true}, ...saleFirst(f.quickFilters.filter((q) => q.key!=="promo" && (q.visible || f.quick.includes(q.key))), promo).filter(()=>f.quickChips)] : [];
+  const showPromo = campaignActive(pricingCampaign) && pricingCampaign.usePromoPrices;
+  useEffect(() => {
+    if (!showPromo && f.quick.includes("promo")) {
+      store.getState().set({ quick: f.quick.filter(key => key !== "promo") });
+    }
+  }, [showPromo, f.quick, store]);
+  const quickChips = !pick ? [...(showPromo ? [{key:"promo" as const,label:"Акции",visible:true}] : []), ...saleFirst(f.quickFilters.filter((q) => q.key!=="promo" && (q.visible || f.quick.includes(q.key))), promo).filter(()=>f.quickChips)] : [];
   const customer = useAuth((s) => s.customer);
   const cart = useCartStore((s) => s.items);
   const favorites = useFavorites((s) => s.items);

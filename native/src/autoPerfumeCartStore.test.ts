@@ -11,3 +11,25 @@ it("adding3fromcatalogue prices999and preserves3physical bottles",()=>{useCartSt
 it("fixes a saved chosen pack plus3ordinary bottles without removing any choice",()=>{useCartStore.getState().addPerfumeBundle([p,{...p,id:115634},{...p,id:115635}]);useCartStore.getState().add(p,3);expect(useCartStore.getState().count()).toBe(6);expect(calculateCart(useCartStore.getState().items,{priceType:"retail"}).total).toBe(1998);});
 it("normalizes cross-device cart writes and supports quantity changes of complete sets",()=>{useCartStore.setState({items:[{...p,cartKey:String(p.id),quantity:6}]});const s=useCartStore.getState(),group=s.items[0].giftBundleId!;expect(s.items.map(i=>i.quantity)).toEqual([2,2,2]);s.setBundleQuantity(group,3);expect(calculateCart(useCartStore.getState().items,{priceType:"retail"}).total).toBe(2997);s.setBundleQuantity(group,0);expect(useCartStore.getState().items).toEqual([]);});
 it("caps ordinary additions against existing bundle stock",()=>{useCartStore.getState().add({...p,stock:5},3);useCartStore.getState().add({...p,stock:5},3);expect(useCartStore.getState().count()).toBe(5);});
+
+it("expires cached midnight pricing at 18:30 Moscow and preserves all bottles outside orders", () => {
+  const cutoff = Date.parse("2026-12-31T15:30:00Z");
+  vi.setSystemTime(cutoff - 1);
+  const cart = useCartStore.getState();
+  cart.add(p, 7);
+  const before = useCartStore.getState().items;
+  const snapshot = JSON.stringify(before);
+  expect(calculateCart(before, {priceType:"retail"}).total).toBe(2497);
+  vi.setSystemTime(cutoff);
+  setPricingCampaign(campaign);
+  const after = useCartStore.getState();
+  expect(after.items).toHaveLength(1);
+  expect(after.items[0].quantity).toBe(7);
+  expect(after.items[0].giftBundleId).toBeUndefined();
+  expect(calculateCart(after.items, {priceType:"retail"}).total).toBe(3493);
+  expect(JSON.stringify(before)).toBe(snapshot);
+  expect(after.snowNotice).toBe(true);
+  after.clear();
+  after.add(p, 3);
+  expect(useCartStore.getState().snowNotice).toBe(false);
+});

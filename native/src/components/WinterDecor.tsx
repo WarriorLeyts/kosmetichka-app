@@ -1,3 +1,5 @@
+import { snowEnded } from "@/campaign";
+import { useCampaign } from "@/useCampaign";
 import { useAnimatedValue } from "@/useAnimatedValue";
 import { useEffect, useState } from "react";
 import { Animated, AppState, Easing, Platform, StyleSheet, View } from "react-native";
@@ -69,6 +71,8 @@ export function WinterHeader({ active = true, top = 0, compact = false }: { acti
 }
 
 export function WinterWordmarkSnow({ size }: { size: number }) {
+  useCampaign();
+  if (snowEnded()) return null;
   return <View testID="winter-wordmark-snow" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={StyleSheet.absoluteFill}>
     {[0, 26, 79].map((left, i) => <Image key={left} source={require("../../assets/winter/letter-snow.webp")} contentFit="fill"
@@ -80,8 +84,10 @@ export function WinterWordmarkSnow({ size }: { size: number }) {
 
 /** Outside the bar's clipping view; the snow cannot hide icons or the cart/order counters. */
 export function WinterNavSnow({ width }: { width: number }) {
-  const moving = useWinterMotion();
+  useCampaign();
+  const moving = useWinterMotion(!snowEnded());
   const progress = useSnowCycle(moving);
+  if (snowEnded()) return null;
   return <View testID="winter-nav-snow" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[styles.ridge, { width: width - 10 }]}>
     <Image source={require("../../assets/winter/powder-ridge.webp")} contentFit="fill" style={StyleSheet.absoluteFill} />
@@ -100,6 +106,8 @@ export function WinterNavSnow({ width }: { width: number }) {
 }
 
 export function WinterIconSnow() {
+  useCampaign();
+  if (snowEnded()) return null;
   return <Image pointerEvents="none" accessible={false} source={require("../../assets/winter/letter-snow.webp")} contentFit="fill" style={styles.iconSnow} />;
 }
 
@@ -107,6 +115,8 @@ export function WinterIconSnow() {
 export function WinterFrame({ active = true, safeTop = true }: { active?: boolean; safeTop?: boolean }) {
   const insets = useSafeAreaInsets();
   const desktop = useDesktop();
+  useCampaign();
+  if (snowEnded()) return null;
   return <View testID="winter-frame" pointerEvents="none" accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
     style={[StyleSheet.absoluteFill, { top: safeTop ? insets.top : 0, zIndex: 50, overflow: "hidden" }, Platform.OS === "web" && { position: "fixed" as never }]}>
     <WinterHeader active={active} compact={desktop} />

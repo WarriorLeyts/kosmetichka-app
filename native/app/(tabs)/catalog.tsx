@@ -1,3 +1,4 @@
+import { usePromoPrices } from "@/useCampaign";
 import { useEffect } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
@@ -17,7 +18,7 @@ export default function Catalog() {
   useEffect(() => {
     if (cat && store.getState().categoryGuid !== cat) store.getState().set({ categoryGuid: cat });
   }, [cat, store]);
-  const promotion=(Array.isArray(quick)?quick:[quick]).includes("promo");
+  const promotion=usePromoPrices() && (Array.isArray(quick)?quick:[quick]).includes("promo");
   useEffect(()=>{if(promotion&&!store.getState().quick.includes("promo"))store.getState().set({quick:["promo"]});},[promotion,store]);
   return <CatalogBrowser showAllCategories={(Array.isArray(categories) ? categories[0] : categories) === "all"} showAllBrands={(Array.isArray(brands) ? brands[0] : brands) === "all"} />;
 }
